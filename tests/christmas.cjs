@@ -18,16 +18,51 @@ function harness(pathname='/play',search=''){
  return{context,run,elements,screen:()=>document.getElementById('screen').innerHTML};
 }
 const h=harness();
-const data=JSON.parse(h.run('JSON.stringify({STOPS,GCARDS,SPHINX,QUIZ,LETTERS,RELEASE,FINAL_WORDS,FINISH_PTS})'));
+const data=JSON.parse(h.run('JSON.stringify({STOPS,GCARDS,SPHINX,QUIZ,LETTERS,ROUTES,FINAL_WORDS,FINISH_PTS})'));
 const route=data.STOPS.map(({n,loc,letter,tier,ans})=>({n,loc,letter,tier,ans}));
 assert.deepEqual(route,JSON.parse(fs.readFileSync('tests/route-contract.json','utf8')));checks++;
 ok(data.LETTERS.join('')==='GOLDENGELATOGOBLET','Letter order unchanged');
 ok(data.FINAL_WORDS==='golden gelato goblet','Final answer unchanged');
-assert.deepEqual(Object.values(data.RELEASE),[0,5,10,15,20]);checks++;
+ok(Object.keys(data.ROUTES).length===5,'Five crew routes');
 assert.deepEqual(data.FINISH_PTS,{'1':10,'2':6,'3':3});checks++;
 ok(h.run('tierPts(1)===5 && tierPts(2)===8'),'Scoring unchanged');
 ok(data.GCARDS.length===6&&data.GCARDS.filter(c=>c.type==='physical').length===4,'Six cards, same task types');
 ok(data.SPHINX.length===5&&data.QUIZ.length===5,'Christmas riddle and quiz banks');
+// Routes are stable permutations, preserve tiers, and differ at every clue position.
+const ids=Object.keys(data.ROUTES);
+for(let position=0;position<18;position++){
+ ok(new Set(ids.map(id=>data.ROUTES[id][position])).size===5,'Distinct venues at clue '+(position+1));
+}
+for(const id of ids){
+ const r=data.ROUTES[id];
+ assert.deepEqual([...r].sort((a,b)=>a-b),Array.from({length:18},(_,i)=>i+1));checks++;
+ ok(r.slice(0,12).every(n=>n<=12)&&r.slice(12).every(n=>n>=13),'Same Act I/II scoring mix '+id);
+ h.context.testId=id;
+ h.run("S.team=testId; S.progress=[];S._loaded=true;S.meta={};S.settings.hunt_started_at='2020-01-01T00:00:00Z'");
+ ok(h.run('releaseTime()')===Date.parse('2020-01-01T00:00:00Z'),'Shared start time '+id);
+ for(let step=0;step<18;step++){
+  ok(h.run('activeStop()')===r[step],'Next venue '+id+' clue '+(step+1));
+  h.run('renderPlay()');
+  if(step===12){
+   ok(h.screen().includes('Elf Workshop Challenge'),'Workshop after 12 clues '+id);
+   h.run('S.meta.gauntlet_done=true;renderPlay()');
+  }
+  ok(h.screen().includes('Clue '+(step+1)+'/18'),'Correct displayed clue number '+id+' '+step);
+  h.run(`S.progress.push({team_id:S.team,stop_number:${r[step]},riddle_solved:true,dare_done:true})`);
+ }
+ ok(h.run('activeStop()')===0,'All routes end after 18 clues '+id);
+ ok(h.run('lettersCount()')===18,'All original puzzle slots filled '+id);
+ h.run('renderPlay()');ok(h.screen().includes('Bring Santa’s goblet home'),'Finale only after route complete '+id);
+ h.run(`S.progress=[{team_id:'someone_else',stop_number:${r[0]},riddle_solved:true,dare_done:true}];`);
+ ok(h.run('activeStop()')===r[0]&&h.run('lettersCount()')===0,'Other crews cannot complete your venues '+id);
+ h.run(`S.progress=[{team_id:S.team,stop_number:${r[0]},riddle_solved:true,dare_done:false,host_status:'pending',media_url:'proof.mov',media_type:'video'}];renderPlay()`);
+ ok(h.screen().includes('Proof sent!'),'Pending proof on rotated path '+id);
+ h.run(`S.progress[0].host_status='denied';S.progress[0].host_comment='Retry please';renderDare(STOPS[${r[0]-1}]);`);
+ ok(h.screen().includes('Retry please'),'Denied proof on rotated path '+id);
+ h.run(`S.progress=[{team_id:S.team,stop_number:${r[0]},riddle_solved:true,dare_done:true},{team_id:S.team,stop_number:${r[2]},riddle_solved:true,dare_done:true}];`);
+ ok(h.run('activeStop()')===r[1],'Existing out-of-order approved venues preserved '+id);
+}
+h.run("S.team=S.teams[0].id;S.progress=[];S.meta={free_hints_left:1};S.settings={};");
 const oldTheme=/Cleocatra|Canopic|Pharaoh|Mummy|Nine Lives|Cat Tax|Whisker|meow|Sphinx|Scarab|Wadjet|Anubis|Nekhbet|𓂀|🐱|🐾/i;
 for(const stop of data.STOPS){
  ok(/christmas|santa|elf|elves|reindeer|festive/i.test(stop.riddle),'Every riddle is Christmas-themed: '+stop.n);
@@ -44,8 +79,8 @@ h.run('renderBoard()');ok(h.screen().includes('Snowflake Sleighs')&&!oldTheme.te
 h.run('renderFinale()');ok(/christmas/i.test(h.screen())&&h.screen().includes('Golden… Gelato… Goblet.'),'Christmas finale + original phrase');
 h.run('renderFinished()');ok(h.screen().includes('saved Christmas'),'Christmas finish screen');
 h.run("renderWaiting(STOPS[0],{media_url:'proof.mov',media_type:'video'})");ok(h.screen().includes('<video')&&h.screen().includes('Waiting for the host'),'Pending video preview');
-h.run("S.progress=[{stop_number:1,host_status:'denied',host_comment:'Please show the full crew'}];renderDare(STOPS[0]);");ok(h.screen().includes('Please show the full crew'),'Denial feedback survives');
-h.run("S.progress=[{stop_number:1,host_status:'approved',host_comment:'Merry Christmas!',dare_done:true,riddle_solved:true}];renderDoneCard(STOPS[0],1);");ok(h.screen().includes('Merry Christmas!'),'Approval feedback survives');
+h.run("S.progress=[{team_id:S.team,stop_number:1,host_status:'denied',host_comment:'Please show the full crew'}];renderDare(STOPS[0]);");ok(h.screen().includes('Please show the full crew'),'Denial feedback survives');
+h.run("S.progress=[{team_id:S.team,stop_number:1,host_status:'approved',host_comment:'Merry Christmas!',dare_done:true,riddle_solved:true}];renderDoneCard(STOPS[0],1);");ok(h.screen().includes('Merry Christmas!'),'Approval feedback survives');
 h.run('S.meta={};renderGauntlet()');ok(h.screen().includes('Elf Workshop Challenge'),'Workshop draw screen');
 for(let i=1;i<=6;i++){
  h.run(`S.meta={gauntlet_card:${i}};S.quiz={};renderGauntlet()`);
