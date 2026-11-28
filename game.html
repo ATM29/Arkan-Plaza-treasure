@@ -257,9 +257,34 @@ const STOPS=[
 const GCARDS=[
   {
     "id": 1,
-    "title": "🎁 Card 1 — Snowman Wrap",
-    "body": "Use a scarf or reusable ribbon to dress one consenting teammate as a snowman in 90 seconds. Keep face, neck, hands and feet free. Seated or no-contact mime version is equally valid. Pose and say: I melt for gelato!",
-    "type": "physical"
+    "title": "🎁 Card 1 — The Missing Present Riddle",
+    "body": "Answer one Christmas gift riddle on your phone. Talk it through together; if you get it wrong, make hand-antlers for 10 seconds and try again. No props needed.",
+    "type": "riddle",
+    "questions": [
+      {
+        "q": "I hide a surprise beneath paper and a bow. You unwrap me at Christmas. What am I?",
+        "a": [
+          "present",
+          "gift",
+          "christmas present",
+          "christmas gift"
+        ]
+      },
+      {
+        "q": "I am a long strip tied around a Christmas gift, often ending in a bow. What am I?",
+        "a": [
+          "ribbon",
+          "gift ribbon"
+        ]
+      },
+      {
+        "q": "You pull my two ends with a friend at Christmas; inside are a paper crown and a joke. What am I?",
+        "a": [
+          "christmas cracker",
+          "cracker"
+        ]
+      }
+    ]
   },
   {
     "id": 2,
@@ -269,9 +294,52 @@ const GCARDS=[
   },
   {
     "id": 3,
-    "title": "🔴 Card 3 — Rudolph Roll",
-    "body": "Roll a soft ball along a short, host-marked clear area and back using a stick, not hands. Keep it away from shops and passersby. Seated tabletop version is equally valid. If it escapes, reset with a reindeer pose.",
-    "type": "physical"
+    "title": "🦌 Card 3 — Reindeer Ready Quiz",
+    "body": "Answer five short Christmas questions on your phone. Get 4 out of 5 to pass. Quiet teamwork encouraged; no props or movement needed.",
+    "type": "quiz",
+    "questions": [
+      {
+        "q": "Which month is Christmas Day in?",
+        "a": [
+          "december",
+          "dec"
+        ]
+      },
+      {
+        "q": "What orange vegetable is often used for a snowman’s nose?",
+        "a": [
+          "carrot",
+          "a carrot"
+        ]
+      },
+      {
+        "q": "What do people traditionally send with a Christmas greeting written inside?",
+        "a": [
+          "christmas card",
+          "greeting card",
+          "card",
+          "cards"
+        ]
+      },
+      {
+        "q": "What shiny decoration, often shaped like a star, goes at the very top of a Christmas tree?",
+        "a": [
+          "star",
+          "tree topper",
+          "christmas star",
+          "angel"
+        ]
+      },
+      {
+        "q": "What small metal instruments make a jingling sound on Santa’s sleigh?",
+        "a": [
+          "bells",
+          "bell",
+          "sleigh bells",
+          "jingle bells"
+        ]
+      }
+    ]
   },
   {
     "id": 4,
@@ -281,8 +349,8 @@ const GCARDS=[
   },
   {
     "id": 5,
-    "title": "🧣 Card 5 — Festive Sweater Parade",
-    "body": "Show off an imaginary outrageous Christmas sweater with a five-meter stroll in a clear space, ending in a star pose. A seated upper-body parade also counts.",
+    "title": "🎭 Card 5 — Christmas Gift Mime",
+    "body": "As a team, mime opening an enormous imaginary Christmas present, then react together to the surprise inside. Finish with one festive group pose. Perform for 15 seconds where you are standing or seated; the host witnesses it. No props, walking, lifting or special clothing needed.",
     "type": "physical"
   },
   {
@@ -795,10 +863,16 @@ function renderPhysical(){
     <button class="btn gold" onclick="completeGauntlet()">✅ We did it! (host witnessed)</button>
     <p class="tiny">Do it at the hub. The host (or the most responsible bystander) must see it happen.</p>`;
 }
+function workshopQuestions(type){
+  const card=GCARDS[((S.meta||{}).gauntlet_card||1)-1];
+  return card&&card.type===type&&card.questions?card.questions:(type==='quiz'?QUIZ:SPHINX);
+}
+function workshopRiddleKey(){return 'ght_sphinx_'+S.team+((S.meta||{}).gauntlet_card===1?'_card1':'');}
 function renderSphinx(){
-  let idx=localStorage.getItem('ght_sphinx_'+S.team);
-  if(idx==null){idx=String(Math.floor(Math.random()*SPHINX.length));localStorage.setItem('ght_sphinx_'+S.team,idx);}
-  const r=SPHINX[+idx];
+  const questions=workshopQuestions('riddle');
+  let idx=localStorage.getItem(workshopRiddleKey());
+  if(idx==null||!Number.isInteger(+idx)||+idx<0||+idx>=questions.length){idx=String(Math.floor(Math.random()*questions.length));localStorage.setItem(workshopRiddleKey(),idx);}
+  const r=questions[+idx];
   $('gArea').innerHTML=`
     <div class="timer" id="gtimer">2:00</div>
     <p class="qlabel">THE HEAD ELF ASKS:</p><div class="qtext">${esc(r.q)}</div>
@@ -807,20 +881,23 @@ function renderSphinx(){
     <button class="btn gold" onclick="answerSphinx()">Unlock the pass ❄️</button>`;
 }
 async function answerSphinx(){
-  const idx=+localStorage.getItem('ght_sphinx_'+S.team||'0');const r=SPHINX[idx];
+  const idx=+(localStorage.getItem(workshopRiddleKey())||'0');const r=workshopQuestions('riddle')[idx];
+  if(!r){renderSphinx();return;}
   const na=norm($('sqIn').value);
   const ok=r.a.some(a=>{const x=norm(a);return na===x||(x.includes(na)&&na.length>=3)||(na.includes(x)&&x.length>=3);});
   if(!ok){pmsg('The elf jingles a bell. Not quite! Make hand-antlers for 10 seconds and try again.','err');return;}
   completeGauntlet();
 }
 function renderQuiz(){
+  const questions=workshopQuestions('quiz');
+  const quizTitle=(S.meta||{}).gauntlet_card===3?'REINDEER READY QUIZ':'SANTA’S STOCKING QUIZ';
   if(!S.quiz.started){
-    $('gArea').innerHTML=`<p class="qlabel">SANTA’S STOCKING QUIZ — 5 questions, need 4 ✅</p>
+    $('gArea').innerHTML=`<p class="qlabel">${quizTitle} — 5 questions, need 4 ✅</p>
       <button class="btn main" onclick="S.quiz={started:true,i:0,correct:0};render()">Start the quiz ⏱</button>
       <p class="tiny">Timer starts on tap. Quiet Christmas teamwork encouraged.</p>`;
     return;
   }
-  if(S.quiz.i>=QUIZ.length){
+  if(S.quiz.i>=questions.length){
     const pass=S.quiz.correct>=4;
     $('gArea').innerHTML=`
       <div class="center"><div style="font-size:44px">${pass?'🎁✅':'❄️'}</div>
@@ -830,7 +907,7 @@ function renderQuiz(){
         `<button class="btn ghost" onclick="S.quiz={started:false};render()">Retry quiz</button>`}`;
     return;
   }
-  const q=QUIZ[S.quiz.i];
+  const q=workshopQuestions('quiz')[S.quiz.i];
   $('gArea').innerHTML=`
     <div class="timer" id="gtimer">2:00</div>
     <p class="qlabel">QUESTION ${S.quiz.i+1}/5 · correct so far: ${S.quiz.correct}</p>
@@ -840,7 +917,7 @@ function renderQuiz(){
     <button class="btn gold" onclick="answerQuiz()">Submit answer</button>`;
 }
 async function answerQuiz(){
-  const q=QUIZ[S.quiz.i];const na=norm($('quizIn').value);
+  const q=workshopQuestions('quiz')[S.quiz.i];const na=norm($('quizIn').value);
   const ok=q.a.some(a=>{const x=norm(a);return na===x||x===na||(x.includes(na)&&na.length>=2)||(na.includes(x)&&x.length>=2);});
   if(ok){S.quiz.correct++;}
   S.quiz.i++;render();
@@ -858,7 +935,7 @@ async function completeGauntlet(){
     await loadAll();
     showMsg(`Workshop cleared! +10${ms<120000?' +3 speed':''} — Act II unlocks! 🗺️`,'ok');
   }
-  localStorage.removeItem('ght_sphinx_'+S.team);
+  localStorage.removeItem(workshopRiddleKey());
   S.quiz={};await loadAll();go('play');
 }
 function renderGauntletPass(meta){
