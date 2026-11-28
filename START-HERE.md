@@ -23,21 +23,21 @@ The Christmas story, illustrated scenery, imaginary props and festive foods are 
 | Crew | Color | Release | Free Snowflake hints |
 |---|---|---|---|
 | Snowflake Sleighs | Blue | T+0 minutes | 1 |
-| Crimson Reindeer | Red | T+5 minutes | 1 |
-| Emerald Elves | Green | T+10 minutes | 2 |
-| Golden Gingerbread | Gold | T+15 minutes | 1 |
-| Sugarplum Stars | Purple | T+20 minutes | 1 |
+| Crimson Reindeer | Red | T+0 minutes | 1 |
+| Emerald Elves | Green | T+0 minutes | 2 |
+| Golden Gingerbread | Gold | T+0 minutes | 1 |
+| Sugarplum Stars | Purple | T+0 minutes | 1 |
 
-Names, mascots, festive guides and chants have changed. **Internal team IDs have deliberately not changed:** existing players, team selections, proof URLs, progress, scores and release slots remain valid. The theme update does not reset the game.
+Names, mascots, festive guides and chants have changed. **Internal team IDs have deliberately not changed:** existing players, team selections, proof URLs, progress, scores remain valid. The theme update does not reset the game.
 
 ## Play and host flow
 
 1. Players join a crew on `join.html`. Hosts review/move players and lock the roster before release.
-2. Host opens `/host`, chooses a crew if prompted, unlocks the Host panel and taps **Start the hunt**. Joined players on the join page enter automatically; crew release times still apply.
-3. Players solve each venue riddle and upload a photo or short video of the Christmas dare.
+2. Host opens `/host`, chooses a crew if prompted, unlocks the Host panel and taps **Start the hunt**. Joined players on the join page enter automatically; all five crews start together on different clue paths.
+3. Players follow their crew’s fixed venue order, solve each riddle and upload a photo or short video of the Christmas dare.
 4. Pending proofs wait for host review. Approval awards dare points and completes the stop; denial includes feedback and allows a retry. Uploaded media and review comments remain available.
-5. After stop 12, crews complete one of six Elf Workshop cards at the courtyard by Cima Arkan. The host witnesses physical tasks; accessible alternatives count equally.
-6. After all 18 stops, return to the Grand Fountain & Main Courtyard and enter **golden gelato goblet**. The host brings the trophy/prizes.
+5. After all 12 Act I clues, crews complete one of six Elf Workshop cards at the courtyard by Cima Arkan. The host witnesses physical tasks; accessible alternatives count equally.
+6. After all 18 stops in their own route order, return to the Grand Fountain & Main Courtyard and enter **golden gelato goblet**. The host brings the trophy/prizes.
 
 Scoring is unchanged: Act I riddle/dare +5/+5, Act II +8/+8, workshop +10 (under-two-minute bonus +3), finish bonuses +10/+6/+3. Extra hints cost −2. ★ bonuses, optional Christmas twists and side quests are manually awarded by the host. Realtime updates have six-second polling as a fallback.
 
@@ -78,6 +78,12 @@ This remains a casual game for a trusted group, not a hardened authentication sy
 - Old colors/copy: refresh the page after deployment and confirm everyone uses the production links above.
 - No live updates: wait six seconds, check connectivity, then refresh.
 - Video will not play inline: use **Open it** to launch the browser/system player. iPhone QuickTime, MP4 and WebM uploads retain the container/content-type fix.
-- Still waiting: check whether the crew release slot has arrived and whether the host has reviewed the proof.
+- Still waiting: check whether the host started the hunt and whether the host has reviewed the proof.
 - Host page shows crew choice first: select a crew, then open Host and enter the PIN.
 - Missing or inaccessible venue: contact the host for a safe equivalent; do not enter restricted areas.
+
+## Simultaneous start and five routes
+
+`ROUTES` in `game.html` defines a fixed 18-venue permutation per crew. All five crews start at T+0; at every matching clue position they receive different venue riddles. The first twelve clues cover all Act I venues, followed by the shared Elf Workshop, then six Act II venues in different orders. The finale is shared at the fountain. Teams moving at different speeds may cross paths; the routes reduce bunching, not guarantee isolation.
+
+Progress remains keyed by team and venue ID, not clue position. Existing approved venues are skipped, pending/denied proofs remain attached to the right venue, and collected letters fill their original puzzle slots so GOLDEN GELATO GOBLET still reads correctly. The host panel and generated guide show all five venue orders. No reset or database migration is needed.

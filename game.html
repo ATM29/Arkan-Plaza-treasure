@@ -150,7 +150,15 @@ const MODE=(()=>{const p=location.pathname.toLowerCase();
   if(p.indexOf('host')>=0)return 'host';
   if(p.indexOf('play')>=0)return 'play';
   return (new URLSearchParams(location.search).get('mode')||'').toLowerCase();})();
-const RELEASE={sapphire_scarabs:0,crimson_cobras:5,emerald_ibises:10,golden_jackals:15,violet_vultures:20};
+// Fixed per-crew orders: all start together, with distinct clues at every route position.
+// Keep venue IDs and letter slots stable for saved progress and host proof review.
+const ROUTES={
+ sapphire_scarabs:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],
+ crimson_cobras:[3,4,5,6,7,8,9,10,11,12,1,2,14,15,16,17,18,13],
+ emerald_ibises:[5,6,7,8,9,10,11,12,1,2,3,4,15,16,17,18,13,14],
+ golden_jackals:[8,9,10,11,12,1,2,3,4,5,6,7,16,17,18,13,14,15],
+ violet_vultures:[10,11,12,1,2,3,4,5,6,7,8,9,17,18,13,14,15,16]
+};
 const LETTERS='GOLDENGELATOGOBLET'.split('');
 
 const STOPS=[
@@ -240,7 +248,7 @@ const STOPS=[
  bonus:"★ Give a 10-second review of Santa's imaginary dumpling feast. (+2)",
  ans:['miss li lees','miss li lee','lees','asian','chinese']},
 {n:18,loc:'Koffee Kulture — Coffee & Breakfast',letter:'T',tier:2,
- riddle:"Christmas breakfast, one last brew,\nspell coffee with a K for this clue.\nKulture follows: find the name,\nthen walk to the fountain to finish the game.",
+ riddle:"Christmas breakfast, a warming brew,\nspell coffee with a K for this clue.\nKulture follows: find the name,\nand keep Christmas cheer within the game.",
  dare:"CHRISTMAS CHEER — Sleigh Send-Off: pose as a stationary sleigh crew with one imaginary driver and waving helpers.",
  bonus:"★ Say GOLDEN GELATO GOBLET together in your best Santa voices. (+2)",
  ans:['koffee kulture','kulture','koffee','coffee kulture']}
@@ -379,11 +387,14 @@ function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\
   .replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim().replace(/^the /,'');}
 function team(){return S.teams.find(t=>t.id===S.team);}
 function releaseTime(){const st=S.settings.hunt_started_at;if(!st)return null;
-  const off=(RELEASE[S.team]||0)*60000;return new Date(st).getTime()+off;}
-function fullyDone(n){const p=S.progress.find(x=>x.stop_number===n);return !!(p&&p.riddle_solved&&p.dare_done);}
-function activeStop(){for(let n=1;n<=18;n++)if(!fullyDone(n))return n;return 0;}
+  return new Date(st).getTime();}
+function routeFor(id=S.team){return ROUTES[id]||ROUTES.sapphire_scarabs;}
+function routePosition(n,id=S.team){return routeFor(id).indexOf(n)+1;}
+function routeLabel(n,id=S.team){return `Clue ${routePosition(n,id)}/18 · venue #${n}`;}
+function fullyDone(n){const p=S.progress.find(x=>x.team_id===S.team&&x.stop_number===n);return !!(p&&p.riddle_solved&&p.dare_done);}
+function activeStop(){for(const n of routeFor())if(!fullyDone(n))return n;return 0;}
 function curStop(){const a=activeStop();return a||18;}
-function letterOn(n){const p=S.progress.find(x=>x.stop_number===n);return !!(p&&p.dare_done);}
+function letterOn(n){const p=S.progress.find(x=>x.team_id===S.team&&x.stop_number===n);return !!(p&&p.dare_done);}
 function lettersCount(){let k=0;for(let n=1;n<=18;n++)if(letterOn(n))k++;return k;}
 function myScore(){return S.events.filter(e=>e.team_id===S.team).reduce((a,e)=>a+e.points,0);}
 function totalFor(tid){return S.events.filter(e=>e.team_id===tid).reduce((a,e)=>a+e.points,0);}
@@ -479,10 +490,10 @@ function renderWait(msLeft,started){
   <div class="card center">
     <div style="font-size:40px">⏳</div>
     <h1>${started?'Your crew hasn\'t been released yet':'Waiting for Santa’s signal'}</h1>
-    ${started?`<p class="tiny">${esc(t.name)} is released at <b>T+${RELEASE[S.team]}:00</b> from Stop 1 (the Grand Fountain).</p>
+    ${started?`<p class="tiny">${esc(t.name)} starts at the same time as every other crew, on its own clue path.</p>
       <div class="countdown">${mm}:${ss}</div>
       <p class="tiny">Stretch. Hydrate. Rehearse your Christmas crew chant.</p>`:
-      `<p class="tiny">The host opens the <b>🔐 Host</b> tab and taps <b>▶️ Start the hunt</b> — then the release clock begins for all five guilds.</p>`}
+      `<p class="tiny">The host opens the <b>🔐 Host</b> tab and taps <b>▶️ Start the hunt</b> — all five crews start together, each on a different clue.</p>`}
     <button class="btn ghost small" onclick="changeTeam()">Not ${esc(t.name)}? Switch crew</button>
   </div>`;
 }
@@ -491,7 +502,7 @@ function tickWait(){
   const st=S.settings.hunt_started_at;
   if(!st){renderWait(0,false);return;}
   const rel=releaseTime();const left=rel-Date.now();
-  if(left>0)renderWait(left,true);
+  if(left>0)renderWait(left,true);else render();
 }
 
 /* ============ PLAY ============ */
@@ -507,7 +518,7 @@ function renderPlay(){
   if(n===0){renderFinale();return;}
   if(n>=13&&!gauntletDone()){renderGauntlet();return;}
   const st=STOPS[n-1];
-  const pr=S.progress.find(p=>p.stop_number===n);
+  const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===n);
   if(pr&&pr.riddle_solved&&!pr.dare_done){
     if(pr.host_status==='pending'){renderWaiting(st,pr);return;}
     renderDareAsync(st);return;
@@ -521,14 +532,14 @@ function progressNote(){
   <div class="progress-note">${done}/18 letters · ${S.teams.length} Christmas crews hunting</div>`;
 }
 function renderRiddle(st){
-  const pr=S.progress.find(p=>p.stop_number===st.n)||{};
+  const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===st.n)||{};
   const hints=S.meta?S.meta.free_hints_left:1;
   $('screen').innerHTML=`
   <div class="card">
     <span class="act-badge ${st.tier===2?'a2':''}">${st.tier===2?'ACT II · SANTA’S GOBLET':'ACT I · THE CHRISTMAS TRAIL'}</span>
     <div style="display:flex;align-items:center;gap:10px">
-      <span class="stopnum">${st.n}</span>
-      <b style="font-size:14px;color:#5a4a32">Solve the riddle → find the venue → do the dare</b>
+      <span class="stopnum">${routePosition(st.n)}</span>
+      <b style="font-size:14px;color:#5a4a32">${esc(routeLabel(st.n))}<br/>Solve the riddle → find the venue → do the dare</b>
     </div>
     ${progressNote()}
     <div class="riddle">${esc(st.riddle)}</div>
@@ -550,7 +561,7 @@ async function submitAnswer(n){
   const st=STOPS[n-1];const raw=$('ansIn').value;const na=norm(raw);
   if(!na){pmsg('Type an answer first — the mischievous elf is watching.','err');return;}
   const ok=st.ans.some(a=>{const x=norm(a);return x&&((na.length>=4&&x.includes(na))||(x.length>=4&&na.includes(x)));});
-  const pr=S.progress.find(p=>p.stop_number===n);
+  const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===n);
   if(!ok){
     S.wrongN++;
     const box=$('ansBox');box.classList.remove('wrong-shake');void box.offsetWidth;box.classList.add('wrong-shake');
@@ -581,22 +592,22 @@ async function submitAnswer(n){
 function renderReveal(){
   const r=S.reveal;
   const d=document.createElement('div');d.className='reveal';d.id='revealOv';
-  d.innerHTML=`<div class="tiny" style="color:#cfe8e8;letter-spacing:3px">STOP ${r.n} CLEARED · +${tierPts(STOPS[r.n-1].tier)}</div>
+  d.innerHTML=`<div class="tiny" style="color:#cfe8e8;letter-spacing:3px">CLUE ${routePosition(r.n)} SOLVED · +${tierPts(STOPS[r.n-1].tier)}</div>
     <div class="big">${r.letter}</div>
-    <div class="rw">Letter ${r.n} of 18 secured!</div>
+    <div class="rw">Puzzle slot ${r.n} revealed — complete the dare to bank it!</div>
     <button class="btn gold" style="max-width:280px;margin-top:26px" onclick="closeReveal()">Now do the dare 📸</button>`;
   document.body.appendChild(d);
 }
 function closeReveal(){const d=$('revealOv');if(d)d.remove();S.reveal=null;S.playView='dare';
   const n=curStop();renderDareAsync(STOPS[n-1]);}
 function renderDare(st){
-  const pr=S.progress.find(p=>p.stop_number===st.n);
+  const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===st.n);
   $('screen').innerHTML=`
   <div class="card">
     ${pr&&pr.host_status==='denied'?`<div class="msg show err" style="margin-bottom:8px">❌ Host: ${esc(pr.host_comment||'That proof didn\'t pass — try again.')}</div>`:''}
     <span class="act-badge ${st.tier===2?'a2':''}">${st.tier===2?'ACT II · CHRISTMAS CHEER':'ACT I · DARE'}</span>
-    <div style="display:flex;align-items:center;gap:10px"><span class="stopnum">${st.n}</span>
-    <b style="font-size:14px;color:#5a4a32">${esc(st.loc)}</b></div>
+    <div style="display:flex;align-items:center;gap:10px"><span class="stopnum">${routePosition(st.n)}</span>
+    <b style="font-size:14px;color:#5a4a32">${esc(routeLabel(st.n))}<br/>${esc(st.loc)}</b></div>
     <div class="dare"><b>Dare:</b> ${esc(st.dare)}</div>
     <p class="bonus">${esc(st.bonus)}</p>
     ${S.photo?(S.mediaType==='video'
@@ -703,16 +714,16 @@ async function acceptDare(n){
   }
 }
 function renderDoneCard(st,n){
-  const pr=S.progress.find(p=>p.stop_number===n);
+  const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===n);
   $('screen').innerHTML=`
   <div class="card center">
     <div class="stamp">✅</div>
-    <h1>Stop ${n} complete</h1>
+    <h1>Clue ${routePosition(n)} complete</h1>
     <p><b>${esc(st.loc)}</b></p>
     <p class="tiny">Letter <b>${st.letter}</b> in Santa’s gift sack · points banked</p>
     ${pr&&pr.host_comment?`<p class="tiny" style="color:#2e7d5b;font-weight:700">💬 Host: “${esc(pr.host_comment)}”</p>`:''}
     ${progressNote()}
-    ${n<18?`<button class="btn main" onclick="S.justDone=null;S.playView='riddle';render()">Next stop → ${n+1} ❄️</button>`:
+    ${activeStop()!==0?`<button class="btn main" onclick="S.justDone=null;S.playView='riddle';render()">Continue your crew’s path → ❄️</button>`:
       `<button class="btn gold" onclick="S.justDone=null;render()">All stops done — go to the finale 🏁</button>`}
   </div>`;
 }
@@ -740,7 +751,7 @@ function renderGauntlet(){
     <div class="card center">
       <div style="font-size:44px">⚔️</div>
       <h1>The Elf Workshop Challenge</h1>
-      <p><b>Act I is done.</b> Report to the <b>Elf Workshop Hub — the open courtyard by the cinema (Cima Arkan)</b>, then draw your challenge.</p>
+      <p><b>All 12 Act I venues are done.</b> Report to the <b>Elf Workshop Hub — the open courtyard by the cinema (Cima Arkan)</b>, then draw your challenge.</p>
       <p class="tiny">One festive card. Two minutes. +10 if you pass (+3 speed bonus if you finish under 2:00). Fail? Redraw once — 0 points, maximum dignity lost.</p>
       ${progressNote()}
       <button class="btn gold" onclick="drawCard()">🃏 Draw your card</button>
@@ -855,7 +866,7 @@ function renderGauntletPass(meta){
   <div class="card center">
     <div class="stamp">🗺️</div>
     <h1>Act II unlocked</h1>
-    <p>The head elf is impressed. Stops <b>13–18</b> are live — the letters spell <b>GOBLET</b>.</p>
+    <p>The head elf is impressed. The six Act II venues are live on your crew’s own path — the letters spell <b>GOBLET</b>.</p>
     <p class="tiny">Workshop time: ${meta.gauntlet_ms!=null?Math.round(meta.gauntlet_ms/1000)+'s':'—'}${meta.gauntlet_ms<120000?' · ⚡ speed bonus!':''}</p>
     ${progressNote()}
     <button class="btn main" onclick="S.playView='riddle';go('play')">Continue the Christmas trail → ❄️</button>
@@ -934,7 +945,7 @@ function renderLetters(){
       `<p class="tiny">Collect all 18 to spell Santa’s missing Christmas treat…</p>`}
     ${done===18?`<p style="font-weight:800;color:var(--teal-dark);margin-top:10px">Now walk to Stop 1 and type the three words! 🏃</p>`:''}
     ${progressNote()}
-    <p class="tiny">Every letter = riddle solved + dare done. Points are already in your score.</p>
+    <p class="tiny">Letters fill their numbered puzzle slots, not the order you visit. Every letter = riddle solved + dare done. Points are already in your score.</p>
   </div>`;
 }
 
@@ -979,8 +990,8 @@ function renderHost(){
   <div class="card hostbox">
     <h2>🎅 Christmas mission control</h2>
     <p class="tiny">Hunt clock: <b>${started?new Date(started).toLocaleTimeString():'not started'}</b></p>
-    <button class="btn main" onclick="startHunt()">${started?'⏱ Restart the release clock':'▶️ Start the hunt'}</button>
-    <p class="tiny">Sets T=now. Blue +0 · Red +5 · Green +10 · Gold +15 · Purple +20 minutes.</p>
+    <button class="btn main" onclick="startHunt()">${started?'⏱ Restart the shared start time':'▶️ Start the hunt'}</button>
+    <p class="tiny">One start time for all five crews. Different starting clues and venue orders; no staggered delays.</p>
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
     <h2>🎁 Quick points (festive twists ★ quests penalties)</h2>
     <select id="qaTeam" style="width:100%;padding:12px;border-radius:9px;border:1px solid #d8cba9;font-size:15px">
@@ -992,6 +1003,9 @@ function renderHost(){
     </div>
     <button class="btn gold" onclick="quickAward()">Award points</button>
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
+    <h2>🗺️ Christmas crew paths</h2>
+    <p class="tiny">All start together. Numbers are venue IDs, not clue positions. The workshop follows each crew’s first 12 clues; the fountain finale is shared.</p>
+    ${S.teams.map(t=>`<p class="tiny"><b>${esc(t.name)}</b><br/>${routeFor(t.id).slice(0,12).join(' → ')} → 🎁 Workshop → ${routeFor(t.id).slice(12).join(' → ')} → Fountain</p>`).join('')}
     <h2>📸 Christmas dare proof review</h2>
     <div id="reviewList"><div class="loading">Loading…</div></div>
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
@@ -1014,7 +1028,7 @@ function renderReview(){
     const key=p.team_id+'_'+p.stop_number;
     const st=STOPS[p.stop_number-1];
     html+=`<div class="card" style="border:2px solid var(--gold);margin-top:10px">
-      <b>${esc(tname(p.team_id))}</b> · Stop ${p.stop_number} · ${esc(st?st.loc:'')}<br/>
+      <b>${esc(tname(p.team_id))}</b> · ${esc(routeLabel(p.stop_number,p.team_id))} · ${esc(st?st.loc:'')}<br/>
       <span class="tiny">🕒 ${p.submitted_at?new Date(p.submitted_at).toLocaleTimeString():''} · ${p.media_type==='video'?'🎥 video':'📷 photo'}</span>
       ${p.media_url?(p.media_type==='video'
         ?`<video src="${esc(p.media_url)}" controls playsinline preload="metadata" onerror="mediaFallback(this)" style="width:100%;border-radius:10px;margin-top:6px"></video>`
@@ -1029,7 +1043,7 @@ function renderReview(){
   if(hist.length){
     html+='<h2 style="font-size:15px;margin-top:14px">📜 Recently reviewed</h2>';
     hist.forEach(p=>{
-      html+=`<p class="tiny">${p.host_status==='approved'?'✅':'❌'} <b>${esc(tname(p.team_id))}</b> · Stop ${p.stop_number}${p.host_comment?` — “${esc(p.host_comment)}”`:''}</p>`;
+      html+=`<p class="tiny">${p.host_status==='approved'?'✅':'❌'} <b>${esc(tname(p.team_id))}</b> · ${esc(routeLabel(p.stop_number,p.team_id))}${p.host_comment?` — “${esc(p.host_comment)}”`:''}</p>`;
     });
   }
   el.innerHTML=html;
@@ -1068,10 +1082,10 @@ async function hostLogin(){
   else{alert('Wrong PIN.');$('pinIn').value='';}
 }
 async function startHunt(){
-  if(S.settings.hunt_started_at&&!confirm('Restart the release clock? All guild release times reset to now.'))return;
+  if(S.settings.hunt_started_at&&!confirm('Restart the shared start time? All five crews share the new start time; progress is kept.'))return;
   const {error}=await c.from('settings').upsert({key:'hunt_started_at',value:new Date().toISOString()},{onConflict:'key'});
   if(error)return alert('Failed: '+error.message);
-  await loadAll();showMsg('Hunt started! Blue is released — the rest follow on the clock.','ok');go('play');
+  await loadAll();showMsg('Hunt started! All five Christmas crews are live on different clue paths.','ok');go('play');
 }
 async function quickAward(){
   const tid=$('qaTeam').value;const pts=parseInt($('qaPts').value,10);const why=$('qaWhy').value.trim()||'Host award';

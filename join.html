@@ -282,7 +282,7 @@ async function hostLogin(){
 function renderHost(){
   const list=byId('hostlist');
   byId('lockBtn').textContent=LOCKED?'🔓 Unlock roster':'🔒 Lock roster';
-  byId('startBtn').textContent=HUNT?'⏱ Restart release clock':'▶️ Start the hunt';
+  byId('startBtn').textContent=HUNT?'⏱ Restart shared start time':'▶️ Start the hunt';
   if(!PLAYERS.length){list.innerHTML='<div class="hint">Nobody has joined yet.</div>';return;}
   list.innerHTML=PLAYERS.map(p=>`
     <div class="prow">
@@ -310,11 +310,11 @@ async function removePlayer(id){
 }
 
 async function startHunt(){
-  if(HUNT&&!confirm('Restart the release clock? All five guild release times reset to now.'))return;
+  if(HUNT&&!confirm('Restart the shared start time for all five crews? Progress is kept.'))return;
   sessionStorage.setItem('ght_jumped','1'); // the host stays on this page to watch the roster
   const {error}=await c.from('settings').upsert({key:'hunt_started_at',value:new Date().toISOString()},{onConflict:'key'});
   if(error){alert('Could not start: '+error.message);return;}
-  showMsg('▶️ Hunt started! Releases: Blue +0 · Red +5 · Green +10 · Gold +15 · Purple +20 — every phone on this page jumps into the game automatically.','ok');
+  showMsg('▶️ Hunt started! All five crews start together on different clue paths — every phone on this page jumps into the game automatically.','ok');
   await loadAll();
 }
 
