@@ -1,23 +1,23 @@
 const css=`
 body{font-family:Segoe UI,sans-serif;margin:0;background:#f6efe1;color:#2b2118}
-header{background:#0a5f5f;color:#fff;padding:12px 16px;font-weight:800}
+header{background:#153f30;color:#fff;padding:12px 16px;font-weight:800}
 .wrap{max-width:820px;margin:0 auto;padding:12px}
 .card{background:#fffdf7;border:1px solid #e7ddc7;border-radius:10px;padding:12px;margin-bottom:12px}
-.card h2{margin:0 0 6px;color:#0a5f5f}
+.card h2{margin:0 0 6px;color:#153f30}
 .t{background:#fff;border:1px solid #ece3cd;border-radius:8px;padding:8px;margin-bottom:6px}
-.p{float:right;font-weight:900;font-size:20px;color:#0a5f5f}
+.p{float:right;font-weight:900;font-size:20px;color:#153f30}
 .ltr{display:inline-block;width:18px;height:21px;margin:2px;border-radius:4px;text-align:center;font-weight:800;font-size:12px;background:#f1ece0;color:#bdb09a}
-.ltr.g{background:#0f8a8a;color:#fff}
+.ltr.g{background:#246347;color:#fff}
 label{display:block;font-size:13px;font-weight:700;margin:6px 0 2px}
 select,input{width:100%;padding:7px;border-radius:7px;border:1px solid #d8cba9}
-.btn{width:100%;margin-top:6px;background:#0f8a8a;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:800}
+.btn{width:100%;margin-top:6px;background:#246347;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:800}
 .e{background:#fff;border:1px solid #ece3cd;border-radius:8px;padding:6px;margin-bottom:5px}
 .pos{color:#1c8a4a;font-weight:900}
 .neg{color:#c0392b;font-weight:900}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const root=document.getElementById('root');
 root.innerHTML=`
-<header>Arkan Plaza Live Scoreboard</header>
+<header>🎄 Christmas at Arkan — Live Scoreboard</header>
 <div class='wrap'>
 <div class='card'><h2>Leaderboard</h2><div id='lb'>Loading...</div><div style='font-size:12px;color:#7a6a4f'>Letters fill as stops clear. Phrase: GOLDEN GELATO GOBLET.</div></div>
 <div class='card'><h2>Award Points</h2>

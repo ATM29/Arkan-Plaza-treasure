@@ -1,0 +1,38 @@
+/* Christmas at Arkan — shared, lightweight, phone-first holiday skin. */
+:root{--gold:#c39a43;--gold-light:#f9e6b1;--teal:#246347;--teal-dark:#153f30;--sand:#f7f3ea;--paper:#fffdf8;--ink:#283d32;--red:#a93240;--green:#246347;--accent:#246347;color-scheme:light}
+body{background-color:var(--sand);background-image:radial-gradient(circle at 12% 25%,#c39a4315 0 2px,transparent 3px),radial-gradient(circle at 85% 70%,#24634712 0 2px,transparent 3px);background-size:48px 64px,64px 48px}
+body::before{content:"";display:block;height:6px;position:fixed;inset:0 0 auto;z-index:100;pointer-events:none;background:repeating-linear-gradient(110deg,#a93240 0 18px,#fff7df 18px 30px,#246347 30px 48px,#fff7df 48px 60px)}
+h1,h2,h3{color:var(--teal-dark)}
+header:not(.top){background:linear-gradient(125deg,#153f30,#246347)!important;border-bottom:3px solid var(--gold)}
+header h1{color:#fff}
+header.top{margin:0 0 12px;background:#153f30;border-bottom:2px solid var(--gold);padding-top:16px}
+.card{border-color:#e3d9c4;box-shadow:0 5px 20px #153f3009}
+.riddle{background:#fcf8ec;border-color:#c39a43;color:#344b3b}
+.dare{background:#edf4ee;border-color:var(--teal)}
+nav.bot{border-top:2px solid #c39a43;background:#fffdf8;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.bot button.on{color:#a93240;background:#fcf0ee}
+.christmas-banner{max-width:640px;margin:18px auto 0;padding:0 12px;color:var(--teal-dark);text-align:center}
+.christmas-banner .eyebrow,.eyebrow{display:block;font-size:10px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:#946e27;margin-bottom:6px}
+.christmas-banner p{font-size:12px;margin:5px 0 14px;color:#546754}
+.christmas-banner strong{font-family:Georgia,serif;font-size:22px}
+.festive-scene{display:block;width:100%;height:auto;border-radius:14px;margin:14px auto}
+.holiday-story{font-size:14px;color:#536454;line-height:1.65;background:#f0f5ed;border:1px solid #d8e4d6;border-radius:12px;padding:14px;text-align:left}
+.holiday-story b{color:#153f30}
+.teamcard{background:linear-gradient(155deg,#fffdf8,#f9f3e6)}
+.btn.main,.btn.score,.btn.join{background:#246347;color:#fff}
+.btn.gold{background:#eed89d;color:#3a321f}
+.btn.play{background:linear-gradient(125deg,#a93240,#7f2430)!important;box-shadow:0 6px 18px #a9324022!important}
+.btn.ghost{border-color:#246347;color:#153f30}
+input,select,button{font-family:inherit}
+a{color:#246347}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a93240;outline-offset:3px}
+.christmas-lights{height:12px;background:radial-gradient(ellipse at 10px 2px,#eed89d 0 3px,transparent 4px),radial-gradient(ellipse at 34px 2px,#d96a72 0 3px,transparent 4px);background-size:48px 12px;border-top:1px solid #c39a4366;margin:16px 0}
+.holiday-home .card{max-width:560px;padding:30px 24px}
+.holiday-home h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(30px,8vw,44px);line-height:1.1;margin:12px 0}
+.holiday-home .sub{font-size:14px;line-height:1.6;color:#536454;margin:14px 0 20px}
+.holiday-home .badge{font-size:11px;line-height:1.8;background:#edf4ee;color:#246347;border:1px solid #d8e4d6}
+.holiday-home .wrap{padding:28px 16px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{body{background:#fff}body::before,.christmas-banner,.festive-scene{display:none}}
+
+.reveal{background:rgba(21,63,48,.97)}

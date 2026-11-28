@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#0a5f5f" />
-<title>🎮 The Quest for the Golden Gelato Goblet</title>
+<meta name="theme-color" content="#153f30" />
+<title>🎮 Christmas at Arkan · Santa’s Missing Goblet</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
-    --gold:#d4a017; --gold-light:#f3d27a; --teal:#0f8a8a; --teal-dark:#0a5f5f;
+    --gold:#d4a017; --gold-light:#f3d27a; --teal:#0f8a8a; --teal-dark:#153f30;
     --sand:#f6efe1; --ink:#2b2118; --paper:#fffdf7; --red:#c0392b; --green:#2e8b57;
     --accent:#0f8a8a;
   }
@@ -114,21 +114,23 @@
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
   @media print{nav.bot,header.top{display:none}}
 </style>
+<link rel="stylesheet" href="christmas.css" />
 </head>
 <body>
 
 <header class="top">
-  <span class="team-pill" id="teamPill">🐱 Pick a guild</span>
+  <span class="team-pill" id="teamPill">🎄 Pick a Christmas crew</span>
   <span class="score" id="scoreBox"><span id="scoreVal">0</span><small>POINTS</small></span>
 </header>
 
+<section class="christmas-banner" aria-label="Christmas at Arkan"><span class="eyebrow">18 stops · one very merry mission</span><strong>Christmas at Arkan</strong><p>Santa’s missing goblet · a festive adventure through the plaza</p><div class="christmas-lights" aria-hidden="true"></div></section>
 <div class="wrap">
   <div id="msg" class="msg"></div>
-  <div id="screen"><div class="card center">Loading the hunt…</div></div>
+  <div id="screen"><div class="card center">Unpacking the Christmas hunt…</div></div>
 </div>
 
 <nav class="bot">
-  <button id="tabPlay" class="on" onclick="go('play')"><span class="ic">🎮</span>Play</button>
+  <button id="tabPlay" class="on" onclick="go('play')"><span class="ic">🎄</span>Play</button>
   <button id="tabLetters" onclick="go('letters')"><span class="ic">🔤</span>Letters</button>
   <button id="tabBoard" onclick="go('board')"><span class="ic">🏆</span>Board</button>
   <button id="tabHost" onclick="go('host')"><span class="ic">🔐</span>Host</button>
@@ -153,118 +155,212 @@ const LETTERS='GOLDENGELATOGOBLET'.split('');
 
 const STOPS=[
 {n:1,loc:'The Grand Fountain & Main Courtyard',letter:'G',tier:1,
- riddle:"I am the pulse where Arkan's veins all meet,\nwhere water leaps and strangers greet.\nStand where the plaza's heartbeat sounds —\nyour quest begins on hallowed grounds.",
- dare:'Huddle-photo with the fountain/courtyard — everyone points at the water like they just discovered it.',
- bonus:'★ Name the fountain something absurd (e.g. "Lake Cleocatra") and shout it 3× together. (+1)',
+ riddle:"Santa's sleigh has lost its way,\nwhere Arkan gathers night and day.\nFind the courtyard's splashing heart —\nwhere dancing water gives this quest its start.",
+ dare:"Make a team Christmas-card photo at the fountain: form a star with your hands. Stay on dry public ground.",
+ bonus:"★ Give your imaginary sleigh a ridiculous name and whisper it together. (+1)",
  ans:['fountain','grand fountain','main fountain','courtyard','main courtyard','theatro']},
 {n:2,loc:'Ladurée — French Patisserie',letter:'O',tier:1,
- riddle:"Little colorful jewels with a crisp shell heart,\nI came from Paris — a celebrated little art.\nFind the pastel patisserie where the macarons gleam —\nand taste the prettiest thing in your dream.",
- dare:'Photo of everyone holding an imaginary macaron like it\'s a diamond ring.',
- bonus:'★ Say "oh-la-la!" in your worst French accent. (+1)',
+ riddle:"Christmas jewels in pastel rows,\na little French delight that glows.\nTwo crisp shells with cream between —\nwhich Paris-born patisserie serves this scene?",
+ dare:"Pose with imaginary macarons as Christmas baubles — no touching the shop display.",
+ bonus:"★ Say Merry Christmas in French: Joyeux Noël! (+1)",
  ans:['laduree','macaron','patisserie','french pastry']},
 {n:3,loc:'Stavolta Gelato — Artisan Gelato',letter:'L',tier:1,
- riddle:"Cold and creamy, spun from dreams,\nI melt the hearts of those with schemes.\nFind the little gelato window, frosty and bright —\nyour prize is one frozen spoon of light.",
- dare:'Freeze like a gelato statue — everyone strikes a pose, hold 10 seconds — photo.',
- bonus:'★ One member licks the air like it\'s a giant imaginary cone. (+1)',
+ riddle:"Not North Pole snow, but scoops of cheer,\nan artisan frozen treat is here.\nFind the gelato name that starts with S —\nSanta would stop here, take a guess!",
+ dare:"Become a frozen snowman team for 10 seconds, holding imaginary gelato cones.",
+ bonus:"★ Invent a Christmas gelato flavor and introduce it to camera. (+1)",
  ans:['stavolta','gelato','gelateria','ice cream']},
 {n:4,loc:'Cima Arkan — The Cinema',letter:'D',tier:1,
- riddle:"Seven halls and a VIP throne,\nthe loudest silence the west side has known.\nWhere stories flicker bright and tall —\nfind the biggest screen of them all.",
- dare:'Red-carpet pose at the cinema entrance; one member announces the team in a deep movie-trailer voice.',
- bonus:'★ Entire team does the "popcorn explosion" jump. (+1)',
+ riddle:"An elf wants Christmas on the screen,\nwith popcorn for a festive scene.\nFind Arkan's cinema, Cima by name —\nthe silver screen is part of our game.",
+ dare:"Make a Christmas-movie poster pose outside the cinema. One teammate narrates the trailer quietly.",
+ bonus:"★ Give your imaginary Christmas movie a title. (+1)",
  ans:['cima','cima arkan','cinema','premiere','premiere cinemas']},
 {n:5,loc:'Garnell — Sushi & Poke',letter:'E',tier:1,
- riddle:"From the land where fish meets vinegared rice,\nI roll perfection — twice as nice.\nFind the little bar where the salmon gleams —\nand honor it with chopstick dreams.",
- dare:'Bow to each other like samurai; synchronized "konnichiwa" wave — photo.',
- bonus:'★ One member says a Japanese food word correctly (sushi / poke / ramen). (+1)',
+ riddle:"No Christmas pudding on this plate,\nwith sushi rolls the elves celebrate.\nFind the sushi-and-poke place to eat —\nits name begins with G: a fishy festive treat.",
+ dare:"Form an imaginary Christmas sushi platter: everyone poses as a different festive roll.",
+ bonus:"★ Name your festive sushi roll. (+1)",
  ans:['garnell','sushi','poke']},
 {n:6,loc:'McDonald\'s — The Golden Arches',letter:'N',tier:1,
- riddle:"I'm loved by billions, day and night,\ntwin golden arches burning bright.\nFind the yellow M without delay —\nthe happiest meal is on your way.",
- dare:'Team photo doing the "fry shuffle" — a silly wiggle with imaginary fries.',
- bonus:'★ Say "I\'m lovin\' it!" in a full movie-trailer voice. (+1)',
+ riddle:"Two golden arches, not reindeer horns,\na yellow M this stop adorns.\nSanta wants fries before his flight —\nwhich famous burger stop is right?",
+ dare:"Make reindeer antlers with your hands beneath the golden arches — photograph from a safe public spot.",
+ bonus:"★ Deliver a very quiet Ho ho ho in a movie-trailer voice. (+1)",
  ans:['mcdonald','golden arches','mac']},
 {n:7,loc:'Coco — The Everything Menu',letter:'G',tier:1,
- riddle:"My name means the brown stuff — don't be fooled,\nI'm everything to everyone, calmly ruled.\nPizza, pasta, steak or pie —\nfind Coco and satisfy.",
- dare:'Each member finds & photos ONE weird or unexpected dish on the menu.',
- bonus:'★ Correctly name another team\'s pretend order. (+2)',
+ riddle:"Cocoa keeps the elves all merry,\nbut drop one letter — don't get wary.\nPizza, pasta, steak here too —\nwhich four-letter restaurant calls to you?",
+ dare:"Mime a Christmas dinner: each teammate holds a different imaginary dish from the menu.",
+ bonus:"★ Describe the most extravagant pretend order for Santa. (+2)",
  ans:['coco','coco restaurant']},
 {n:8,loc:'Crowne Plaza West Cairo Arkan — IHG Hotel',letter:'E',tier:1,
- riddle:"A crown of rest where travelers stay,\npillows and lobbies guard the day.\nBow to the royal hotel door —\nyour next clue lives on the royal floor.",
- dare:'Team photo doing a royal bow/curtsy at the hotel entrance (quietly — guests are sleeping off jet lag).',
- bonus:'★ One member gives a 10-second "Pharaoh of Arkan" acceptance speech. (+2)',
+ riddle:"Santa needs a room tonight,\na royal crown will point you right.\nFind the IHG hotel that bears\nArkan's plaza name and welcomes travelers there.",
+ dare:"Pose as Santa checking in with a suitcase of gifts, outside the hotel. Keep voices low and entrances clear.",
+ bonus:"★ Give a 10-second Christmas guest-of-honor speech. (+2)",
  ans:['crowne plaza','crowne','ihg','west cairo','crowne plaza arkan']},
 {n:9,loc:'Charwood\'s — Steak & Grill',letter:'L',tier:1,
- riddle:"I speak in smoke, I grill with fire,\nsteaks are my one desire.\nFind where the flames kiss the meat —\nand smell the char from the street.",
- dare:'Photo of the team smelling the grill menu dramatically (eyes closed, blissful).',
- bonus:'★ Attempt a cowboy accent: "One rib-eye, partner." (+1)',
+ riddle:"A Christmas feast needs fire and heat,\nthis grill is known for smoky meat.\nA name of char and woods combined —\nwhich steak-and-grill place must you find?",
+ dare:"Warm your hands around an imaginary Christmas fireplace — away from any real grill or kitchen.",
+ bonus:"★ Announce a festive feast in your best storyteller voice. (+1)",
  ans:['charwoods','charwood','steak','steakhouse']},
 {n:10,loc:'The Arcade / Play N Trade Egypt',letter:'A',tier:1,
- riddle:"Beeps, blips, and tickets to win;\nI light up faces with a playful grin.\nWhere gamers, kids, and joysticks convene,\nfind me blinking between the scenes.",
- dare:'Team photo, everyone mid-"game face" (tongue out / focused squint).',
- bonus:'★ One member does a victory dance like they just beat the high score. (+1)',
+ riddle:"The elves need games, not just toy trains,\nwhere buttons blink and fun remains.\nPlay, then trade: the name's your clue —\nwhich Arkan gaming stop waits for you?",
+ dare:"Pose as elves testing imaginary game controllers before Christmas delivery.",
+ bonus:"★ Do a five-second, stationary victory dance. (+1)",
  ans:['arcade','play n trade','playntrade']},
 {n:11,loc:'Coffee Berry',letter:'T',tier:1,
- riddle:"Bean and brew to wake the soul,\nI keep tired explorers whole.\nFind the berry that fuels the quest\nand watch sleepy teams pass my test.",
- dare:'Group photo toasting with empty "invisible coffee cups."',
- bonus:'★ Everyone says their order in one synchronized chant. (+1)',
+ riddle:"Christmas wrapping needs a brew,\na coffee bean will pull you through.\nPair coffee with a little berry —\nwhich café keeps the helpers merry?",
+ dare:"Toast the wrapping crew with invisible mugs of Christmas coffee.",
+ bonus:"★ Each member invents a festive coffee order. (+1)",
  ans:['coffee berry','coffeeberry']},
 {n:12,loc:'Willow\'s — All-Day Breakfast',letter:'O',tier:1,
- riddle:"I'm the coziest nest on the plaza floor,\nserving breakfast to those who want some more.\nFind the massive menu where the syrup gleams —\npancakes, eggs, and morning dreams.",
- dare:'Team photo doing a diner "whistle for the waiter" pose.',
- bonus:'★ Best fake-American "Hey darlin\', refill please!" (+1)',
+ riddle:"Christmas morning, syrup bright,\npancakes make the season right.\nA breakfast name like a bending tree —\nwhich all-day spot could this one be?",
+ dare:"Stage Christmas breakfast: mime passing an invisible pancake stack around the team.",
+ bonus:"★ Describe the perfect Christmas breakfast in five words. (+1)",
  ans:['willows','willow','breakfast']},
 {n:13,loc:'Gigi\'s — Burger Legend',letter:'G',tier:2,
- riddle:"Named after a legend of burger fame,\none bite and the plaza knows my name.\nFind the joint where the angry patties grin —\nand where the queue never thins.",
- dare:'CAT TAX — The Scaredy-Cat Arch: everyone hunches, arched backs, mid-hiss at the camera, 3 seconds — photo.',
- bonus:'★ Name your team\'s signature burger in a dramatic movie voice. (+2)',
+ riddle:"Santa's burger wish is clear,\na short repeated name is near.\nG followed by i, then do it twice —\nwhich burger legend would taste so nice?",
+ dare:"CHRISTMAS CHEER — Reindeer Roll Call: everyone makes hand-antlers and a different reindeer expression. Photo.",
+ bonus:"★ Give your team's signature Christmas burger a name. (+2)",
  ans:['gigis','gigi','gigi burger']},
 {n:14,loc:'Al Beiruti — Lebanese Resto-Café',letter:'O',tier:2,
- riddle:"I came from Beirut with mezze tall,\nhummus and laughter filling the hall.\nFind the Lebanese corner — casual, loud, bright —\nwhere every plate is a small delight.",
- dare:'CAT TAX — Cat Yoga: team flows from downward-dog into a full arched-back cat stretch, held 5s — photo.',
- bonus:'★ Each member whispers their "aura color" to the camera. (+2)',
+ riddle:"From Beirut comes a mezze spread,\nChristmas greetings warmly said.\nAl begins this Lebanese name —\nfind the resto-café to keep the flame.",
+ dare:"CHRISTMAS CHEER — Human Christmas Tree: stand in a tree-shaped group, with one hand-star at the top. No climbing or lifting.",
+ bonus:"★ Share a Christmas wish with the camera. (+2)",
  ans:['al beiruti','beiruti','lebanese','beirut']},
 {n:15,loc:'Nav — Turkish Coffee',letter:'B',tier:2,
- riddle:"My name is short, my brew is long,\nthree letters, one Turkish song.\nFind the dark-roast heart of Arkan's cafes —\nwhere every cup pours strong and free.",
- dare:'CAT TAX — The Human Croissant: the whole team curls into a spiral on the ground, head to tail, photographed from above.',
- bonus:'★ Best fake coffee-master laugh ("heh heh heh"). (+2)',
+ riddle:"Three small letters, Turkish brew,\na Christmas coffee waits for you.\nN then A then V will steer —\nwhich dark-roast stop brings festive cheer?",
+ dare:"CHRISTMAS CHEER — Gift-Wrapping Crew: mime wrapping an enormous invisible present together, standing clear of walkways.",
+ bonus:"★ Invent Santa's secret coffee order. (+2)",
  ans:['nav','nav cafe','turkish coffee']},
 {n:16,loc:'Caracas — Lebanese',letter:'L',tier:2,
- riddle:"From Lebanon with love and mezze grand,\nhummus mountains in a garlicky land.\nFind the villa of the cedar — cozy and bright —\nwhere every plate says \"habibi\" right.",
- dare:'CAT TAX — The Hummus Facial: everyone applies a luxurious hummus mask pose, eyes blissfully closed — photo.',
- bonus:'★ Whole team roars "Yalla habibi!" in perfect sync. (+2)',
+ riddle:"A Lebanese table, warm and grand,\nmezze brings our Christmas band.\nIts name recalls a distant city —\nfind Caracas, festive, bright and pretty.",
+ dare:"CHRISTMAS CHEER — Christmas Cracker: pairs mime gently pulling imaginary crackers, then pose wearing imaginary paper crowns.",
+ bonus:"★ Tell the camera a very silly Christmas-cracker joke. (+2)",
  ans:['caracas','villa caracas','lebanese']},
 {n:17,loc:'Miss Li Lee\'s — Asian Kitchen',letter:'E',tier:2,
- riddle:"My noodles dance, my dumplings shine,\nchopsticks ready — come and dine.\nFind the Asian corner where the broth glows —\nsteam and fortune in pretty shows.",
- dare:'CAT TAX — The Foodie Faint: the team sniffs an invisible dish and dramatically faints (safely!) — photo.',
- bonus:'★ Improvise a 10-second snooty food review of the plaza. (+2)',
+ riddle:"Christmas noodles, dumplings too,\nan Asian kitchen waits for you.\nA Miss, a Li, a Lee in line —\nwhich rooftop name completes the sign?",
+ dare:"CHRISTMAS CHEER — Elf Orchestra: mime playing tiny instruments for a Christmas concert. Stay in permitted public areas; no rooftop access needed.",
+ bonus:"★ Give a 10-second review of Santa's imaginary dumpling feast. (+2)",
  ans:['miss li lees','miss li lee','lees','asian','chinese']},
 {n:18,loc:'Koffee Kulture — Coffee & Breakfast',letter:'T',tier:2,
- riddle:"Eggs benedict and sourdough's embrace,\ncoffee runs this kingdom — find my place.\nI'm the last kettle brewing in the hunt —\nRUN to the fountain: the goblet's front!",
- dare:'CAT TAX — The Pancake Stack: team stacks hands into a towering pancake pile, someone mimes the syrup pour — photo.',
- bonus:'★ Whole team barks "GOBLET!" in a trailer voice. (+2)',
+ riddle:"Christmas breakfast, one last brew,\nspell coffee with a K for this clue.\nKulture follows: find the name,\nthen walk to the fountain to finish the game.",
+ dare:"CHRISTMAS CHEER — Sleigh Send-Off: pose as a stationary sleigh crew with one imaginary driver and waving helpers.",
+ bonus:"★ Say GOLDEN GELATO GOBLET together in your best Santa voices. (+2)",
  ans:['koffee kulture','kulture','koffee','coffee kulture']}
 ];
 
 const GCARDS=[
-{id:1,title:'🃏 Card 1 — Mummy Wrap Race',body:'Wrap one teammate in toilet paper from head to toe in 90 seconds. They must shamble three steps and say "I wake… for gelato."',type:'physical'},
-{id:2,title:'🃏 Card 2 — The Sphinx\'s Riddle',body:'Answer the Sphinx\'s riddle to pass. Wrong = hiss at your own shadow for 10 seconds, then try again.',type:'riddle'},
-{id:3,title:'🃏 Card 3 — Scarab Roll',body:'Roll a ball (or a fruit) across the courtyard to a line and back using only a stick — no hands. Dropping it = start over with a dramatic scarab death pose first.',type:'physical'},
-{id:4,title:'🃏 Card 4 — Canopic Jar Quiz',body:'Five rapid-fire questions. Need 4 of 5. Shouting answers in unison encouraged.',type:'quiz'},
-{id:5,title:"🃏 Card 5 — Cleocatra's Catwalk",body:'Strut a 5-meter catwalk to the beat (someone hums), ending in a pose + one perfect purr into the camera.',type:'physical'},
-{id:6,title:'🃏 Card 6 — The Sacred Meow Choir',body:'The whole team sings their team chant — but every word is "meow." The host must be seen wiping away a tear.',type:'physical'}
+  {
+    "id": 1,
+    "title": "🎁 Card 1 — Snowman Wrap",
+    "body": "Use a scarf or reusable ribbon to dress one consenting teammate as a snowman in 90 seconds. Keep face, neck, hands and feet free. Seated or no-contact mime version is equally valid. Pose and say: I melt for gelato!",
+    "type": "physical"
+  },
+  {
+    "id": 2,
+    "title": "🧝 Card 2 — The Elf Riddle",
+    "body": "Solve one Christmas riddle from the head elf. Wrong? Make reindeer antlers for 10 seconds, then try again.",
+    "type": "riddle"
+  },
+  {
+    "id": 3,
+    "title": "🔴 Card 3 — Rudolph Roll",
+    "body": "Roll a soft ball along a short, host-marked clear area and back using a stick, not hands. Keep it away from shops and passersby. Seated tabletop version is equally valid. If it escapes, reset with a reindeer pose.",
+    "type": "physical"
+  },
+  {
+    "id": 4,
+    "title": "🎅 Card 4 — Santa’s Stocking Quiz",
+    "body": "Five Christmas questions. Need 4 of 5. Quiet teamwork is encouraged.",
+    "type": "quiz"
+  },
+  {
+    "id": 5,
+    "title": "🧣 Card 5 — Festive Sweater Parade",
+    "body": "Show off an imaginary outrageous Christmas sweater with a five-meter stroll in a clear space, ending in a star pose. A seated upper-body parade also counts.",
+    "type": "physical"
+  },
+  {
+    "id": 6,
+    "title": "🔔 Card 6 — Jingle Crew",
+    "body": "Perform a 15-second team Christmas chant using only ho, ho, ho and jingling hand motions. No music, props or singing ability required. Keep it considerate of nearby guests.",
+    "type": "physical"
+  }
 ];
 const SPHINX=[
-{q:'What has keys but opens no door, and is full of beans at Arkan?',a:['piano','coffee berry']},
-{q:'The more you take, the more you leave behind.',a:['footprints','footsteps']},
-{q:'What gets wetter the more it dries?',a:['towel']},
-{q:'Cities without houses, water without fish, mountains without trees.',a:['map']},
-{q:'I have a head and a tail, but no body.',a:['coin']}
+  {
+    "q": "I hang by the fireplace, waiting for gifts. What am I?",
+    "a": [
+      "stocking",
+      "christmas stocking"
+    ]
+  },
+  {
+    "q": "I have branches and needles, but I cannot sew. At Christmas I wear a star. What am I?",
+    "a": [
+      "christmas tree",
+      "tree",
+      "fir",
+      "pine"
+    ]
+  },
+  {
+    "q": "I am a little house you can eat, built with spicy biscuits and icing. What am I?",
+    "a": [
+      "gingerbread house",
+      "gingerbread"
+    ]
+  },
+  {
+    "q": "I carry Santa through the sky, but I am not a plane. What am I?",
+    "a": [
+      "sleigh",
+      "santas sleigh"
+    ]
+  },
+  {
+    "q": "I am red and white, hooked at the top, and a peppermint treat. What am I?",
+    "a": [
+      "candy cane",
+      "candycane"
+    ]
+  }
 ];
 const QUIZ=[
-{q:'Which pharaoh\'s pyramid stands at Giza?',a:['khufu','cheops']},
-{q:'How many lives does a cat have?',a:['9','nine']},
-{q:'How many screens does Cima Arkan have?',a:['7','seven']},
-{q:'How many teams hunt today?',a:['5','five']},
-{q:'What does "yalla" mean?',a:['lets go','hurry up','yalla','go','come on','comeon']}
+  {
+    "q": "Which reindeer is famous for a red nose?",
+    "a": [
+      "rudolph",
+      "rudolf"
+    ]
+  },
+  {
+    "q": "What do people traditionally place presents under at Christmas?",
+    "a": [
+      "christmas tree",
+      "tree"
+    ]
+  },
+  {
+    "q": "What do elves traditionally make in Santa’s workshop?",
+    "a": [
+      "toys",
+      "toy",
+      "presents",
+      "gifts"
+    ]
+  },
+  {
+    "q": "How many teams are in our Arkan Christmas hunt?",
+    "a": [
+      "5",
+      "five"
+    ]
+  },
+  {
+    "q": "What kind of vehicle does Santa ride?",
+    "a": [
+      "sleigh",
+      "santas sleigh"
+    ]
+  }
 ];
 const FINAL_WORDS='golden gelato goblet';
 const FINISH_PTS={1:10,2:6,3:3};
@@ -321,7 +417,7 @@ async function loadAll(){
   S._loaded=true;
   if(S.team&&!S.meta){await ensureMeta();}
   const sig=JSON.stringify([S.progress,S.events,S.settings,S.finishes,S.meta,S.players,
-    S.teams.map(t=>t.id)]);
+    S.teams]);
   if(sig!==lastData){lastData=sig;render();}
 }
 async function ensureMeta(){
@@ -337,7 +433,7 @@ function go(tab){if(MODE==='play'&&tab==='host')tab='play';S.tab=tab;
   render();}
 function render(){
   const t=team();
-  $('teamPill').textContent=t?`${t.mascot} ${t.name}`:'🐱 Pick a guild';
+  $('teamPill').textContent=t?`${t.mascot} ${t.name}`:'🎄 Pick a Christmas crew';
   $('teamPill').style.background=t?t.color:'var(--accent)';
   $('scoreVal').textContent=S.team?myScore():'–';
   if(!S.team){renderGate();return;}
@@ -350,11 +446,12 @@ function render(){
 function renderGate(){
   $('screen').innerHTML=`
   <div class="card center">
-    <div style="font-size:44px">🐱🍦</div>
-    <h1>The Golden Gelato Goblet</h1>
-    <p class="tiny">Pick your guild to play. Everyone on the team can use the same guild on their own phones — progress syncs live.</p>
+    <img class="festive-scene" src="christmas-scene.svg" alt="An illustrated Christmas courtyard with a fountain, gifts and a golden goblet" />
+    <h1>Santa’s Missing Goblet</h1><p class="holiday-story"><b>Christmas at Arkan Plaza.</b> A mischievous elf has hidden Santa’s Golden Gelato Goblet! Follow 18 festive clues through the plaza, collect the letters, and bring the Christmas treat back to the fountain.</p>
+    <p class="tiny">No purchases needed. Walk safely, ask before filming others, and ask the host for a seated or no-contact alternative to any task.</p>
+    <p class="tiny">Pick your Christmas crew to play. Everyone on the team can use the same crew on their own phones — progress syncs live.</p>
     <div class="teamgrid" id="tg"></div>
-    <p class="tiny" style="margin-top:12px">Not on the roster yet? <a href="join.html" style="color:var(--teal-dark);font-weight:800">Join a Guild first →</a></p>
+    <p class="tiny" style="margin-top:12px">Not on the roster yet? <a href="join.html" style="color:var(--teal-dark);font-weight:800">Join a Christmas Crew first →</a></p>
   </div>`;
   const g=$('tg');g.innerHTML='';
   S.teams.forEach(t=>{
@@ -362,7 +459,7 @@ function renderGate(){
     const d=document.createElement('div');
     d.className='teamcard';d.style.borderColor=t.color;d.style.color=t.color;
     d.innerHTML=`<div class="ic">${t.mascot.split(' ')[0]}</div><div class="tn">${esc(t.name)}</div>
-      <div class="tg">${esc(t.god)} · ${n} joined</div>`;
+      <div class="tg">${esc(t.god)} · ${n} joined</div><p class="tiny">${esc(t.chant||'')}</p>`;
     d.onclick=()=>pickTeam(t.id);
     g.appendChild(d);
   });
@@ -381,12 +478,12 @@ function renderWait(msLeft,started){
   $('screen').innerHTML=`
   <div class="card center">
     <div style="font-size:40px">⏳</div>
-    <h1>${started?'Your guild hasn\'t been released yet':'Waiting for the host to start the hunt'}</h1>
+    <h1>${started?'Your crew hasn\'t been released yet':'Waiting for Santa’s signal'}</h1>
     ${started?`<p class="tiny">${esc(t.name)} is released at <b>T+${RELEASE[S.team]}:00</b> from Stop 1 (the Grand Fountain).</p>
       <div class="countdown">${mm}:${ss}</div>
-      <p class="tiny">Stretch. Hydrate. Practice your chant.</p>`:
+      <p class="tiny">Stretch. Hydrate. Rehearse your Christmas crew chant.</p>`:
       `<p class="tiny">The host opens the <b>🔐 Host</b> tab and taps <b>▶️ Start the hunt</b> — then the release clock begins for all five guilds.</p>`}
-    <button class="btn ghost small" onclick="changeTeam()">Not ${esc(t.name)}? Switch guild</button>
+    <button class="btn ghost small" onclick="changeTeam()">Not ${esc(t.name)}? Switch crew</button>
   </div>`;
 }
 function tickWait(){
@@ -421,14 +518,14 @@ function renderPlay(){
 function progressNote(){
   const done=lettersCount();
   return `<div class="progressbar"><i style="width:${done/18*100}%"></i></div>
-  <div class="progress-note">${done}/18 letters · ${S.teams.length} guilds hunting</div>`;
+  <div class="progress-note">${done}/18 letters · ${S.teams.length} Christmas crews hunting</div>`;
 }
 function renderRiddle(st){
   const pr=S.progress.find(p=>p.stop_number===st.n)||{};
   const hints=S.meta?S.meta.free_hints_left:1;
   $('screen').innerHTML=`
   <div class="card">
-    <span class="act-badge ${st.tier===2?'a2':''}">${st.tier===2?'ACT II · GOBLET':'ACT I · GOLDEN GELATO'}</span>
+    <span class="act-badge ${st.tier===2?'a2':''}">${st.tier===2?'ACT II · SANTA’S GOBLET':'ACT I · THE CHRISTMAS TRAIL'}</span>
     <div style="display:flex;align-items:center;gap:10px">
       <span class="stopnum">${st.n}</span>
       <b style="font-size:14px;color:#5a4a32">Solve the riddle → find the venue → do the dare</b>
@@ -439,7 +536,7 @@ function renderRiddle(st){
       <input type="text" id="ansIn" placeholder="Type the venue name…" autocomplete="off" autocapitalize="none" />
       <button class="btn main" onclick="submitAnswer(${st.n})">Unlock the letter 🔓</button>
       <div class="row" style="margin-top:8px">
-        <button class="btn ghost small" onclick="useHint(${st.n})">🐾 Whisker hint ${hints>0?'(free)':'(−2)'}</button>
+        <button class="btn ghost small" onclick="useHint(${st.n})">❄️ Snowflake hint ${hints>0?'(free)':'(−2)'}</button>
       </div>
       ${S.hintMsg?`<div class="msg show info">${esc(S.hintMsg)}</div>`:''}
     </div>
@@ -451,7 +548,7 @@ function renderRiddle(st){
 function pmsg(t,kind){const m=$('playMsg');if(!m)return;m.className='msg show '+(kind||'err');m.textContent=t;}
 async function submitAnswer(n){
   const st=STOPS[n-1];const raw=$('ansIn').value;const na=norm(raw);
-  if(!na){pmsg('Type an answer first — Cleocatra is watching.','err');return;}
+  if(!na){pmsg('Type an answer first — the mischievous elf is watching.','err');return;}
   const ok=st.ans.some(a=>{const x=norm(a);return x&&((na.length>=4&&x.includes(na))||(x.length>=4&&na.includes(x)));});
   const pr=S.progress.find(p=>p.stop_number===n);
   if(!ok){
@@ -459,7 +556,7 @@ async function submitAnswer(n){
     const box=$('ansBox');box.classList.remove('wrong-shake');void box.offsetWidth;box.classList.add('wrong-shake');
     if(!pr){await c.from('stops_progress').upsert({team_id:S.team,stop_number:n,attempts:1},{onConflict:'team_id,stop_number'});}
     else{await c.from('stops_progress').update({attempts:(pr.attempts||0)+1}).eq('team_id',S.team).eq('stop_number',n);}
-    pmsg(S.wrongN%3===2?'Cleocatra laughs. That\'s not it — try again! 🐾':'Not that one. Read the riddle again…','err');
+    pmsg(S.wrongN%3===2?'The mischievous elf laughs. That\'s not it — try again! ❄️':'Not that one. Read the riddle again…','err');
     return;
   }
   // solved — ensure a progress row exists (first-try-correct path has none yet),
@@ -497,7 +594,7 @@ function renderDare(st){
   $('screen').innerHTML=`
   <div class="card">
     ${pr&&pr.host_status==='denied'?`<div class="msg show err" style="margin-bottom:8px">❌ Host: ${esc(pr.host_comment||'That proof didn\'t pass — try again.')}</div>`:''}
-    <span class="act-badge ${st.tier===2?'a2':''}">${st.tier===2?'ACT II · CAT TAX':'ACT I · DARE'}</span>
+    <span class="act-badge ${st.tier===2?'a2':''}">${st.tier===2?'ACT II · CHRISTMAS CHEER':'ACT I · DARE'}</span>
     <div style="display:flex;align-items:center;gap:10px"><span class="stopnum">${st.n}</span>
     <b style="font-size:14px;color:#5a4a32">${esc(st.loc)}</b></div>
     <div class="dare"><b>Dare:</b> ${esc(st.dare)}</div>
@@ -511,7 +608,7 @@ function renderDare(st){
     </div>
     ${S.photo?`<button class="btn gold" id="claimBtn" onclick="acceptDare(${st.n})">📤 Send ${S.mediaType==='video'?'video':'photo'} for host review</button>`:''}
     <div class="msg" id="playMsg"></div>
-    <p class="tiny" style="margin-top:10px">🎥 Short videos welcome (10–30s is plenty) — a video counts as your photo proof. The roaming host may demand to see it later; keep it on your roll. 🐱</p>
+    <p class="tiny" style="margin-top:10px">🎥 Short videos welcome (10–30s is plenty) — a video counts as your photo proof. The roaming elf host may demand to see it later; keep it on your roll. 🎄</p>
   </div>`;
 }
 /* captured dare media survives reloads (IndexedDB) */
@@ -599,7 +696,7 @@ async function acceptDare(n){
     if(error)throw new Error('Save failed: '+error.message);
     if(!data||!data.length)throw new Error('State changed — refresh and try again.');
     await loadAll();go('play');
-    showMsg('📤 Proof sent! The host will verify it — hold tight. 🐱','ok');
+    showMsg('📤 Proof sent! The host will verify it — hold tight. 🎄','ok');
   }catch(e){
     pmsg(String(e.message||e),'err');
     if(btn)btn.disabled=false;
@@ -612,23 +709,23 @@ function renderDoneCard(st,n){
     <div class="stamp">✅</div>
     <h1>Stop ${n} complete</h1>
     <p><b>${esc(st.loc)}</b></p>
-    <p class="tiny">Letter <b>${st.letter}</b> in the pouch · points banked</p>
+    <p class="tiny">Letter <b>${st.letter}</b> in Santa’s gift sack · points banked</p>
     ${pr&&pr.host_comment?`<p class="tiny" style="color:#2e7d5b;font-weight:700">💬 Host: “${esc(pr.host_comment)}”</p>`:''}
     ${progressNote()}
-    ${n<18?`<button class="btn main" onclick="S.justDone=null;S.playView='riddle';render()">Next stop → ${n+1} 🐾</button>`:
+    ${n<18?`<button class="btn main" onclick="S.justDone=null;S.playView='riddle';render()">Next stop → ${n+1} ❄️</button>`:
       `<button class="btn gold" onclick="S.justDone=null;render()">All stops done — go to the finale 🏁</button>`}
   </div>`;
 }
 async function useHint(n){
   const st=STOPS[n-1];const canon=norm(st.ans[0]).replace(/\s/g,'');
-  const clue=`🐾 Clue: starts with "${canon[0].toUpperCase()}" · ${canon.length} letters`;
+  const clue=`❄️ Clue: starts with "${canon[0].toUpperCase()}" · ${canon.length} letters`;
   if(S.meta&&S.meta.free_hints_left>0){
     await c.from('game_meta').update({free_hints_left:S.meta.free_hints_left-1,updated_at:new Date().toISOString()})
       .eq('team_id',S.team);
-    S.hintMsg=clue+' (free Whisker used)';
+    S.hintMsg=clue+' (free Snowflake used)';
   }else{
     await c.from('score_events').insert({team_id:S.team,stop_number:n,points:-2,description:`Hint at stop ${n}`});
-    S.hintMsg=clue+' (−2 points — Cleocatra judges)';
+    S.hintMsg=clue+' (−2 points — the mischievous elf judges)';
   }
   await loadAll();render();
 }
@@ -642,9 +739,9 @@ function renderGauntlet(){
     $('screen').innerHTML=`
     <div class="card center">
       <div style="font-size:44px">⚔️</div>
-      <h1>The Nine Lives Gauntlet</h1>
-      <p><b>Act I is done.</b> Report to the <b>Gauntlet Hub — the open courtyard by the cinema (Cima Arkan)</b>, then draw your challenge.</p>
-      <p class="tiny">One card. Two minutes. +10 if you pass (+3 speed bonus if you finish under 2:00). Fail? Redraw once — 0 points, maximum dignity lost.</p>
+      <h1>The Elf Workshop Challenge</h1>
+      <p><b>Act I is done.</b> Report to the <b>Elf Workshop Hub — the open courtyard by the cinema (Cima Arkan)</b>, then draw your challenge.</p>
+      <p class="tiny">One festive card. Two minutes. +10 if you pass (+3 speed bonus if you finish under 2:00). Fail? Redraw once — 0 points, maximum dignity lost.</p>
       ${progressNote()}
       <button class="btn gold" onclick="drawCard()">🃏 Draw your card</button>
     </div>`;
@@ -653,7 +750,7 @@ function renderGauntlet(){
   const card=GCARDS[(meta.gauntlet_card||1)-1];
   $('screen').innerHTML=`
   <div class="card">
-    <span class="act-badge">NINE LIVES GAUNTLET</span>
+    <span class="act-badge">ELF WORKSHOP CHALLENGE</span>
     <div class="gcard"><h3>${esc(card.title)}</h3><p>${esc(card.body)}</p></div>
     <div id="gArea"></div>
     <div class="msg" id="playMsg"></div>
@@ -693,32 +790,32 @@ function renderSphinx(){
   const r=SPHINX[+idx];
   $('gArea').innerHTML=`
     <div class="timer" id="gtimer">2:00</div>
-    <p class="qlabel">THE SPHINX ASKS:</p><div class="qtext">${esc(r.q)}</div>
+    <p class="qlabel">THE HEAD ELF ASKS:</p><div class="qtext">${esc(r.q)}</div>
     <input type="text" id="sqIn" placeholder="Your answer…" autocapitalize="none" />
     <button class="btn main" id="ggo" onclick="gStartTimer()">⏱ Start the clock & answer</button>
-    <button class="btn gold" onclick="answerSphinx()">Unlock the pass 🐾</button>`;
+    <button class="btn gold" onclick="answerSphinx()">Unlock the pass ❄️</button>`;
 }
 async function answerSphinx(){
   const idx=+localStorage.getItem('ght_sphinx_'+S.team||'0');const r=SPHINX[idx];
   const na=norm($('sqIn').value);
   const ok=r.a.some(a=>{const x=norm(a);return na===x||(x.includes(na)&&na.length>=3)||(na.includes(x)&&x.length>=3);});
-  if(!ok){pmsg('The Sphinx hisses. Wrong! Hiss at your shadow 10 seconds and try again.','err');return;}
+  if(!ok){pmsg('The elf jingles a bell. Not quite! Make hand-antlers for 10 seconds and try again.','err');return;}
   completeGauntlet();
 }
 function renderQuiz(){
   if(!S.quiz.started){
-    $('gArea').innerHTML=`<p class="qlabel">CANOPIC JAR QUIZ — 5 questions, need 4 ✅</p>
+    $('gArea').innerHTML=`<p class="qlabel">SANTA’S STOCKING QUIZ — 5 questions, need 4 ✅</p>
       <button class="btn main" onclick="S.quiz={started:true,i:0,correct:0};render()">Start the quiz ⏱</button>
-      <p class="tiny">Timer starts on tap. Shouting answers in unison encouraged.</p>`;
+      <p class="tiny">Timer starts on tap. Quiet Christmas teamwork encouraged.</p>`;
     return;
   }
   if(S.quiz.i>=QUIZ.length){
     const pass=S.quiz.correct>=4;
     $('gArea').innerHTML=`
-      <div class="center"><div style="font-size:44px">${pass?'🏺✅':'💀'}</div>
+      <div class="center"><div style="font-size:44px">${pass?'🎁✅':'❄️'}</div>
       <h1>${pass?'You passed!':'Not enough'}</h1>
-      <p>${S.quiz.correct}/5 correct — ${pass?'the Canopic Jar accepts your offering.':'Need 4 of 5. Retry the quiz (the jar is patient… mostly).'}</p></div>
-      ${pass?`<button class="btn gold" onclick="completeGauntlet()">Claim the gauntlet pass ✅</button>`:
+      <p>${S.quiz.correct}/5 correct — ${pass?'Santa’s stocking is full of answers.':'Need 4 of 5. Try again — the elves are cheering you on.'}</p></div>
+      ${pass?`<button class="btn gold" onclick="completeGauntlet()">Claim the workshop pass ✅</button>`:
         `<button class="btn ghost" onclick="S.quiz={started:false};render()">Retry quiz</button>`}`;
     return;
   }
@@ -736,7 +833,7 @@ async function answerQuiz(){
   const ok=q.a.some(a=>{const x=norm(a);return na===x||x===na||(x.includes(na)&&na.length>=2)||(na.includes(x)&&x.length>=2);});
   if(ok){S.quiz.correct++;}
   S.quiz.i++;render();
-  if(ok)showMsg('✅ Correct!','ok');else showMsg('❌ Wrong — the jar judges you silently.','err');
+  if(ok)showMsg('✅ Correct!','ok');else showMsg('❌ Wrong — the elves say try the next one.','err');
 }
 async function completeGauntlet(){
   if(S.gTimer){clearInterval(S.gTimer);S.gTimer=null;}
@@ -745,10 +842,10 @@ async function completeGauntlet(){
     .eq('team_id',S.team).eq('gauntlet_done',false).select();
   if(error){pmsg('Error: '+error.message,'err');return;}
   if(data&&data.length){
-    await c.from('score_events').insert({team_id:S.team,stop_number:null,points:10,description:'Nine Lives Gauntlet passed'});
-    if(ms<120000)await c.from('score_events').insert({team_id:S.team,stop_number:null,points:3,description:'Gauntlet speed bonus (<2:00)'});
+    await c.from('score_events').insert({team_id:S.team,stop_number:null,points:10,description:'Elf Workshop Challenge passed'});
+    if(ms<120000)await c.from('score_events').insert({team_id:S.team,stop_number:null,points:3,description:'Workshop speed bonus (<2:00)'});
     await loadAll();
-    showMsg(`Gauntlet cleared! +10${ms<120000?' +3 speed':''} — Act II unlocks! 🗺️`,'ok');
+    showMsg(`Workshop cleared! +10${ms<120000?' +3 speed':''} — Act II unlocks! 🗺️`,'ok');
   }
   localStorage.removeItem('ght_sphinx_'+S.team);
   S.quiz={};await loadAll();go('play');
@@ -758,10 +855,10 @@ function renderGauntletPass(meta){
   <div class="card center">
     <div class="stamp">🗺️</div>
     <h1>Act II unlocked</h1>
-    <p>The Sphinx is impressed. Stops <b>13–18</b> are live — the letters spell <b>GOBLET</b>.</p>
-    <p class="tiny">Gauntlet time: ${meta.gauntlet_ms!=null?Math.round(meta.gauntlet_ms/1000)+'s':'—'}${meta.gauntlet_ms<120000?' · ⚡ speed bonus!':''}</p>
+    <p>The head elf is impressed. Stops <b>13–18</b> are live — the letters spell <b>GOBLET</b>.</p>
+    <p class="tiny">Workshop time: ${meta.gauntlet_ms!=null?Math.round(meta.gauntlet_ms/1000)+'s':'—'}${meta.gauntlet_ms<120000?' · ⚡ speed bonus!':''}</p>
     ${progressNote()}
-    <button class="btn main" onclick="S.playView='riddle';go('play')">Hunt Act II → 🐾</button>
+    <button class="btn main" onclick="S.playView='riddle';go('play')">Continue the Christmas trail → ❄️</button>
   </div>`;
 }
 
@@ -770,12 +867,13 @@ function renderFinale(){
   const fin=S.finishes.find(f=>f.team_id===S.team);
   $('screen').innerHTML=`
   <div class="card">
-    <span class="act-badge">🏁 FINALE · STOP 1</span>
-    <h1>The final riddle</h1>
-    <div class="riddle">You've spelled my three words from G to T — now run back where the fountain flow.
+    <span class="act-badge">🎁 CHRISTMAS FINALE · STOP 1</span>
+    <h1>Bring Santa’s goblet home</h1>
+    <div class="riddle">Eighteen Christmas clues, from G to T —
+Santa’s missing treat is yours to see.
 Golden… Gelato… Goblet.
-Where does a golden gelato goblet live?
-RUN TO STOP 1! 🐱🍦</div>
+Bring Christmas cheer where the fountain waters flow.
+WALK BACK TO STOP 1! 🎅🎁</div>
     <p class="tiny">You're at the Grand Fountain & Main Courtyard. Type the three words to claim your finish:</p>
     <input type="text" id="finIn" placeholder="The three words…" autocapitalize="none" />
     <button class="btn gold" onclick="claimFinish()">Claim the goblet 🏆</button>
@@ -785,7 +883,7 @@ RUN TO STOP 1! 🐱🍦</div>
 }
 async function claimFinish(){
   const na=norm($('finIn').value);
-  if(na!==FINAL_WORDS){pmsg('Cleocatra scoffs. That is not what the letters spell. (Look at your Letters tab 📋)','err');return;}
+  if(na!==FINAL_WORDS){pmsg('The mischievous elf scoffs. That is not what the letters spell. (Look at your Letters tab 📋)','err');return;}
   const {data:upd,error:e1}=await c.from('game_meta').update({finished:true,updated_at:new Date().toISOString()})
     .eq('team_id',S.team).eq('finished',false).select();
   if(e1){pmsg('Error: '+e1.message,'err');return;}
@@ -811,11 +909,11 @@ function renderFinished(){
   $('screen').innerHTML=`
   <div class="card center">
     <div style="font-size:56px">🏆</div>
-    <h1>You finished!</h1>
+    <h1>You saved Christmas at Arkan!</h1>
     <p>Place <b>#${rank}</b> · final letter count <b>${lettersCount()}/18</b></p>
-    <p class="tiny">Find the host for the frozen trophy bag, prizes, and the group photo. 🐱🍦</p>
+    <p class="tiny">Christmas is saved! Find the host for Santa’s chilled goblet, festive prizes, and a team Christmas photo. 🎅🎁</p>
     ${progressNote()}
-    <button class="btn ghost small" onclick="changeTeam()">Switch guild</button>
+    <button class="btn ghost small" onclick="changeTeam()">Switch crew</button>
   </div>`;
 }
 
@@ -830,11 +928,11 @@ function renderLetters(){
   const done=lettersCount();
   $('screen').innerHTML=`
   <div class="card center">
-    <h2>🔤 Your letters</h2>
+    <h2>🔤 Letters in your gift sack</h2>
     <div class="letters">${boxes}</div>
     ${done>=12?`<div class="words"><span class="gapw">GOLDEN</span><span class="gapw">GELATO</span>${done>=18?'<span class="gapw">GOBLET</span>':''}</div>`:
-      `<p class="tiny">Collect all 18 to spell what Cleocatra stole…</p>`}
-    ${done===18?`<p style="font-weight:800;color:var(--teal-dark);margin-top:10px">Now RUN to Stop 1 and type the three words! 🏃</p>`:''}
+      `<p class="tiny">Collect all 18 to spell Santa’s missing Christmas treat…</p>`}
+    ${done===18?`<p style="font-weight:800;color:var(--teal-dark);margin-top:10px">Now walk to Stop 1 and type the three words! 🏃</p>`:''}
     ${progressNote()}
     <p class="tiny">Every letter = riddle solved + dare done. Points are already in your score.</p>
   </div>`;
@@ -849,7 +947,7 @@ function renderBoard(){
   }).sort((a,b)=>(b.fin?1:0)-(a.fin?1:0)||b.pts-a.pts);
   $('screen').innerHTML=`
   <div class="card">
-    <h2>🏆 Live leaderboard</h2>
+    <h2>🏆 Christmas crew leaderboard</h2>
     ${rows.map((r,i)=>`<div class="lbrow ${r.t.id===S.team?'me':''}">
       <span class="rk">${i+1}</span>
       <span class="nm">${r.t.mascot.split(' ')[0]} ${esc(r.t.name)}
@@ -879,12 +977,12 @@ function renderHost(){
   const started=S.settings.hunt_started_at;
   $('screen').innerHTML=`
   <div class="card hostbox">
-    <h2>🎛️ Host panel</h2>
+    <h2>🎅 Christmas mission control</h2>
     <p class="tiny">Hunt clock: <b>${started?new Date(started).toLocaleTimeString():'not started'}</b></p>
     <button class="btn main" onclick="startHunt()">${started?'⏱ Restart the release clock':'▶️ Start the hunt'}</button>
     <p class="tiny">Sets T=now. Blue +0 · Red +5 · Green +10 · Gold +15 · Purple +20 minutes.</p>
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
-    <h2>⚡ Quick points (twists ★ quests curses)</h2>
+    <h2>🎁 Quick points (festive twists ★ quests penalties)</h2>
     <select id="qaTeam" style="width:100%;padding:12px;border-radius:9px;border:1px solid #d8cba9;font-size:15px">
       ${S.teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}
     </select>
@@ -894,7 +992,7 @@ function renderHost(){
     </div>
     <button class="btn gold" onclick="quickAward()">Award points</button>
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
-    <h2>📸 Dare proof review</h2>
+    <h2>📸 Christmas dare proof review</h2>
     <div id="reviewList"><div class="loading">Loading…</div></div>
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
     <button class="btn danger" onclick="resetAll()">🧹 Reset the whole game</button>
@@ -911,7 +1009,7 @@ function renderReview(){
     .sort((a,b)=>(b.submitted_at||'')<(a.submitted_at||'')?-1:1).slice(0,8);
   const tname=id=>{const t=S.teams.find(t=>t.id===id);return t?t.name:id;};
   let html='';
-  if(!pend.length)html+='<p class="tiny">✅ No proofs waiting — enjoy the calm.</p>';
+  if(!pend.length)html+='<p class="tiny">✅ No proofs waiting — the workshop is all caught up.</p>';
   pend.forEach(p=>{
     const key=p.team_id+'_'+p.stop_number;
     const st=STOPS[p.stop_number-1];

@@ -1,0 +1,80 @@
+// Read-only regression suite. No network, database writes, timers or test players.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const html=fs.readFileSync('game.html','utf8');
+const js=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('const STOPS='));
+const preboot=js.slice(0,js.indexOf('/* ============ BOOT'));
+const teams=JSON.parse(fs.readFileSync('data/christmas-teams.json','utf8')).map(([id,name,color,mascot,god,chant])=>({id,name,color,mascot,god,chant}));
+let checks=0;function ok(v,msg){assert.ok(v,msg);checks++;}
+function harness(pathname='/play',search=''){
+ const elements=new Map(),storage=new Map();
+ const element=()=>({innerHTML:'',textContent:'',value:'',style:{},dataset:{},children:[],classList:{add(){},remove(){},toggle(){}},appendChild(e){this.children.push(e);},addEventListener(){},remove(){}});
+ const document={getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},createElement:element,body:element()};
+ const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
+ const context=vm.createContext({document,localStorage,location:{pathname,search},URLSearchParams,URL,console,Date,setTimeout(){},setInterval(){},clearInterval(){},supabase:{createClient(){return {};}}});
+ vm.runInContext(preboot,context);
+ const run=s=>vm.runInContext(s,context);context.testTeams=teams;
+ run('S.teams=testTeams; S.team=testTeams[0].id; S.meta={free_hints_left:1};');
+ return{context,run,elements,screen:()=>document.getElementById('screen').innerHTML};
+}
+const h=harness();
+const data=JSON.parse(h.run('JSON.stringify({STOPS,GCARDS,SPHINX,QUIZ,LETTERS,RELEASE,FINAL_WORDS,FINISH_PTS})'));
+const route=data.STOPS.map(({n,loc,letter,tier,ans})=>({n,loc,letter,tier,ans}));
+assert.deepEqual(route,JSON.parse(fs.readFileSync('tests/route-contract.json','utf8')));checks++;
+ok(data.LETTERS.join('')==='GOLDENGELATOGOBLET','Letter order unchanged');
+ok(data.FINAL_WORDS==='golden gelato goblet','Final answer unchanged');
+assert.deepEqual(Object.values(data.RELEASE),[0,5,10,15,20]);checks++;
+assert.deepEqual(data.FINISH_PTS,{'1':10,'2':6,'3':3});checks++;
+ok(h.run('tierPts(1)===5 && tierPts(2)===8'),'Scoring unchanged');
+ok(data.GCARDS.length===6&&data.GCARDS.filter(c=>c.type==='physical').length===4,'Six cards, same task types');
+ok(data.SPHINX.length===5&&data.QUIZ.length===5,'Christmas riddle and quiz banks');
+const oldTheme=/Cleocatra|Canopic|Pharaoh|Mummy|Nine Lives|Cat Tax|Whisker|meow|Sphinx|Scarab|Wadjet|Anubis|Nekhbet|𓂀|🐱|🐾/i;
+for(const stop of data.STOPS){
+ ok(/christmas|santa|elf|elves|reindeer|festive/i.test(stop.riddle),'Every riddle is Christmas-themed: '+stop.n);
+ ok(!oldTheme.test([stop.riddle,stop.dare,stop.bonus].join(' ')),'No old stop theme: '+stop.n);
+ h.run(`renderRiddle(STOPS[${stop.n-1}])`);ok(h.screen().includes('Snowflake hint'),'Riddle render '+stop.n);
+ h.run(`renderDare(STOPS[${stop.n-1}])`);ok(h.screen().includes('Video')&&h.screen().includes('Photo'),'Media inputs preserved '+stop.n);
+}
+h.run('renderGate()');ok(h.screen().includes('Santa’s Missing Goblet'),'Christmas gate');
+ok(h.elements.get('tg').children.length===5,'All five crews selectable');
+h.run('renderWait(60000,false)');ok(h.screen().includes('Santa’s signal'),'Christmas waiting room');
+h.run('renderWait(60000,true)');ok(h.screen().includes('01:00'),'Release countdown');
+h.run('renderLetters()');ok(h.screen().includes('gift sack'),'Christmas letters screen');
+h.run('renderBoard()');ok(h.screen().includes('Snowflake Sleighs')&&!oldTheme.test(h.screen()),'Christmas leaderboard metadata');
+h.run('renderFinale()');ok(/christmas/i.test(h.screen())&&h.screen().includes('Golden… Gelato… Goblet.'),'Christmas finale + original phrase');
+h.run('renderFinished()');ok(h.screen().includes('saved Christmas'),'Christmas finish screen');
+h.run("renderWaiting(STOPS[0],{media_url:'proof.mov',media_type:'video'})");ok(h.screen().includes('<video')&&h.screen().includes('Waiting for the host'),'Pending video preview');
+h.run("S.progress=[{stop_number:1,host_status:'denied',host_comment:'Please show the full crew'}];renderDare(STOPS[0]);");ok(h.screen().includes('Please show the full crew'),'Denial feedback survives');
+h.run("S.progress=[{stop_number:1,host_status:'approved',host_comment:'Merry Christmas!',dare_done:true,riddle_solved:true}];renderDoneCard(STOPS[0],1);");ok(h.screen().includes('Merry Christmas!'),'Approval feedback survives');
+h.run('S.meta={};renderGauntlet()');ok(h.screen().includes('Elf Workshop Challenge'),'Workshop draw screen');
+for(let i=1;i<=6;i++){
+ h.run(`S.meta={gauntlet_card:${i}};S.quiz={};renderGauntlet()`);
+ ok(h.screen().includes(data.GCARDS[i-1].title.replace(/&/g,'&amp;').replace(/'/g,'&#39;')),'Workshop card '+i);
+}
+h.run('S.quiz={started:false};renderQuiz()');ok(h.elements.get('gArea').innerHTML.includes('STOCKING QUIZ'),'Quiz ready screen');
+h.run('S.quiz={started:true,i:0,correct:0};renderQuiz()');ok(h.elements.get('gArea').innerHTML.includes('Rudolph')===false,'Quiz does not reveal answers');
+h.run('S.quiz={started:true,i:5,correct:4};renderQuiz()');ok(h.elements.get('gArea').innerHTML.includes('Santa’s stocking'),'Quiz pass screen');
+h.run('S.quiz={started:true,i:5,correct:2};renderQuiz()');ok(h.elements.get('gArea').innerHTML.includes('Try again'),'Quiz retry screen');
+h.run('S.hostMode=false;renderHost()');ok(h.screen().includes('host PIN'),'Host PIN retained');
+h.run('S.hostMode=true;renderHost()');ok(h.screen().includes('Christmas mission control'),'Christmas host panel');
+ok(h.screen().includes('Start the hunt')&&h.screen().includes('Christmas dare proof review'),'Start/review controls retained');
+h.run("go('host')");ok(h.run("S.tab==='play'"),'Player navigation still excludes Host');
+for(const [path,search,mode] of [['/play','','play'],['/host','','host'],['/play.html','','play'],['/host.html','','host'],['/play','?mode=host','play'],['/game.html','?mode=play','play'],['/game.html','?mode=host','host'],['/game.html','','']]){
+ const m=harness(path,search);ok(m.run('MODE')===mode,'Mode contract '+path+search);
+}
+for(const f of ['game.html','join.html','scoreboard.html','index.html','arkan-treasure-hunt.html']){
+ const s=fs.readFileSync(f,'utf8');ok(s.includes('href="christmas.css"'),'Shared holiday skin '+f);
+ for(const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new vm.Script(m[1],{filename:f});
+}
+ok(html.includes("if(MODE==='play'){const th=$('tabHost');if(th)th.style.display='none'"),'Player tab omitted at boot');
+ok(html.includes("if(MODE==='host'){S.tab='host';}"),'Host default retained');
+ok(html.includes("head[4]===0x66")||html.includes('ftyp'),'Video container sniff retained');
+ok(html.includes('contentType:mime')&&html.includes('video/quicktime'),'iPhone QuickTime MIME retained');
+ok((html.match(/onerror="mediaFallback\(this\)"/g)||[]).length===4,'Four media fallback handlers retained');
+ok(html.includes("host_status:'pending'")&&html.includes(".eq('host_status','pending')"),'Review state guards retained');
+ok(fs.readFileSync('join.html','utf8').match(/location.href='\/play'/g).length===2,'Both join paths remain stable');
+const rewrites=JSON.parse(fs.readFileSync('vercel.json')).rewrites;
+ok(rewrites.length===4&&rewrites.every(r=>r.destination.startsWith('/game.html?mode=')),'Stable entry rewrites unchanged');
+for(const t of teams){ok(!oldTheme.test(t.name+t.mascot+t.god+t.chant),'Festive crew metadata '+t.name);ok(fs.readFileSync('schema.sql','utf8').includes(t.name),'Fresh seed '+t.name);}
+execFileSync(process.execPath,['scripts/generate-guide.cjs','--check'],{stdio:'inherit'});
+console.log(`PASS: ${checks} Christmas content, render and compatibility checks. No live data changed.`);
