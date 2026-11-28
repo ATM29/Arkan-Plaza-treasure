@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Join a Guild — Arkan Plaza Treasure Hunt</title>
+<title>Join a Christmas Crew · Arkan Plaza</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
@@ -56,33 +56,34 @@
   .foot{font-size:12px;color:#6b5b42;text-align:center;margin-top:26px;border-top:1px solid #e7ddc7;padding-top:12px;}
   .loading{text-align:center;color:#7a6a4f;padding:18px;font-weight:600;}
 </style>
+<link rel="stylesheet" href="christmas.css" />
 </head>
 <body>
 <div class="wrap">
 
 <header>
-  <div style="font-size:32px">🤝🐱</div>
-  <h1>Join a Guild</h1>
-  <div class="sub">The Quest for the Golden Gelato Goblet · Arkan Plaza · 5 teams</div>
+  <div style="font-size:32px">🤝🎄</div>
+  <h1>Join a Christmas crew</h1>
+  <div class="sub">Christmas at Arkan · Santa’s Missing Goblet · Arkan Plaza · 5 teams</div>
 </header>
 
 <div id="banner" class="banner open">Loading roster…</div>
-<div id="huntBanner" class="banner open" style="display:none;cursor:pointer" onclick="enterGame()">🐱 The hunt is <b>LIVE</b> — tap to enter the game →</div>
+<div id="huntBanner" class="banner open" style="display:none;cursor:pointer" onclick="enterGame()">🎄 The hunt is <b>LIVE</b> — tap to enter the game →</div>
 
 <div class="card">
-  <h2>⚔️ The five guilds <span style="font-weight:400;font-size:12px;color:#7a6a4f">(tap to see members · live)</span></h2>
-  <div id="teams" class="grid"><div class="loading">Summoning the guilds…</div></div>
-  <div class="roster-note">Guilds hold <b>10</b> explorers each. Full guilds show in red.</div>
+  <h2>🎄 The five Christmas crews <span style="font-weight:400;font-size:12px;color:#7a6a4f">(tap to see members · live)</span></h2>
+  <div id="teams" class="grid"><div class="loading">Gathering the Christmas crews…</div></div>
+  <div class="roster-note">Crews hold <b>10</b> explorers each. Full crews show in red.</div>
 </div>
 
 <div class="card">
-  <h2>🙌 Put your name in the scroll</h2>
+  <h2>📜 Put your name on Santa’s list</h2>
   <div id="formArea">
     <label for="name">Your name (as it should appear on the roster)</label>
     <input type="text" id="name" maxlength="60" placeholder="e.g. Mohamed Adel" autocomplete="name" />
-    <label for="team">Choose your guild</label>
-    <select id="team"><option value="">— pick a guild —</option></select>
-    <button class="btn join" id="joinBtn" onclick="joinTeam()">Join the hunt 🐱</button>
+    <label for="team">Choose your crew</label>
+    <select id="team"><option value="">— pick a crew —</option></select>
+    <button class="btn join" id="joinBtn" onclick="joinTeam()">Join the Christmas hunt 🎁</button>
     <div class="hint">Changed your mind? Just join again with the same name and a different guild — you'll be moved. Already joined and want out? Use “Leave” below.</div>
     <button class="btn leave" onclick="leaveGuild()">Leave the hunt</button>
   </div>
@@ -101,7 +102,7 @@
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
         <button class="btn small" id="startBtn" onclick="startHunt()" style="background:var(--teal);color:#fff;padding:7px 12px;font-size:13px;border-radius:8px;margin-top:0;cursor:pointer;border:none;font-weight:800">▶️ Start the hunt</button>
         <button class="btn small lock" id="lockBtn" onclick="toggleLock()">🔒 Lock roster</button>
-        <span class="hint" style="margin-top:0">Review everyone, move players between guilds, then lock before the briefing ends.</span>
+        <span class="hint" style="margin-top:0">Review everyone, move players between crews, then lock before the briefing ends.</span>
       </div>
       <div id="hostlist"></div>
     </div>
@@ -109,7 +110,7 @@
 </div>
 
 <div class="foot">
-  How it works: ① join here from your phone → ② the host reviews the roster at the briefing and locks it → ③ you get your bandana &amp; team sheet → ④ run the hunt.<br/>
+  How it works: ① join here from your phone → ② the host reviews the roster at the briefing and locks it → ③ choose your crew in the phone game → ④ follow the Christmas clues. No printing needed.<br/>
   Built on Supabase · roster updates live for everyone.
 </div>
 
@@ -150,7 +151,7 @@ function render(){
   // banner
   const b=byId('banner');
   if(LOCKED){b.className='banner locked';b.textContent='🔒 Roster is LOCKED — the host is finalizing teams. See you at the briefing!';}
-  else{b.className='banner open';b.textContent='✅ Roster is OPEN — '+PLAYERS.length+' explorer'+(PLAYERS.length===1?'':'s')+' so far. Pick your guild!';}
+  else{b.className='banner open';b.textContent='✅ Roster is OPEN — '+PLAYERS.length+' explorer'+(PLAYERS.length===1?'':'s')+' so far. Pick your crew!';}
 
   // team cards
   const g=byId('teams');g.innerHTML='';
@@ -162,14 +163,14 @@ function render(){
     div.style.borderColor=t.color;
     div.innerHTML=`<span class="count ${full?'full':''}">${members.length}/${MAX}</span>
       <div class="tname" style="color:${t.color}">${t.name}</div>
-      <div class="tgod">🐱 ${t.mascot} · ${t.god}</div>
+      <div class="tgod">${t.mascot} · ${t.god}</div>
       ${members.length?`<ul>${members.map(m=>`<li>${escapeHtml(m.name)}</li>`).join('')}</ul>`:'<div class="empty">No explorers yet — be brave, be first.</div>'}`;
     g.appendChild(div);
   });
 
   // team select
   const sel=byId('team');const cur=sel.value;
-  sel.innerHTML='<option value="">— pick a guild —</option>'+
+  sel.innerHTML='<option value="">— pick a crew —</option>'+
     TEAMS.map(t=>{
       const n=PLAYERS.filter(p=>p.team_id===t.id).length;
       const full=n>=MAX;
@@ -200,12 +201,12 @@ function maybeEnterHunt(auto){
   const team=localStorage.getItem('ght_team');
   if(!team){
     b.style.display='none';
-    showMsg('🐾 The hunt has STARTED! Type your name and pick your guild below — you\'ll jump straight into the game.','ok');
+    showMsg('❄️ The hunt has STARTED! Type your name and pick your crew below — you\'ll jump straight into the game.','ok');
     return;
   }
   if(auto&&sessionStorage.getItem('ght_jumped')!=='1'){
     sessionStorage.setItem('ght_jumped','1');
-    showMsg('🐱 The hunt has started! Entering the game…','ok');
+    showMsg('🎄 The hunt has started! Entering the game…','ok');
     setTimeout(()=>{location.href='/play';},1800);
     return;
   }
@@ -218,7 +219,7 @@ async function joinTeam(){
   const name=byId('name').value.trim().replace(/\s+/g,' ');
   const team=byId('team').value;
   if(name.length<2){showMsg('Please enter your name (2+ characters).','err');return;}
-  if(!team){showMsg('Pick a guild first!','err');return;}
+  if(!team){showMsg('Pick a crew first!','err');return;}
   const existing=PLAYERS.find(p=>p.name.toLowerCase()===name.toLowerCase());
   const count=PLAYERS.filter(p=>p.team_id===team).length;
   if(!existing&&count>=MAX){showMsg('That guild just filled up — pick another one.','err');loadAll();return;}
@@ -234,7 +235,7 @@ async function joinTeam(){
     }else{
       const {error}=await c.from('players').insert({name:name,team_id:team});
       if(error)throw error;
-      showMsg(`Welcome to the ${teamName(team)}, ${name}! 🐱 See you at the briefing — bandana + team sheet waiting.`,'ok');
+      showMsg(`Welcome to the ${teamName(team)}, ${name}! 🎄 See you at the briefing — bandana + team sheet waiting.`,'ok');
     }
     byId('name').value='';
     localStorage.setItem('ght_team',team); // remember this phone's guild for the game
@@ -254,7 +255,7 @@ async function leaveGuild(){
   const {error}=await c.from('players').delete().eq('id',existing.id);
   if(error){showMsg('Could not remove you: '+error.message,'err');return;}
   byId('name').value='';
-  showMsg(`Removed ${existing.name}. Cleocatra pretends not to notice. 🐱`,'ok');
+  showMsg(`Removed ${existing.name}. the mischievous elf pretends not to notice. 🎄`,'ok');
   loadAll();
 }
 

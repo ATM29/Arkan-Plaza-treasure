@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Arkan Plaza Treasure Hunt — Live Scoreboard</title>
+<title>Christmas at Arkan — Live Scoreboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
@@ -73,13 +73,14 @@
   .footer{font-size:12px; color:#6b5b42; margin-top:24px; text-align:center;}
   .loading{padding:30px; text-align:center; color:#9a8a6c;}
 </style>
+<link rel="stylesheet" href="christmas.css" />
 </head>
 <body>
 <div class="wrap">
   <header>
     <div>
-      <h1>𓂀 Arkan Plaza Treasure Hunt — Live Scoreboard</h1>
-      <div class="sub">The Quest for the Golden Gelato Goblet · 5 teams · 18 stops · real-time</div>
+      <h1>🎄 Christmas at Arkan — Live Scoreboard</h1>
+      <div class="sub">Christmas at Arkan · Santa’s Missing Goblet · 5 teams · 18 stops · real-time</div>
     </div>
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">connecting…</span></div>
   </header>
@@ -87,7 +88,7 @@
   <div class="grid">
     <!-- LEADERBOARD -->
     <div class="card">
-      <h2>🏆 Leaderboard</h2>
+      <h2>🎁 Christmas crew leaderboard</h2>
       <div class="lb" id="leaderboard"><div class="loading">Loading teams…</div></div>
       <p class="hint">Letters fill in as teams clear stops (1→18). The three words they spell: <b>GOLDEN GELATO GOBLET</b>.</p>
     </div>

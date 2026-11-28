@@ -1,0 +1,212 @@
+[
+  {
+    "n": 1,
+    "loc": "The Grand Fountain & Main Courtyard",
+    "letter": "G",
+    "tier": 1,
+    "ans": [
+      "fountain",
+      "grand fountain",
+      "main fountain",
+      "courtyard",
+      "main courtyard",
+      "theatro"
+    ]
+  },
+  {
+    "n": 2,
+    "loc": "Ladurée — French Patisserie",
+    "letter": "O",
+    "tier": 1,
+    "ans": [
+      "laduree",
+      "macaron",
+      "patisserie",
+      "french pastry"
+    ]
+  },
+  {
+    "n": 3,
+    "loc": "Stavolta Gelato — Artisan Gelato",
+    "letter": "L",
+    "tier": 1,
+    "ans": [
+      "stavolta",
+      "gelato",
+      "gelateria",
+      "ice cream"
+    ]
+  },
+  {
+    "n": 4,
+    "loc": "Cima Arkan — The Cinema",
+    "letter": "D",
+    "tier": 1,
+    "ans": [
+      "cima",
+      "cima arkan",
+      "cinema",
+      "premiere",
+      "premiere cinemas"
+    ]
+  },
+  {
+    "n": 5,
+    "loc": "Garnell — Sushi & Poke",
+    "letter": "E",
+    "tier": 1,
+    "ans": [
+      "garnell",
+      "sushi",
+      "poke"
+    ]
+  },
+  {
+    "n": 6,
+    "loc": "McDonald's — The Golden Arches",
+    "letter": "N",
+    "tier": 1,
+    "ans": [
+      "mcdonald",
+      "golden arches",
+      "mac"
+    ]
+  },
+  {
+    "n": 7,
+    "loc": "Coco — The Everything Menu",
+    "letter": "G",
+    "tier": 1,
+    "ans": [
+      "coco",
+      "coco restaurant"
+    ]
+  },
+  {
+    "n": 8,
+    "loc": "Crowne Plaza West Cairo Arkan — IHG Hotel",
+    "letter": "E",
+    "tier": 1,
+    "ans": [
+      "crowne plaza",
+      "crowne",
+      "ihg",
+      "west cairo",
+      "crowne plaza arkan"
+    ]
+  },
+  {
+    "n": 9,
+    "loc": "Charwood's — Steak & Grill",
+    "letter": "L",
+    "tier": 1,
+    "ans": [
+      "charwoods",
+      "charwood",
+      "steak",
+      "steakhouse"
+    ]
+  },
+  {
+    "n": 10,
+    "loc": "The Arcade / Play N Trade Egypt",
+    "letter": "A",
+    "tier": 1,
+    "ans": [
+      "arcade",
+      "play n trade",
+      "playntrade"
+    ]
+  },
+  {
+    "n": 11,
+    "loc": "Coffee Berry",
+    "letter": "T",
+    "tier": 1,
+    "ans": [
+      "coffee berry",
+      "coffeeberry"
+    ]
+  },
+  {
+    "n": 12,
+    "loc": "Willow's — All-Day Breakfast",
+    "letter": "O",
+    "tier": 1,
+    "ans": [
+      "willows",
+      "willow",
+      "breakfast"
+    ]
+  },
+  {
+    "n": 13,
+    "loc": "Gigi's — Burger Legend",
+    "letter": "G",
+    "tier": 2,
+    "ans": [
+      "gigis",
+      "gigi",
+      "gigi burger"
+    ]
+  },
+  {
+    "n": 14,
+    "loc": "Al Beiruti — Lebanese Resto-Café",
+    "letter": "O",
+    "tier": 2,
+    "ans": [
+      "al beiruti",
+      "beiruti",
+      "lebanese",
+      "beirut"
+    ]
+  },
+  {
+    "n": 15,
+    "loc": "Nav — Turkish Coffee",
+    "letter": "B",
+    "tier": 2,
+    "ans": [
+      "nav",
+      "nav cafe",
+      "turkish coffee"
+    ]
+  },
+  {
+    "n": 16,
+    "loc": "Caracas — Lebanese",
+    "letter": "L",
+    "tier": 2,
+    "ans": [
+      "caracas",
+      "villa caracas",
+      "lebanese"
+    ]
+  },
+  {
+    "n": 17,
+    "loc": "Miss Li Lee's — Asian Kitchen",
+    "letter": "E",
+    "tier": 2,
+    "ans": [
+      "miss li lees",
+      "miss li lee",
+      "lees",
+      "asian",
+      "chinese"
+    ]
+  },
+  {
+    "n": 18,
+    "loc": "Koffee Kulture — Coffee & Breakfast",
+    "letter": "T",
+    "tier": 2,
+    "ans": [
+      "koffee kulture",
+      "kulture",
+      "koffee",
+      "coffee kulture"
+    ]
+  }
+]

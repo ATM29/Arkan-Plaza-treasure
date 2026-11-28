@@ -111,14 +111,14 @@ create policy "public delete score_events" on public.score_events for delete usi
 grant select, insert on public.teams to anon, authenticated;
 grant select, insert, update, delete on public.score_events to anon, authenticated;
 
--- Seed the five guilds (safe to re-run: existing rows are skipped by id).
+-- Christmas presentation only. Stable team IDs preserve players, scores, media and progress.
 insert into public.teams (id, name, color, mascot, god, chant) values
-  ('sapphire_scarabs', 'Sapphire Scarabs', '#2b6cb0', 'Scarab beetle', 'Khepri',  'Roll it, roll it, scarab style — we shine bluer than the Nile!'),
-  ('crimson_cobras',   'Crimson Cobras',   '#c0392b', 'Cobra',         'Wadjet',  'Hiss, snap, strike — red cobras never strike out!'),
-  ('emerald_ibises',   'Emerald Ibises',   '#2e8b57', 'Ibis',          'Thoth',   'Quill and beak, we''re super wise — Emerald Ibises win the prize!'),
-  ('golden_jackals',   'Golden Jackals',   '#e0a800', 'Jackal',        'Anubis',  'Anubis guide, jackals gold — we sniff out treats like legends told!'),
-  ('violet_vultures',  'Violet Vultures',  '#7d3c98', 'Vulture',       'Nekhbet', 'Circle high, swoop down low — Violet Vultures steal the show!')
-on conflict (id) do nothing;
+  ('sapphire_scarabs', 'Snowflake Sleighs', '#2b6cb0', '❄️ Snowflake', 'The North Star', 'Snowflakes bright, sleigh bells ring — Arkan Christmas, do your thing!'),
+  ('crimson_cobras', 'Crimson Reindeer', '#a93240', '🦌 Reindeer', 'Rudolph', 'Antlers up and noses glow — Crimson Reindeer, ho ho ho!'),
+  ('emerald_ibises', 'Emerald Elves', '#246347', '🧝 Elf', 'The Head Elf', 'Wrap it, stack it, festive cheer — Emerald Elves are here this year!'),
+  ('golden_jackals', 'Golden Gingerbread', '#94701d', '🍪 Gingerbread', 'The Gingerbread Baker', 'Sugar, spice and hearts of gold — our Christmas story will be told!'),
+  ('violet_vultures', 'Sugarplum Stars', '#7d3c98', '⭐ Star', 'The Sugarplum Fairy', 'Sugarplum sparkle, starlight glow — Arkan Christmas, steal the show!')
+on conflict (id) do update set name=excluded.name, color=excluded.color, mascot=excluded.mascot, god=excluded.god, chant=excluded.chant;
 
 -- ============================================================
 -- PHONE GAME (game.html) + JOIN PAGE (join.html)
