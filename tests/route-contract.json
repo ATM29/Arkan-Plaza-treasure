@@ -9,8 +9,7 @@
       "grand fountain",
       "main fountain",
       "courtyard",
-      "main courtyard",
-      "theatro"
+      "main courtyard"
     ]
   },
   {
@@ -97,25 +96,23 @@
   },
   {
     "n": 9,
-    "loc": "Charwood's — Steak & Grill",
+    "loc": "Starbucks — Arkan Plaza",
     "letter": "L",
     "tier": 1,
     "ans": [
-      "charwoods",
-      "charwood",
-      "steak",
-      "steakhouse"
+      "starbucks",
+      "star bucks"
     ]
   },
   {
     "n": 10,
-    "loc": "The Arcade / Play N Trade Egypt",
+    "loc": "Gourmet Egypt — Arkan Plaza",
     "letter": "A",
     "tier": 1,
     "ans": [
-      "arcade",
-      "play n trade",
-      "playntrade"
+      "gourmet egypt",
+      "gourmet",
+      "gourmet food stores"
     ]
   },
   {
@@ -164,13 +161,13 @@
   },
   {
     "n": 15,
-    "loc": "Nav — Turkish Coffee",
+    "loc": "Specialty Būn — Market Street, Arkan New Extension",
     "letter": "B",
     "tier": 2,
     "ans": [
-      "nav",
-      "nav cafe",
-      "turkish coffee"
+      "specialty bun",
+      "speciality bun",
+      "specialtybun"
     ]
   },
   {

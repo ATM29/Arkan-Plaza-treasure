@@ -63,6 +63,14 @@ for(const id of ids){
  ok(h.run('activeStop()')===r[1],'Existing out-of-order approved venues preserved '+id);
 }
 h.run("S.team=S.teams[0].id;S.progress=[];S.meta={free_hints_left:1};S.settings={};");
+// Venue audit substitutions must not revive removed or unconfirmed destinations.
+const activeContent=JSON.stringify(data.STOPS);
+ok(!/play n trade|playntrade|arcade|charwood|\bnav\b/i.test(activeContent),'Removed and unconfirmed venues absent from active stop content');
+for(const [n,name] of [[9,'Starbucks'],[10,'Gourmet Egypt'],[15,'Specialty Būn']]){
+ ok(data.STOPS[n-1].loc.includes(name),'Audited replacement at venue '+n);
+ ok(data.STOPS[n-1].ans.length>0,'Replacement has accepted answers '+n);
+}
+ok(data.STOPS[14].dare.includes('not the cinema'),'Specialty Būn uses distinct street branch');
 const oldTheme=/Cleocatra|Canopic|Pharaoh|Mummy|Nine Lives|Cat Tax|Whisker|meow|Sphinx|Scarab|Wadjet|Anubis|Nekhbet|𓂀|🐱|🐾/i;
 for(const stop of data.STOPS){
  ok(/christmas|santa|elf|elves|reindeer|festive/i.test(stop.riddle),'Every riddle is Christmas-themed: '+stop.n);

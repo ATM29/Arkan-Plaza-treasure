@@ -87,3 +87,7 @@ This remains a casual game for a trusted group, not a hardened authentication sy
 `ROUTES` in `game.html` defines a fixed 18-venue permutation per crew. All five crews start at T+0; at every matching clue position they receive different venue riddles. The first twelve clues cover all Act I venues, followed by the shared Elf Workshop, then six Act II venues in different orders. The finale is shared at the fountain. Teams moving at different speeds may cross paths; the routes reduce bunching, not guarantee isolation.
 
 Progress remains keyed by team and venue ID, not clue position. Existing approved venues are skipped, pending/denied proofs remain attached to the right venue, and collected letters fill their original puzzle slots so GOLDEN GELATO GOBLET still reads correctly. The host panel and generated guide show all five venue orders. No reset or database migration is needed.
+
+## Venue corrections
+
+See [VENUE-AUDIT.md](VENUE-AUDIT.md) for the full source-backed 18-stop review. Venue #9 is now Starbucks, #10 is Gourmet Egypt (replacing the removed arcade), and #15 is Specialty Būn on Market Street, not its cinema counter. Christmas riddles, dares, accepted answers and the generated host guide have been updated together. All five route permutations, letter slots and scores remain unchanged. Existing records are retained and no live game data was reset. The host should verify public access on the event day.
