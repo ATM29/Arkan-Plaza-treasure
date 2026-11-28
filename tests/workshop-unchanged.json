@@ -1,0 +1,20 @@
+{
+  "2": {
+    "id": 2,
+    "title": "🧝 Card 2 — The Elf Riddle",
+    "body": "Solve one Christmas riddle from the head elf. Wrong? Make reindeer antlers for 10 seconds, then try again.",
+    "type": "riddle"
+  },
+  "4": {
+    "id": 4,
+    "title": "🎅 Card 4 — Santa’s Stocking Quiz",
+    "body": "Five Christmas questions. Need 4 of 5. Quiet teamwork is encouraged.",
+    "type": "quiz"
+  },
+  "6": {
+    "id": 6,
+    "title": "🔔 Card 6 — Jingle Crew",
+    "body": "Perform a 15-second team Christmas chant using only ho, ho, ho and jingling hand motions. No music, props or singing ability required. Keep it considerate of nearby guests.",
+    "type": "physical"
+  }
+}

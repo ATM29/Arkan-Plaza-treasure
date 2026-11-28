@@ -26,7 +26,7 @@ ok(data.FINAL_WORDS==='golden gelato goblet','Final answer unchanged');
 ok(Object.keys(data.ROUTES).length===5,'Five crew routes');
 assert.deepEqual(data.FINISH_PTS,{'1':10,'2':6,'3':3});checks++;
 ok(h.run('tierPts(1)===5 && tierPts(2)===8'),'Scoring unchanged');
-ok(data.GCARDS.length===6&&data.GCARDS.filter(c=>c.type==='physical').length===4,'Six cards, same task types');
+ok(data.GCARDS.length===6&&data.GCARDS.filter(c=>c.type==='physical').length===2,'Six cards: two riddles, two quizzes, two performances');
 ok(data.SPHINX.length===5&&data.QUIZ.length===5,'Christmas riddle and quiz banks');
 // Routes are stable permutations, preserve tiers, and differ at every clue position.
 const ids=Object.keys(data.ROUTES);
@@ -94,6 +94,36 @@ for(let i=1;i<=6;i++){
  h.run(`S.meta={gauntlet_card:${i}};S.quiz={};renderGauntlet()`);
  ok(h.screen().includes(data.GCARDS[i-1].title.replace(/&/g,'&amp;').replace(/'/g,'&#39;')),'Workshop card '+i);
 }
+// Simplified cards use real phone answer flows, not the physical self-confirm button.
+for(const [id,type,bankSize] of [[1,'riddle',3],[2,'riddle',5],[3,'quiz',5],[4,'quiz',5]]){
+ const m=harness();m.run(`S.meta={gauntlet_card:${id}};S.quiz={};renderGauntlet()`);
+ ok(m.run(`workshopQuestions('${type}').length`)===bankSize,'Question bank for card '+id);
+ if(type==='riddle'){
+  ok(m.elements.get('gArea').innerHTML.includes('id="sqIn"'),'Phone answer input card '+id);
+  m.run("globalThis.completed=false;completeGauntlet=()=>{completed=true};");
+  m.run("$('sqIn')");m.elements.get('sqIn').value='not the answer';m.run('answerSphinx()');
+  ok(!m.run('completed'),'Incorrect riddle cannot pass card '+id);
+  m.elements.get('sqIn').value=m.run("workshopQuestions('riddle')[+localStorage.getItem(workshopRiddleKey())].a[0]");
+  m.run('answerSphinx()');ok(m.run('completed'),'Correct riddle passes card '+id);
+  m.run("localStorage.setItem(workshopRiddleKey(),'999');renderSphinx()");
+  ok(m.elements.get('gArea').innerHTML.includes('id="sqIn"'),'Stale stored riddle index recovers card '+id);
+ }else{
+  ok(m.elements.get('gArea').innerHTML.includes(id===3?'REINDEER READY':'STOCKING'),'Correct quiz heading card '+id);
+  m.run("$('quizIn');S.quiz={started:true,i:0,correct:0};render=()=>{};showMsg=()=>{};");
+  for(let i=0;i<5;i++){
+   m.elements.get('quizIn').value=i===0?'wrong answer':m.run(`workshopQuestions('quiz')[${i}].a[0]`);
+   m.run('answerQuiz()');
+  }
+  ok(m.run('S.quiz.correct')===4,'Own quiz answers scored card '+id);
+  m.run('renderQuiz()');ok(m.elements.get('gArea').innerHTML.includes('Claim the workshop pass'),'4/5 passes card '+id);
+  m.run('S.quiz.correct=3;renderQuiz()');ok(m.elements.get('gArea').innerHTML.includes('Retry quiz'),'3/5 requires retry card '+id);
+ }
+}
+const mime=harness();mime.run('S.meta={gauntlet_card:5};renderGauntlet()');
+ok(mime.screen().includes('Christmas Gift Mime')&&mime.elements.get('gArea').innerHTML.includes('host witnessed'),'Card 5 is a host-witnessed mime');
+ok(!/Snowman Wrap|Rudolph Roll|Festive Sweater Parade/.test(JSON.stringify(data.GCARDS)),'Old prop-heavy tasks removed');
+const savedCards=JSON.parse(fs.readFileSync('tests/workshop-unchanged.json','utf8'));
+for(const id of [2,4,6]){assert.deepEqual(data.GCARDS[id-1],savedCards[id]);checks++;}
 h.run('S.quiz={started:false};renderQuiz()');ok(h.elements.get('gArea').innerHTML.includes('STOCKING QUIZ'),'Quiz ready screen');
 h.run('S.quiz={started:true,i:0,correct:0};renderQuiz()');ok(h.elements.get('gArea').innerHTML.includes('Rudolph')===false,'Quiz does not reveal answers');
 h.run('S.quiz={started:true,i:5,correct:4};renderQuiz()');ok(h.elements.get('gArea').innerHTML.includes('Santa’s stocking'),'Quiz pass screen');

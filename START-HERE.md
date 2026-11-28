@@ -91,3 +91,7 @@ Progress remains keyed by team and venue ID, not clue position. Existing approve
 ## Venue corrections
 
 See [VENUE-AUDIT.md](VENUE-AUDIT.md) for the full source-backed 18-stop review. Venue #9 is now Starbucks, #10 is Gourmet Egypt (replacing the removed arcade), and #15 is Specialty Būn on Market Street, not its cinema counter. Christmas riddles, dares, accepted answers and the generated host guide have been updated together. All five route permutations, letter slots and scores remain unchanged. Existing records are retained and no live game data was reset. The host should verify public access on the event day.
+
+## Simplified Elf Workshop cards
+
+Cards 1, 3 and 5 are now prop-free: **The Missing Present Riddle** (phone answer), **Reindeer Ready Quiz** (five phone questions, need 4/5) and **Christmas Gift Mime** (15-second standing or seated team mime, host witnessed). Cards 2, 4 and 6 are unchanged. Cards 1 and 3 have their own question banks; their host answers are included in the generated guide. No scarf, ribbon, ball, stick, special clothing or parade space is required. Existing card IDs, progress, scoring and the two-minute speed-bonus rule are preserved.
