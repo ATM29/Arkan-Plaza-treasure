@@ -35,7 +35,7 @@ Names, mascots, festive guides and chants have changed. **Internal team IDs have
 1. Players join a crew on `join.html`. Hosts review/move players and lock the roster before release.
 2. Host opens `/host`, chooses a crew if prompted, unlocks the Host panel and taps **Start the hunt**. Joined players on the join page enter automatically; all five crews start together on different clue paths.
 3. Players follow their crew’s fixed venue order, solve each riddle and upload a photo or short video of the Christmas dare.
-4. Pending proofs wait for host review. Approval awards dare points and completes the stop; denial includes feedback and allows a retry. Uploaded media and review comments remain available.
+4. Pending proofs wait for host review. Each dare has **one original attempt + two retries**. Approval awards dare points. Rejections require feedback. After the third rejection, that dare closes for **zero dare points** (no extra deduction), riddle points remain earned, its letter releases, and the team continues with other dares. Retakes and failed uploads do not consume chances. Uploaded media and review comments remain available.
 5. After all 12 Act I clues, crews complete one of six Elf Workshop cards at the courtyard by Cima Arkan. The host witnesses physical tasks; accessible alternatives count equally.
 6. After all 18 stops in their own route order, return to the Grand Fountain & Main Courtyard and enter **golden gelato goblet**. The host brings the trophy/prizes.
 
@@ -95,3 +95,21 @@ See [VENUE-AUDIT.md](VENUE-AUDIT.md) for the full source-backed 18-stop review. 
 ## Simplified Elf Workshop cards
 
 Cards 1, 3 and 5 are now prop-free: **The Missing Present Riddle** (phone answer), **Reindeer Ready Quiz** (five phone questions, need 4/5) and **Christmas Gift Mime** (15-second standing or seated team mime, host witnessed). Cards 2, 4 and 6 are unchanged. Cards 1 and 3 have their own question banks; their host answers are included in the generated guide. No scarf, ribbon, ball, stick, special clothing or parade space is required. Existing card IDs, progress, scoring and the two-minute speed-bonus rule are preserved.
+
+## Points-based fun and dare chances
+
+- **Highest total points wins**, including if a higher-scoring crew finishes later. Finish bonuses remain +10/+6/+3.
+- **Santa’s Double:** one irreversible token per crew, committed on the riddle screen before revealing that dare. Double only the approved base dare points. It survives retries; a final failure loses it. No doubling of riddle, Nice List, mission or ★ bonus points.
+- **Secret Christmas missions:** Christmas Album Cover, Santa’s Sales Pitch, Human Christmas Tree. Same three tasks for every crew. Phone photo/video upload, host acceptance/rejection, +3 once each (max +9). One original attempt + two retries per mission. Submit before the finale; pending reviews remain available afterward. Optional missions never block the hunt.
+- **Nice List:** at canonical venues #2, #8, #14, each approved dare may earn +1 for each displayed criterion: every willing teammate has a role, a spoken/mimed Christmas gift, and an original crew phrase/gesture. Max +3 per designated dare, +9 total. Accessible participation counts equally. Host uses checkboxes when accepting proof.
+- **Review:** original attempt + two retries per dare. A third rejection permanently closes that dare only; zero dare/Double/creativity points, no deduction of other earned points. The team still receives its puzzle letter and may complete all other dares, workshop and finale. Wrong riddle answers do not consume dare attempts.
+- Base dare/Double/Nice List/mission points are inserted atomically by database review triggers. **Do not also award these using Quick points.** Other existing ★ extras stay manual.
+- Apply `migrations/20261124_dare_chances_and_points.sql` before deploying this client. It adds columns, triggers and a missions table without resetting the roster, scores, proof URLs or progress. Legacy denied records count as one known rejection because earlier overwritten review counts are unavailable. Existing accepted proofs receive no retroactive awards.
+- This is still a trusted-group game: the existing client-side host PIN is not server-enforced host authentication. The new database guards enforce transition/point consistency, not authenticated role separation. Refresh every host and player tab after updating; old clients must not be used to award dare points.
+
+Additional isolated database tests (no Supabase connection):
+
+```sh
+npm install --prefix .cache @electric-sql/pglite --no-audit --no-fund
+node tests/points-database.cjs
+```
