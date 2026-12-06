@@ -1,6 +1,6 @@
 # Christmas at Arkan — Santa’s Missing Goblet 🎄
 
-A phone-first Christmas treasure hunt at **Arkan Plaza**: 18 venue riddles, Christmas photo/video dares, five festive crews, an Elf Workshop Challenge and a fountain finale. No printed materials are required for players.
+A phone-first Christmas treasure hunt at **Arkan Plaza**: 18 venue riddles, tiered Christmas performance dares, five festive crews, an Elf Workshop Challenge and a fountain finale. No printed materials are required for players.
 
 ## Game-day links
 
@@ -34,12 +34,12 @@ Names, mascots, festive guides and chants have changed. **Internal team IDs have
 
 1. Players join a crew on `join.html`. Hosts review/move players and lock the roster before release.
 2. Host opens `/host`, chooses a crew if prompted, unlocks the Host panel and taps **Start the hunt**. Joined players on the join page enter automatically; all five crews start together on different clue paths.
-3. Players follow their crew’s fixed venue order, solve each riddle and upload a photo or short video of the Christmas dare.
+3. Players follow their crew’s fixed venue order, solve each riddle, choose one of three dare difficulties, and upload video proof showing every requirement. Existing submitted proofs keep their original task/media rules.
 4. Pending proofs wait for host review. Each dare has **one original attempt + two retries**. Approval awards dare points. Rejections require feedback. After the third rejection, that dare closes for **zero dare points** (no extra deduction), riddle points remain earned, its letter releases, and the team continues with other dares. Retakes and failed uploads do not consume chances. Uploaded media and review comments remain available.
 5. After all 12 Act I clues, crews complete one of six Elf Workshop cards at the courtyard by Cima Arkan. The host witnesses physical tasks; accessible alternatives count equally.
 6. After all 18 stops in their own route order, return to the Grand Fountain & Main Courtyard and enter **golden gelato goblet**. The host brings the trophy/prizes.
 
-Scoring is unchanged: Act I riddle/dare +5/+5, Act II +8/+8, workshop +10 (under-two-minute bonus +3), finish bonuses +10/+6/+3. Extra hints cost −2. ★ bonuses, optional Christmas twists and side quests are manually awarded by the host. Realtime updates have six-second polling as a fallback.
+Scoring: Act I riddle +5 / chosen dare +5, +10 or +15; Act II riddle +8 / chosen dare +8, +13 or +18; workshop +10 (under-two-minute bonus +3), finish bonuses +10/+6/+3. Extra hints cost −2. ★ bonuses, optional Christmas twists and side quests are manually awarded by the host. Realtime updates have six-second polling as a fallback.
 
 Walk in crowded areas and indoors; keep walkways clear. Do not enter restricted spaces, touch displays, or photograph anyone without consent. Every task can use imaginary props. Hosts should offer seated/no-contact alternatives and check venue access on the day.
 
@@ -113,3 +113,15 @@ Additional isolated database tests (no Supabase connection):
 npm install --prefix .cache @electric-sql/pglite --no-audit --no-fund
 node tests/points-database.cjs
 ```
+
+## Three dare difficulties at every venue
+
+Every new stop offers **Cheeky / Ridiculous / Absolutely Shameless**: Act I +5/+10/+15, Act II +8/+13/+18. Riddles stay +5/+8. Teams choose **one scored dare per venue**; the first submitted proof locks that choice for the original attempt and both retries. No switching or stacking difficulty rewards. All 54 authored challenges use prop-free, consent-based acting and a video checklist: at least 10/20/30 seconds, respectively. The host sees the chosen task, exact points, minimum duration and requirements next to Accept/Reject.
+
+Santa’s Double doubles the chosen difficulty’s base dare points only (e.g. 18 → 36); Nice List, missions, riddle and ★ extras are not doubled. Final failure still earns zero dare points and releases the letter so other venues remain playable. Existing submitted/denied/approved/failed proofs keep their original task/value and media allowance; the upgrade never converts their task or awards retroactive bonuses.
+
+All performances are for the crew’s own consenting participants and camera, at conversation volume. No staff/stranger involvement, purchases, climbing, lifting, touching displays or blocked paths. Seated performances, off-camera narration and playing multiple roles count equally. No pressure to perform embarrassing tasks.
+
+Content source: `data/dare-options.json`. After editing, run `node scripts/generate-dares.cjs`, then `node scripts/generate-guide.cjs`. Apply `migrations/20261124_dare_difficulty_choices.sql` after the points/retries migration. Do not reset an existing game to apply it. Refresh all host/player tabs before play.
+
+Difficulty-choice database regression: `node tests/dare-difficulty.cjs` (same local PGlite dependency; never connects to live Supabase).

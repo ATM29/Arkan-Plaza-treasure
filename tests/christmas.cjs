@@ -76,7 +76,7 @@ for(const stop of data.STOPS){
  ok(/christmas|santa|elf|elves|reindeer|festive/i.test(stop.riddle),'Every riddle is Christmas-themed: '+stop.n);
  ok(!oldTheme.test([stop.riddle,stop.dare,stop.bonus].join(' ')),'No old stop theme: '+stop.n);
  h.run(`renderRiddle(STOPS[${stop.n-1}])`);ok(h.screen().includes('Snowflake hint'),'Riddle render '+stop.n);
- h.run(`renderDare(STOPS[${stop.n-1}])`);ok(h.screen().includes('Video')&&h.screen().includes('Photo'),'Media inputs preserved '+stop.n);
+ h.run(`S.progress=[];localStorage.setItem(dareChoiceKey(${stop.n}),'1');renderDare(STOPS[${stop.n-1}])`);ok(h.screen().includes('Video')&&!h.screen().includes("$('camera').click()"),'Selected new performance uses video proof '+stop.n);
 }
 h.run('renderGate()');ok(h.screen().includes('Santa’s Missing Goblet'),'Christmas gate');
 ok(h.elements.get('tg').children.length===5,'All five crews selectable');
@@ -183,6 +183,33 @@ ok(b.screen().includes('+3 points awarded')&&!b.screen().includes('missionFile')
 b.run("S.meta={};S.progress=[{team_id:S.team,stop_number:2,host_status:'pending',dare_rejections:2,submitted_at:'2026-01-01T12:00:00Z'}];renderReview()");
 ok(b.elements.get('reviewList').innerHTML.includes('Attempt 3/3')&&b.elements.get('reviewList').innerHTML.includes('Reject — final attempt'),'Host sees final-rejection warning');
 ok(b.elements.get('reviewList').innerHTML.includes('nice_')&&b.elements.get('reviewList').innerHTML.includes('2026-01-01T12:00:00Z'),'Review carries criteria and expected proof timestamp');
-ok(fs.readFileSync('schema.sql','utf8').endsWith(fs.readFileSync('migrations/20261124_dare_chances_and_points.sql','utf8')),'Fresh schema includes identical migration');
+ok(fs.readFileSync('schema.sql','utf8').endsWith(fs.readFileSync('migrations/20261124_dare_difficulty_choices.sql','utf8')),'Fresh schema includes identical migration');
+const authored=JSON.parse(fs.readFileSync('data/dare-options.json','utf8'));
+assert.deepEqual(JSON.parse(h.run('JSON.stringify(DARE_OPTIONS)')),authored);checks++;
+ok(Object.keys(authored).length===18,'All 18 venues have choices');
+const titles=new Set();
+for(const st of data.STOPS){
+ const m=harness();
+ m.run(`S.progress=[{team_id:S.team,stop_number:${st.n},riddle_solved:true}];renderDare(STOPS[${st.n-1}])`);
+ ok(m.screen().includes('Choose a difficulty above')&&!m.screen().includes('id="claimBtn"'),'Must choose before upload '+st.n);
+ for(const d of authored[st.n]){
+  ok(d.level>=1&&d.level<=3&&d.requirements.length===d.level+2,'Escalating explicit requirements '+st.n+'/'+d.level);
+  ok(d.proof==='video'&&d.seconds===d.level*10,'Increasing duration '+st.n+'/'+d.level);
+  ok(!titles.has(d.title),'Unique dare title '+d.title);titles.add(d.title);
+  ok(m.run(`darePoints(STOPS[${st.n-1}],${d.level})`)===(st.tier===2?8:5)+(d.level-1)*5,'Exact tier scoring '+st.n+'/'+d.level);
+  m.run(`localStorage.setItem(dareChoiceKey(${st.n}),'${d.level}');renderDare(STOPS[${st.n-1}])`);
+  ok(m.screen().includes(d.title)&&m.screen().includes('SELECTED')&&m.screen().includes("$('videoCam').click()")&&!m.screen().includes("$('camera').click()"),'New performance selection '+st.n+'/'+d.level);
+  m.run(`S.progress[0].dare_choice_locked=true;S.progress[0].dare_level=${d.level};S.progress[0].host_status='denied';S.progress[0].dare_rejections=1;renderDare(STOPS[${st.n-1}])`);
+  ok(m.screen().includes('Dare locked')&&!m.screen().includes('onclick="chooseDare('),'Rejected retry keeps locked task '+st.n+'/'+d.level);
+  m.run('S.progress[0].dare_choice_locked=false;S.progress[0].host_status=null;S.progress[0].dare_rejections=0');
+ }
+}
+const legacy=harness();legacy.run("S.progress=[{team_id:S.team,stop_number:1,riddle_solved:true,dare_legacy:true,dare_choice_locked:true,dare_level:1,host_status:'denied',dare_rejections:1}];localStorage.setItem(dareChoiceKey(1),'3');renderDare(STOPS[0])");
+ok(legacy.screen().includes('Original Christmas dare')&&legacy.screen().includes("$('camera').click()"),'Legacy photo task preserved');
+ok(legacy.run('chosenDareLevel(STOPS[0],S.progress[0])')===1&&!legacy.screen().includes('onclick="chooseDare('),'Server locked choice overrides stale local selection');
+legacy.run("S.progress[0].host_status='pending';S.progress[0].dare_legacy=false;S.progress[0].dare_level=3;S.progress[0].submitted_at='2026-01-01T12:00:00Z';renderReview()");
+ok(legacy.elements.get('reviewList').innerHTML.includes('Sleigh Launch Disaster')&&legacy.elements.get('reviewList').innerHTML.includes('+15 dare points')&&legacy.elements.get('reviewList').innerHTML.includes('30-second minimum'),'Host sees chosen hard checklist and points');
+ok(h.run("DARE_SAFETY.includes('consenting')&&DARE_SAFETY.includes('seated')&&DARE_SAFETY.includes('No strangers')"),'Safety/consent/accessibility guidance visible');
+execFileSync(process.execPath,['scripts/generate-dares.cjs','--check'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/generate-guide.cjs','--check'],{stdio:'inherit'});
 console.log(`PASS: ${checks} Christmas content, render and compatibility checks. No live data changed.`);
