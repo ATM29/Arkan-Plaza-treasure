@@ -127,6 +127,7 @@
 <div class="wrap">
   <div id="msg" class="msg"></div>
   <div id="screen"><div class="card center">Unpacking the Christmas hunt…</div></div>
+  <div id="pointsExtras"></div>
 </div>
 
 <nav class="bot">
@@ -439,11 +440,18 @@ const QUIZ=[
   }
 ];
 const FINAL_WORDS='golden gelato goblet';
+const MISSIONS=[
+ {id:1,title:'🎸 Christmas Album Cover',body:'Create a Christmas band album-cover photo. Give every willing teammate a role; seated poses count equally. No strangers or purchases needed.'},
+ {id:2,title:'🎅 Santa’s Sales Pitch',body:'Record a 15-second advert selling Santa a completely imaginary invention. Say its name and explain one festive use. No props needed.'},
+ {id:3,title:'🎄 The Human Christmas Tree',body:'Create a Christmas tree silhouette with team poses and a star hand gesture. Standing or seated counts equally. No climbing, lifting or blocking walkways.'}
+];
+const NICE_STOPS=[2,8,14];
+const NICE_CRITERIA=['Every willing teammate has a role (seated/no-contact roles count)', 'Include a spoken or mimed imaginary Christmas gift', 'Add an original crew phrase or signature gesture'];
 const FINISH_PTS={1:10,2:6,3:3};
 
 /* ============ STATE ============ */
 let S={team:localStorage.getItem('ght_team')||null,teams:[],progress:[],meta:null,events:[],settings:{},
-       finishes:[],players:[],tab:'play',hostMode:false,playView:'riddle',curStop:null,reveal:null,
+       finishes:[],players:[],missions:[],tab:'play',hostMode:false,playView:'riddle',curStop:null,reveal:null,
        _loaded:false,photo:null,mediaType:null,gauntletPick:null,gTimer:null,gStart:0,waitTimer:null,hintMsg:'',wrongN:0,quiz:{},justDone:null};
 let lastData='';
 
@@ -459,10 +467,12 @@ function releaseTime(){const st=S.settings.hunt_started_at;if(!st)return null;
 function routeFor(id=S.team){return ROUTES[id]||ROUTES.sapphire_scarabs;}
 function routePosition(n,id=S.team){return routeFor(id).indexOf(n)+1;}
 function routeLabel(n,id=S.team){return `Clue ${routePosition(n,id)}/18 · venue #${n}`;}
-function fullyDone(n){const p=S.progress.find(x=>x.team_id===S.team&&x.stop_number===n);return !!(p&&p.riddle_solved&&p.dare_done);}
+function dareResolved(p){return !!(p&&(p.dare_done||p.host_status==='failed'));}
+function retriesLeft(p){return Math.max(0,3-((p&&p.dare_rejections)||0));}
+function fullyDone(n){const p=S.progress.find(x=>x.team_id===S.team&&x.stop_number===n);return !!(p&&p.riddle_solved&&dareResolved(p));}
 function activeStop(){for(const n of routeFor())if(!fullyDone(n))return n;return 0;}
 function curStop(){const a=activeStop();return a||18;}
-function letterOn(n){const p=S.progress.find(x=>x.team_id===S.team&&x.stop_number===n);return !!(p&&p.dare_done);}
+function letterOn(n){const p=S.progress.find(x=>x.team_id===S.team&&x.stop_number===n);return !!(p&&p.riddle_solved&&dareResolved(p));}
 function lettersCount(){let k=0;for(let n=1;n<=18;n++)if(letterOn(n))k++;return k;}
 function myScore(){return S.events.filter(e=>e.team_id===S.team).reduce((a,e)=>a+e.points,0);}
 function totalFor(tid){return S.events.filter(e=>e.team_id===tid).reduce((a,e)=>a+e.points,0);}
@@ -493,10 +503,13 @@ async function loadAll(){
   S.teams=t.data||[];S.players=p.data||[];S.progress=pr.data||[];S.meta=(m.data||[]).find(x=>x.team_id===S.team)||null;
   S.events=e.data||[];S.settings={};(s.data||[]).forEach(r=>S.settings[r.key]=r.value);
   S.finishes=f.data||[];
+  const missions=await c.from('christmas_missions').select('*');
+  if(missions.error){showMsg('Could not load Christmas missions: '+missions.error.message,'err');return;}
+  S.missions=missions.data||[];
   S._loaded=true;
   if(S.team&&!S.meta){await ensureMeta();}
   const sig=JSON.stringify([S.progress,S.events,S.settings,S.finishes,S.meta,S.players,
-    S.teams]);
+    S.teams,S.missions]);
   if(sig!==lastData){lastData=sig;render();}
 }
 async function ensureMeta(){
@@ -507,7 +520,9 @@ async function ensureMeta(){
 }
 
 /* ============ NAV ============ */
-function go(tab){if(MODE==='play'&&tab==='host')tab='play';S.tab=tab;
+function go(tab){if(MODE==='play'&&tab==='host')tab='play';
+  if(tab!==S.tab&&(tab==='missions'||S.tab==='missions')){S.photo=null;S.mediaType=null;S.mediaStop=null;S.missionPick=null;}
+  S.tab=tab;
   ['Play','Letters','Board','Host'].forEach(x=>{const b=$('tab'+x);if(b)b.classList.toggle('on',x.toLowerCase()===tab);});
   render();}
 function render(){
@@ -515,12 +530,20 @@ function render(){
   $('teamPill').textContent=t?`${t.mascot} ${t.name}`:'🎄 Pick a Christmas crew';
   $('teamPill').style.background=t?t.color:'var(--accent)';
   $('scoreVal').textContent=S.team?myScore():'–';
+  renderPointsExtras();
   if(!S.team){renderGate();return;}
+  if(S.tab==='missions'&&MODE!=='host'){renderMissions();return;}
   if(S.tab==='play')renderPlay();
   else if(S.tab==='letters')renderLetters();
   else if(S.tab==='board')renderBoard();
   else if(MODE==='host')renderHost();
   else renderPlay();
+}
+function renderPointsExtras(){
+  const el=$('pointsExtras');if(!el)return;
+  if(MODE==='host'||!S.team||!S.settings.hunt_started_at||S.tab==='missions'){el.innerHTML='';return;}
+  const failed=S.progress.filter(p=>p.team_id===S.team&&p.host_status==='failed');
+  el.innerHTML=(failed.length?`<p class="card tiny">❌ ${failed.length} dare${failed.length===1?'':'s'} closed after three rejections: zero dare points, riddle points kept. You can continue other dares. See Letters for host feedback.</p>`:'')+`<button class="btn ghost" onclick="go('missions')">🎁 Secret missions · up to +9 points</button>`;
 }
 function renderGate(){
   $('screen').innerHTML=`
@@ -587,7 +610,7 @@ function renderPlay(){
   if(n>=13&&!gauntletDone()){renderGauntlet();return;}
   const st=STOPS[n-1];
   const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===n);
-  if(pr&&pr.riddle_solved&&!pr.dare_done){
+  if(pr&&pr.riddle_solved&&!dareResolved(pr)){
     if(pr.host_status==='pending'){renderWaiting(st,pr);return;}
     renderDareAsync(st);return;
   }
@@ -611,6 +634,7 @@ function renderRiddle(st){
     </div>
     ${progressNote()}
     <div class="riddle">${esc(st.riddle)}</div>
+    ${S.meta&&S.meta.double_stop?`<p class="bonus">🃏 Santa’s Double committed to ${esc(routeLabel(S.meta.double_stop))}. Dare points only; no refund on failure.</p>`:`<button class="btn gold" id="doubleBtn" onclick="useDouble(${st.n})">🃏 Use my one Santa’s Double on this dare</button><p class="tiny">Choose before solving this riddle and revealing the dare. Doubles approved base dare points only—not ★, missions or creativity.</p>`}
     <div id="ansBox">
       <input type="text" id="ansIn" placeholder="Type the venue name…" autocomplete="off" autocapitalize="none" />
       <button class="btn main" onclick="submitAnswer(${st.n})">Unlock the letter 🔓</button>
@@ -623,6 +647,13 @@ function renderRiddle(st){
     <p class="tiny" style="margin-top:10px">💡 Say it out loud first — the riddle knows. Stuck? Ask a shop, a pigeon, or your fellow explorers. (No Googling! −3)</p>
   </div>`;
   const i=$('ansIn');if(i){i.addEventListener('keydown',e=>{if(e.key==='Enter')submitAnswer(st.n);});}
+}
+async function useDouble(n){
+  if(!confirm('Use your only Double token on this dare? It stays committed through retries and is lost if all three attempts fail.'))return;
+  const b=$('doubleBtn');if(b)b.disabled=true;
+  const {error}=await c.rpc('reserve_santa_double',{p_team:S.team,p_stop:n});
+  if(error){if(b)b.disabled=false;pmsg(error.message,'err');return;}
+  await loadAll();render();showMsg('🃏 Double committed! An approved dare earns twice its base dare points.','ok');
 }
 function pmsg(t,kind){const m=$('playMsg');if(!m)return;m.className='msg show '+(kind||'err');m.textContent=t;}
 async function submitAnswer(n){
@@ -670,6 +701,7 @@ function closeReveal(){const d=$('revealOv');if(d)d.remove();S.reveal=null;S.pla
   const n=curStop();renderDareAsync(STOPS[n-1]);}
 function renderDare(st){
   const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===st.n);
+  if(dareResolved(pr)){renderDoneCard(st,st.n);return;}
   $('screen').innerHTML=`
   <div class="card">
     ${pr&&pr.host_status==='denied'?`<div class="msg show err" style="margin-bottom:8px">❌ Host: ${esc(pr.host_comment||'That proof didn\'t pass — try again.')}</div>`:''}
@@ -677,6 +709,9 @@ function renderDare(st){
     <div style="display:flex;align-items:center;gap:10px"><span class="stopnum">${routePosition(st.n)}</span>
     <b style="font-size:14px;color:#5a4a32">${esc(routeLabel(st.n))}<br/>${esc(st.loc)}</b></div>
     <div class="dare"><b>Dare:</b> ${esc(st.dare)}</div>
+    <p class="tiny"><b>${retriesLeft(pr)} submission${retriesLeft(pr)===1?'':'s'} remaining.</b> One original attempt + two retries. Only a host rejection uses a chance; retaking media or a failed upload does not. After three rejections: zero dare points, letter released, continue to other dares.</p>
+    ${S.meta&&S.meta.double_stop===st.n?'<p class="bonus">🃏 Santa’s Double active: approved base dare points ×2. Retries keep it; final failure loses it.</p>':''}
+    ${NICE_STOPS.includes(st.n)?`<div class="card"><b>⭐ Nice List · up to +3 extra</b><p class="tiny">Host awards +1 per criterion on approved proof; never doubled.</p>${NICE_CRITERIA.map(x=>`<p class="tiny">+1 · ${esc(x)}</p>`).join('')}</div>`:''}
     <p class="bonus">${esc(st.bonus)}</p>
     ${S.photo?(S.mediaType==='video'
       ?`<video src="${S.photo}" controls playsinline preload="metadata" style="width:100%;border-radius:12px;border:3px solid var(--gold);margin-top:8px"></video>`
@@ -701,9 +736,12 @@ async function loadMedia(stop){try{const db=await idbOpen();
 async function clearMedia(stop){try{const db=await idbOpen();
   db.transaction('k','readwrite').objectStore('k').delete(String(stop));}catch(e){}}
 async function renderDareAsync(st){
+  const viewTeam=S.team;
+  if(S.mediaStop!==st.n){S.photo=null;S.mediaType=null;S.mediaStop=st.n;}
   if(!S.photo){const m=await loadMedia(st.n);
+    if(S.team!==viewTeam||S.tab!=='play'||activeStop()!==st.n||S.mediaStop!==st.n)return;
     if(m&&!S.photo){S.photo=URL.createObjectURL(m.blob);S.mediaType=m.type;}}
-  renderDare(st);
+  if(S.team===viewTeam&&S.tab==='play'&&activeStop()===st.n)renderDare(st);
 }
 function mediaFallback(el){
   if(el.dataset.fb)return;el.dataset.fb='1';
@@ -724,7 +762,7 @@ function renderWaiting(st,pr){
     ${pr.media_url?(pr.media_type==='video'
       ?`<video src="${esc(pr.media_url)}" controls playsinline preload="metadata" onerror="mediaFallback(this)" style="width:100%;border-radius:12px;border:3px solid var(--gold);margin:8px 0"></video>`
       :`<img src="${esc(pr.media_url)}" onerror="mediaFallback(this)" style="width:100%;border-radius:12px;border:3px solid var(--gold);margin:8px 0" />`):''}
-    <p class="tiny">⏳ Waiting for the host to verify your ${pr.media_type==='video'?'video':'photo'} — you move on the moment it's approved.</p>
+    <p class="tiny">⏳ Waiting for the host to verify your ${pr.media_type==='video'?'video':'photo'} — attempt ${((pr.dare_rejections||0)+1)}/3. Approval moves you on; rejection gives a retry until all three are used.</p>
     <p class="tiny">Sent ${pr.submitted_at?new Date(pr.submitted_at).toLocaleTimeString():''} · this screen updates by itself</p>
     <div class="loading" style="margin-top:8px">Watching for the host's verdict…</div>
   </div>`;
@@ -741,14 +779,9 @@ function onVideo(ev){
   saveMedia(curStop(),'video',f);
   const n=curStop();renderDare(STOPS[n-1]);
 }
-async function acceptDare(n){
-  const st=STOPS[n-1];
-  if(!S.photo){pmsg('Capture a photo or video first.','err');return;}
-  const btn=$('claimBtn');if(btn)btn.disabled=true;
-  pmsg('Uploading your proof…','ok');
-  try{
-    const blob=await (await fetch(S.photo)).blob();
-    const isVid=S.mediaType==='video';
+async function uploadProof(label){
+    const photo=S.photo,isVid=S.mediaType==='video',tid=S.team;
+    const blob=await (await fetch(photo)).blob();
     // sniff the real container from the file's magic bytes so the
     // extension, Content-Type and actual format always agree
     const head=new Uint8Array(await blob.slice(0,16).arrayBuffer());
@@ -765,13 +798,27 @@ async function acceptDare(n){
       mime=(blob.type||'').indexOf('image/')===0?blob.type:'image/jpeg';
       ext=mime.indexOf('png')>=0?'png':mime.indexOf('webp')>=0?'webp':(mime.indexOf('heic')>=0||mime.indexOf('heif')>=0)?'heic':'jpg';
     }
-    const path=`${S.team}/${n}-${Date.now()}.${ext}`;
+    const path=`${tid}/${label}-${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
     const up=await c.storage.from('dare-media').upload(path,blob,{contentType:mime,upsert:false});
     if(up.error)throw new Error('Upload failed: '+up.error.message);
     const pub=c.storage.from('dare-media').getPublicUrl(path).data.publicUrl;
+    return pub;
+}
+async function acceptDare(n){
+  const tid=S.team;
+  const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===n);
+  if(!pr||dareResolved(pr)||pr.host_status==='pending'||!pr.riddle_solved||retriesLeft(pr)===0){pmsg('This dare is closed or awaiting review. Refresh for the latest state.','err');return;}
+
+  const st=STOPS[n-1];
+  if(!S.photo){pmsg('Capture a photo or video first.','err');return;}
+  const btn=$('claimBtn');if(btn)btn.disabled=true;
+  pmsg('Uploading your proof…','ok');
+  try{
+    const mediaType=S.mediaType;
+    const pub=await uploadProof(n);
     const {data,error}=await c.from('stops_progress')
-      .update({host_status:'pending',media_url:pub,media_type:S.mediaType,submitted_at:new Date().toISOString()})
-      .eq('team_id',S.team).eq('stop_number',n).eq('dare_done',false).eq('riddle_solved',true).select();
+      .update({host_status:'pending',media_url:pub,media_type:mediaType,submitted_at:new Date().toISOString()})
+      .eq('team_id',tid).eq('stop_number',n).eq('dare_done',false).eq('riddle_solved',true).eq('dare_rejections',pr.dare_rejections||0).select();
     if(error)throw new Error('Save failed: '+error.message);
     if(!data||!data.length)throw new Error('State changed — refresh and try again.');
     await loadAll();go('play');
@@ -785,10 +832,10 @@ function renderDoneCard(st,n){
   const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===n);
   $('screen').innerHTML=`
   <div class="card center">
-    <div class="stamp">✅</div>
+    <div class="stamp">${pr&&pr.host_status==='failed'?'❌':'✅'}</div>
     <h1>Clue ${routePosition(n)} complete</h1>
     <p><b>${esc(st.loc)}</b></p>
-    <p class="tiny">Letter <b>${st.letter}</b> in Santa’s gift sack · points banked</p>
+    <p class="tiny">Letter <b>${st.letter}</b> in Santa’s gift sack · ${pr&&pr.host_status==='failed'?'dare failed, zero dare points; riddle points kept':'points banked'}</p>
     ${pr&&pr.host_comment?`<p class="tiny" style="color:#2e7d5b;font-weight:700">💬 Host: “${esc(pr.host_comment)}”</p>`:''}
     ${progressNote()}
     ${activeStop()!==0?`<button class="btn main" onclick="S.justDone=null;S.playView='riddle';render()">Continue your crew’s path → ❄️</button>`:
@@ -998,7 +1045,7 @@ function renderFinished(){
   <div class="card center">
     <div style="font-size:56px">🏆</div>
     <h1>You saved Christmas at Arkan!</h1>
-    <p>Place <b>#${rank}</b> · final letter count <b>${lettersCount()}/18</b></p>
+    <p>Finish order <b>#${rank}</b> (not score rank) · final letter count <b>${lettersCount()}/18</b></p>
     <p class="tiny">Christmas is saved! Find the host for Santa’s chilled goblet, festive prizes, and a team Christmas photo. 🎅🎁</p>
     ${progressNote()}
     <button class="btn ghost small" onclick="changeTeam()">Switch crew</button>
@@ -1017,22 +1064,23 @@ function renderLetters(){
   $('screen').innerHTML=`
   <div class="card center">
     <h2>🔤 Letters in your gift sack</h2>
+    ${S.progress.filter(p=>p.team_id===S.team&&p.host_status==='failed').map(p=>`<p class="tiny">❌ ${esc(routeLabel(p.stop_number))}: dare closed after three rejected attempts, 0 dare points. Letter released so you can continue.${p.host_comment?` Host: ${esc(p.host_comment)}`:''}</p>`).join('')}
     <div class="letters">${boxes}</div>
     ${done>=12?`<div class="words"><span class="gapw">GOLDEN</span><span class="gapw">GELATO</span>${done>=18?'<span class="gapw">GOBLET</span>':''}</div>`:
       `<p class="tiny">Collect all 18 to spell Santa’s missing Christmas treat…</p>`}
     ${done===18?`<p style="font-weight:800;color:var(--teal-dark);margin-top:10px">Now walk to Stop 1 and type the three words! 🏃</p>`:''}
     ${progressNote()}
-    <p class="tiny">Letters fill their numbered puzzle slots, not the order you visit. Every letter = riddle solved + dare done. Points are already in your score.</p>
+    <p class="tiny">Letters fill their numbered puzzle slots, not the order you visit. Every letter = riddle solved + dare resolved (approved or out of attempts). Failed dares earn no dare points. Points are already in your score.</p>
   </div>`;
 }
 
 /* ============ BOARD ============ */
 function renderBoard(){
   const rows=S.teams.map(t=>{
-    const letters=S.progress.filter(p=>p.team_id===t.id&&p.dare_done).length;
+    const letters=S.progress.filter(p=>p.team_id===t.id&&p.riddle_solved&&dareResolved(p)).length;
     const fin=S.finishes.find(f=>f.team_id===t.id);
     return {t,pts:totalFor(t.id),letters,fin};
-  }).sort((a,b)=>(b.fin?1:0)-(a.fin?1:0)||b.pts-a.pts);
+  }).sort((a,b)=>b.pts-a.pts);
   $('screen').innerHTML=`
   <div class="card">
     <h2>🏆 Christmas crew leaderboard</h2>
@@ -1041,9 +1089,73 @@ function renderBoard(){
       <span class="nm">${r.t.mascot.split(' ')[0]} ${esc(r.t.name)}
         <small>${r.letters}/18 letters${r.fin?` · 🏁 #${r.fin.finish_order}`:''}</small></span>
       <span class="pts">${r.pts}</span></div>`).join('')}
-    <p class="tiny" style="margin-top:10px">Updates live. Twist & quest points from the host land here too.</p>
+    <p class="tiny" style="margin-top:10px">Highest points wins. Finishing first is a bonus, not an automatic win. Updates live, including host awards.</p>
     <a class="btn ghost small" href="scoreboard.html">Open the big scoreboard →</a>
   </div>`;
+}
+
+/* Optional missions never block the route. Every crew receives the same three tasks. */
+function missionRow(id){return (S.missions||[]).find(p=>p.team_id===S.team&&p.mission_id===id);}
+function selectMission(id){S.photo=null;S.mediaType=null;S.mediaStop=null;S.missionPick=id;renderMissions();}
+function renderMissions(){
+  if(!S.settings.hunt_started_at){go('play');return;}
+  const pick=MISSIONS.find(m=>m.id===S.missionPick),pr=pick&&missionRow(pick.id);
+  $('screen').innerHTML=`<div class="card"><h2>🎁 Secret Christmas missions</h2><p>Optional · +3 per approved mission · maximum +9 per crew. Same tasks for everyone. Submit before your finale; pending proofs can still be reviewed afterward. Each mission has one attempt + two retries. No strangers, purchases, climbing or props needed.</p>
+    ${MISSIONS.map(m=>{const p=missionRow(m.id);return `<button class="btn ghost" onclick="selectMission(${m.id})">${esc(m.title)} · ${p?p.host_status+' ('+(p.dare_rejections||0)+'/3 rejections)':'not submitted'}</button>`;}).join('')}
+    <button class="btn main" onclick="S.missionPick=null;S.photo=null;S.mediaType=null;S.mediaStop=null;go('play')">Back to my trail →</button></div>
+    ${pick?`<div class="card"><h2>${esc(pick.title)}</h2><p>${esc(pick.body)}</p>
+      ${pr&&pr.host_comment?`<p class="tiny">Host: ${esc(pr.host_comment)}</p>`:''}
+      ${pr&&['approved','failed','pending'].includes(pr.host_status)?`<p><b>${pr.host_status==='approved'?'+3 points awarded':pr.host_status==='failed'?'Closed — zero mission points':'Awaiting host review. You can keep playing.'}</b></p>`:finished()?'<p>New mission submissions close when you finish the hunt.</p>':`
+      <p class="tiny">${retriesLeft(pr)} submissions remaining.</p>
+      <input id="missionFile" type="file" accept="image/*,video/*" onchange="captureMission(event)" />
+      <div id="missionPreview">${S.photo?(S.mediaType==='video'?`<video src="${S.photo}" controls playsinline style="width:100%"></video>`:`<img src="${S.photo}" alt="Mission proof preview" style="width:100%" />`):''}</div>
+      <button class="btn gold" id="missionSend" onclick="submitMission(${pick.id})">📤 Submit mission proof</button>`}
+      <div class="msg" id="playMsg"></div></div>`:''}`;
+}
+function captureMission(ev){
+  const file=ev.target.files&&ev.target.files[0];if(!file)return;
+  if(S.photo)URL.revokeObjectURL(S.photo);
+  S.mediaType=file.type.startsWith('video/')||/\.(mov|mp4|webm)$/i.test(file.name)?'video':'image';
+  S.photo=URL.createObjectURL(file);
+  $('missionPreview').innerHTML=S.mediaType==='video'?`<video src="${S.photo}" controls playsinline style="width:100%"></video>`:`<img src="${S.photo}" alt="Mission proof preview" style="width:100%" />`;
+}
+async function submitMission(id){
+  if(S.missionSending)return;
+  const pr=missionRow(id);
+  if(!MISSIONS.some(m=>m.id===id)||!S.photo||finished()||(pr&&['approved','failed','pending'].includes(pr.host_status))){pmsg('Choose proof for an open mission first.','err');return;}
+  const tid=S.team;
+  S.missionSending=true;const b=$('missionSend');if(b)b.disabled=true;
+  try{
+    pmsg('Uploading mission proof…','ok');
+    const mediaType=S.mediaType,pub=await uploadProof('mission-'+id);
+    const values={host_status:'pending',media_url:pub,media_type:mediaType};
+    const q=pr?c.from('christmas_missions').update(values).eq('team_id',tid).eq('mission_id',id).eq('host_status','denied').eq('dare_rejections',pr.dare_rejections||0).select():c.from('christmas_missions').insert({...values,team_id:tid,mission_id:id}).select();
+    const {data,error}=await q;
+    if(error)throw error;if(!data||!data.length)throw new Error('Mission changed on another phone. Refresh.');
+    S.photo=null;S.mediaType=null;await loadAll();renderMissions();showMsg('Mission sent! Keep playing while the host reviews it.','ok');
+  }catch(e){pmsg(e.message||String(e),'err');if(b)b.disabled=false;}
+  finally{S.missionSending=false;}
+}
+function renderMissionReview(){
+  const el=$('missionReview');if(!el)return;
+  const rows=(S.missions||[]).filter(p=>p.host_status==='pending');
+  el.innerHTML=rows.length?rows.map(p=>{const key='mission_'+p.team_id+'_'+p.mission_id;return `<div class="card"><b>${esc(S.teams.find(t=>t.id===p.team_id)?.name||p.team_id)} · ${esc(MISSIONS[p.mission_id-1].title)}</b>
+    <p class="tiny">${esc(MISSIONS[p.mission_id-1].body)} · Attempt ${(p.dare_rejections||0)+1}/3 · approve +3 once; third rejection closes this mission only.</p>
+    ${p.media_type==='video'?`<video src="${esc(p.media_url)}" controls playsinline preload="metadata" style="width:100%"></video>`:`<img src="${esc(p.media_url)}" alt="Mission proof" style="width:100%" />`}
+    <a href="${esc(p.media_url)}" target="_blank" rel="noopener">Open proof ↗</a>
+    <input id="${key}" type="text" placeholder="Feedback (required to reject)" value="${esc(S.drafts&&S.drafts[key]||'')}" oninput="S.drafts=S.drafts||{};S.drafts['${key}']=this.value" />
+    <button class="btn main" onclick="reviewMission('${p.team_id}',${p.mission_id},true,'${esc(p.submitted_at)}')">✅ Accept +3</button>
+    <button class="btn danger" onclick="reviewMission('${p.team_id}',${p.mission_id},false,'${esc(p.submitted_at)}')">❌ Reject${p.dare_rejections>=2?' — final attempt':''}</button></div>`;}).join(''):'<p class="tiny">No missions waiting.</p>';
+  el.innerHTML+=(S.missions||[]).filter(p=>p.host_status!=='pending').map(p=>`<p class="tiny">${esc(S.teams.find(t=>t.id===p.team_id)?.name||p.team_id)} · Mission ${p.mission_id}: ${esc(p.host_status)} · ${p.dare_rejections||0}/3 rejections${p.host_comment?' — '+esc(p.host_comment):''}</p>`).join('');
+}
+async function reviewMission(tid,id,ok,submittedAt){
+  if(!S.hostMode)return;
+  const key='mission_'+tid+'_'+id,comment=$(key).value.trim();
+  if(!ok&&!comment){alert('Add feedback before rejecting.');return;}
+  const {data,error}=await c.from('christmas_missions').update({host_status:ok?'approved':'denied',host_comment:comment||null}).eq('team_id',tid).eq('mission_id',id).eq('host_status','pending').eq('submitted_at',submittedAt).select();
+  if(error){alert(error.message);return;}
+  if(!data||!data.length){alert('Already reviewed or replaced. Refreshing.');await loadAll();return;}
+  if(S.drafts)delete S.drafts[key];await loadAll();showMsg(ok?'Mission accepted: +3 points.':'Mission rejected; team sees feedback and remaining chances.','ok');
 }
 
 /* ============ HOST ============ */
@@ -1085,19 +1197,22 @@ function renderHost(){
     <p class="tiny">All start together. Numbers are venue IDs, not clue positions. The workshop follows each crew’s first 12 clues; the fountain finale is shared.</p>
     ${S.teams.map(t=>`<p class="tiny"><b>${esc(t.name)}</b><br/>${routeFor(t.id).slice(0,12).join(' → ')} → 🎁 Workshop → ${routeFor(t.id).slice(12).join(' → ')} → Fountain</p>`).join('')}
     <h2>📸 Christmas dare proof review</h2>
+    <p class="tiny">Each dare: original attempt + two retries. Third rejection closes only that dare, earns no dare/Double/creativity points, and releases its letter. Retakes and upload failures do not use a chance. Base dare/Double/Nice List awards are automatic on approval; do not add them again in Quick points.</p>
     <div id="reviewList"><div class="loading">Loading…</div></div>
+    <h2>🎁 Secret mission review · +3 each</h2><div id="missionReview"></div>
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
     <button class="btn danger" onclick="resetAll()">🧹 Reset the whole game</button>
     <p class="tiny">Clears scores, letters, gauntlet & finishes — and stops the clock. Keeps the roster of players.</p>
     <button class="btn ghost small" onclick="S.hostMode=false;render()">Lock panel</button>
   </div>`;
   renderReview();
+  renderMissionReview();
 }
 function renderReview(){
   const el=$('reviewList');if(!el)return;
   const pend=S.progress.filter(p=>p.host_status==='pending')
     .sort((a,b)=>(a.submitted_at||'')<(b.submitted_at||'')?-1:1);
-  const hist=S.progress.filter(p=>p.host_status==='approved'||p.host_status==='denied')
+  const hist=S.progress.filter(p=>p.host_status==='approved'||p.host_status==='denied'||p.host_status==='failed')
     .sort((a,b)=>(b.submitted_at||'')<(a.submitted_at||'')?-1:1).slice(0,8);
   const tname=id=>{const t=S.teams.find(t=>t.id===id);return t?t.name:id;};
   let html='';
@@ -1107,46 +1222,40 @@ function renderReview(){
     const st=STOPS[p.stop_number-1];
     html+=`<div class="card" style="border:2px solid var(--gold);margin-top:10px">
       <b>${esc(tname(p.team_id))}</b> · ${esc(routeLabel(p.stop_number,p.team_id))} · ${esc(st?st.loc:'')}<br/>
+      <p class="tiny"><b>Attempt ${(p.dare_rejections||0)+1}/3</b> · Reject ${(p.dare_rejections||0)>=2?'closes this dare (0 points); team continues':'leaves '+(2-(p.dare_rejections||0))+' retries'}</p>
       <span class="tiny">🕒 ${p.submitted_at?new Date(p.submitted_at).toLocaleTimeString():''} · ${p.media_type==='video'?'🎥 video':'📷 photo'}</span>
       ${p.media_url?(p.media_type==='video'
         ?`<video src="${esc(p.media_url)}" controls playsinline preload="metadata" onerror="mediaFallback(this)" style="width:100%;border-radius:10px;margin-top:6px"></video>`
         :`<img src="${esc(p.media_url)}" onerror="mediaFallback(this)" style="width:100%;border-radius:10px;margin-top:6px" />`):''}
       <input type="text" id="rc_${key}" placeholder="Comment for the team (required to deny)" value="${S.drafts&&S.drafts[key]?esc(S.drafts[key]):''}" oninput="S.drafts=S.drafts||{};S.drafts['${key}']=this.value" style="width:100%;margin-top:8px;padding:10px;border-radius:8px;border:1px solid #d8cba9" />
+      ${NICE_STOPS.includes(p.stop_number)?`<div><b>⭐ Nice List · award only on approval</b>${NICE_CRITERIA.map((x,i)=>`<label style="display:block;font-size:13px;margin:8px 0"><input type="checkbox" id="nice_${key}_${i}" ${S.niceDrafts&&S.niceDrafts[key]&&S.niceDrafts[key][i]?'checked':''} onchange="S.niceDrafts=S.niceDrafts||{};S.niceDrafts['${key}']=S.niceDrafts['${key}']||{};S.niceDrafts['${key}'][${i}]=this.checked" /> +1 ${esc(x)}</label>`).join('')}</div>`:''}
       <div class="row" style="margin-top:8px">
-        <button class="btn main" style="flex:1" onclick="reviewDecision('${p.team_id}',${p.stop_number},true)">✅ Approve</button>
-        <button class="btn danger" style="flex:1" onclick="reviewDecision('${p.team_id}',${p.stop_number},false)">❌ Deny</button>
+        <button class="btn main" style="flex:1" onclick="reviewDecision('${p.team_id}',${p.stop_number},true,'${esc(p.submitted_at||'')}')">✅ Approve</button>
+        <button class="btn danger" style="flex:1" onclick="reviewDecision('${p.team_id}',${p.stop_number},false,'${esc(p.submitted_at||'')}')">${(p.dare_rejections||0)>=2?'❌ Reject — final attempt':'❌ Reject'}</button>
       </div>
     </div>`;
   });
   if(hist.length){
     html+='<h2 style="font-size:15px;margin-top:14px">📜 Recently reviewed</h2>';
     hist.forEach(p=>{
-      html+=`<p class="tiny">${p.host_status==='approved'?'✅':'❌'} <b>${esc(tname(p.team_id))}</b> · ${esc(routeLabel(p.stop_number,p.team_id))}${p.host_comment?` — “${esc(p.host_comment)}”`:''}</p>`;
+      html+=`<p class="tiny">${p.host_status==='approved'?'✅':'❌'} <b>${esc(tname(p.team_id))}</b> · ${esc(routeLabel(p.stop_number,p.team_id))} · ${p.host_status==='failed'?'CLOSED · 0 dare points':(p.dare_rejections||0)+' rejections'}${p.host_comment?` — “${esc(p.host_comment)}”`:''}</p>`;
     });
   }
   el.innerHTML=html;
 }
-async function reviewDecision(team,stop,ok){
-  const key=team+'_'+stop;
-  const ta=$('rc_'+key);
-  const comment=ta?ta.value.trim():'';
+async function reviewDecision(team,stop,ok,submittedAt){
+  if(!S.hostMode)return;
+  const key=team+'_'+stop;const ta=$('rc_'+key);const comment=ta?ta.value.trim():'';
   if(!ok&&!comment){alert('Add a comment so the team knows what to fix.');return;}
+  const creativity=ok&&NICE_STOPS.includes(stop)?NICE_CRITERIA.reduce((sum,_,i)=>sum+($('nice_'+key+'_'+i)?.checked?1:0),0):0;
   const {data,error}=await c.from('stops_progress')
-    .update(ok?{dare_done:true,host_status:'approved',host_comment:comment||null,completed_at:new Date().toISOString()}
-               :{host_status:'denied',host_comment:comment})
-    .eq('team_id',team).eq('stop_number',stop).eq('host_status','pending').select();
-  if(error){alert('Failed: '+error.message);return;}
-  if(!data||!data.length){alert('Already reviewed.');await loadAll();return;}
-  if(ok){
-    const st=STOPS[stop-1];
-    const pts=tierPts(st.tier);
-    const {error:e2}=await c.from('score_events').insert({team_id:team,stop_number:stop,points:pts,description:`Stop ${stop} dare approved`});
-    if(e2)alert('Approved, but points insert failed: '+e2.message);
-    showMsg('✅ Approved — points awarded, team unlocked to the next stop.','ok');
-  }else{
-    showMsg('❌ Denied — the team sees your comment and can resubmit.','ok');
-  }
-  if(S.drafts)delete S.drafts[key];
+    .update({host_status:ok?'approved':'denied',host_comment:comment||null,creativity_points:creativity})
+    .eq('team_id',team).eq('stop_number',stop).eq('host_status','pending').eq('submitted_at',submittedAt).select();
+  if(error){alert('Review failed; no points awarded: '+error.message);return;}
+  if(!data||!data.length){alert('Already reviewed or replaced. Loading the latest proof.');await loadAll();return;}
+  const p=data[0];
+  showMsg(ok?'✅ Accepted — dare points and any bonuses awarded.':p.host_status==='failed'?'❌ Third rejection — dare closed with zero dare points. Team can continue.':`❌ Rejected — ${retriesLeft(p)} retries remain for this dare.`,'ok');
+  if(S.drafts)delete S.drafts[key];if(S.niceDrafts)delete S.niceDrafts[key];
   await loadAll();
 }
 async function sha256hex(text){
@@ -1194,6 +1303,7 @@ try{
   c.channel('game')
     .on('postgres_changes',{event:'*',schema:'public',table:'score_events'},()=>loadAll())
     .on('postgres_changes',{event:'*',schema:'public',table:'stops_progress'},()=>loadAll())
+    .on('postgres_changes',{event:'*',schema:'public',table:'christmas_missions'},()=>loadAll())
     .on('postgres_changes',{event:'*',schema:'public',table:'game_meta'},()=>loadAll())
     .on('postgres_changes',{event:'*',schema:'public',table:'finishes'},()=>loadAll())
     .on('postgres_changes',{event:'*',schema:'public',table:'settings'},()=>loadAll())

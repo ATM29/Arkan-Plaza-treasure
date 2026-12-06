@@ -144,18 +144,22 @@ const TOTAL_STOPS = 18;
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
 let TEAMS = [];   // [{id,name,color,mascot,god,chant}]
+let PROGRESS = [];
 let EVENTS = [];  // [{id,team_id,stop_number,points,description,created_at}]
 
 async function loadAll(){
   try{
-    const [t, e] = await Promise.all([
+    const [t, e, pr] = await Promise.all([
       client.from('teams').select('*').order('name'),
-      client.from('score_events').select('*').order('created_at', {ascending:false})
+      client.from('score_events').select('*').order('created_at', {ascending:false}),
+      client.from('stops_progress').select('*')
     ]);
     if(t.error) throw t.error;
     if(e.error) throw e.error;
+    if(pr.error) throw pr.error;
     TEAMS = t.data || [];
     EVENTS = e.data || [];
+    PROGRESS = pr.data || [];
     render();
     setStatus(true);
   }catch(err){
@@ -180,10 +184,11 @@ function compute(){
   EVENTS.forEach(ev=>{
     const r = m[ev.team_id]; if(!r) return;
     r.points += (ev.points||0);
-    if(ev.stop_number) r.stops.add(ev.stop_number);
+
     const ts = new Date(ev.created_at).getTime();
     if(ts > r.lastAt) r.lastAt = ts;
   });
+  PROGRESS.forEach(p=>{if(m[p.team_id]&&p.riddle_solved&&(p.dare_done||p.host_status==='failed'))m[p.team_id].stops.add(p.stop_number);});
   return m;
 }
 
@@ -301,6 +306,7 @@ function subscribe(){
     client.channel('scoreboard')
       .on('postgres_changes', {event:'*', schema:'public', table:'score_events'}, ()=>loadAll())
       .on('postgres_changes', {event:'*', schema:'public', table:'teams'}, ()=>loadAll())
+      .on('postgres_changes', {event:'*', schema:'public', table:'stops_progress'}, ()=>loadAll())
       .subscribe();
   }catch(e){ console.warn('realtime unavailable', e); }
 }

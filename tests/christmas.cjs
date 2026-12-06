@@ -149,5 +149,40 @@ ok(fs.readFileSync('join.html','utf8').match(/location.href='\/play'/g).length==
 const rewrites=JSON.parse(fs.readFileSync('vercel.json')).rewrites;
 ok(rewrites.length===4&&rewrites.every(r=>r.destination.startsWith('/game.html?mode=')),'Stable entry rewrites unchanged');
 for(const t of teams){ok(!oldTheme.test(t.name+t.mascot+t.god+t.chant),'Festive crew metadata '+t.name);ok(fs.readFileSync('schema.sql','utf8').includes(t.name),'Fresh seed '+t.name);}
+// Retry failures release only the failed dare, not points or unrelated crews' progress.
+for(const id of ids){
+ const m=harness();m.context.tid=id;
+ m.run("S.team=tid;S.meta={};S._loaded=true;S.settings={hunt_started_at:'2026-01-01T00:00:00Z'};");
+ const route=data.ROUTES[id];
+ for(let step=0;step<18;step++){
+  m.run(`S.progress.push({team_id:S.team,stop_number:${route[step]},riddle_solved:true,dare_done:false,host_status:'failed',dare_rejections:3})`);
+  ok(m.run(`fullyDone(${route[step]})&&letterOn(${route[step]})`),'Failed dare unlocks its own route slot '+id+' '+step);
+  ok(m.run('activeStop()')===(route[step+1]||0),'Continue other dares after final rejection '+id+' '+step);
+ }
+ m.run('renderPlay()');ok(m.screen().includes('CHRISTMAS FINALE'),'All failed dares still allow finale '+id);
+}
+for(const rejected of [0,1,2,3]){
+ const m=harness();m.context.row={team_id:teams[0].id,stop_number:2,riddle_solved:true,dare_done:false,host_status:rejected===3?'failed':rejected?'denied':null,dare_rejections:rejected};
+ m.run('S.progress=[row];S.meta={double_stop:2};renderDare(STOPS[1])');
+ ok(m.run('retriesLeft(row)')===3-rejected,'Exact remaining submissions '+rejected);
+ if(rejected<3){ok(m.screen().includes((3-rejected)+' submission'),'Attempt counter on phone '+rejected);ok(m.screen().includes('Nice List')&&m.screen().includes('Double active'),'Player sees bonus criteria and token '+rejected);}
+ else ok(!m.screen().includes('id="claimBtn"')&&m.screen().includes('zero dare points'),'Closed dare has no submission UI');
+}
+const b=harness();b.run("S.progress=[{team_id:S.team,stop_number:1,riddle_solved:true,host_status:'pending'}]");
+ok(!b.run('fullyDone(1)||letterOn(1)'),'Pending proof never releases route or letter');
+b.run("S.finishes=[{team_id:S.teams[0].id,finish_order:1}];S.events=[{team_id:S.teams[1].id,points:100},{team_id:S.teams[0].id,points:10}];renderBoard()");
+ok(b.screen().indexOf(teams[1].name)<b.screen().indexOf(teams[0].name),'Points outrank finish order');
+b.run("S.settings={hunt_started_at:'2026-01-01'};S.meta={};S.missions=[];S.missionPick=1;renderMissions()");
+ok(b.screen().includes('Christmas Album Cover')&&b.screen().includes('missionFile'),'Mission upload on phone');
+b.run("S.missions=[{team_id:S.team,mission_id:1,host_status:'failed',dare_rejections:3}];renderMissions()");
+ok(!b.screen().includes('missionFile')&&b.screen().includes('zero mission points'),'Failed mission has no resubmit UI');
+b.run("S.missions=[{team_id:S.team,mission_id:1,host_status:'pending'}];renderMissions()");
+ok(b.screen().includes('keep playing')&&!b.screen().includes('missionFile'),'Pending mission never blocks playing');
+b.run("S.missions=[{team_id:S.team,mission_id:1,host_status:'approved'}];renderMissions()");
+ok(b.screen().includes('+3 points awarded')&&!b.screen().includes('missionFile'),'Accepted mission shows earned points');
+b.run("S.meta={};S.progress=[{team_id:S.team,stop_number:2,host_status:'pending',dare_rejections:2,submitted_at:'2026-01-01T12:00:00Z'}];renderReview()");
+ok(b.elements.get('reviewList').innerHTML.includes('Attempt 3/3')&&b.elements.get('reviewList').innerHTML.includes('Reject — final attempt'),'Host sees final-rejection warning');
+ok(b.elements.get('reviewList').innerHTML.includes('nice_')&&b.elements.get('reviewList').innerHTML.includes('2026-01-01T12:00:00Z'),'Review carries criteria and expected proof timestamp');
+ok(fs.readFileSync('schema.sql','utf8').endsWith(fs.readFileSync('migrations/20261124_dare_chances_and_points.sql','utf8')),'Fresh schema includes identical migration');
 execFileSync(process.execPath,['scripts/generate-guide.cjs','--check'],{stdio:'inherit'});
 console.log(`PASS: ${checks} Christmas content, render and compatibility checks. No live data changed.`);
