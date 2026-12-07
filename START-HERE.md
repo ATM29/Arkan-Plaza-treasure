@@ -125,3 +125,17 @@ All performances are for the crew’s own consenting participants and camera, at
 Content source: `data/dare-options.json`. After editing, run `node scripts/generate-dares.cjs`, then `node scripts/generate-guide.cjs`. Apply `migrations/20261124_dare_difficulty_choices.sql` after the points/retries migration. Do not reset an existing game to apply it. Refresh all host/player tabs before play.
 
 Difficulty-choice database regression: `node tests/dare-difficulty.cjs` (same local PGlite dependency; never connects to live Supabase).
+
+## Santa’s Emergency Broadcast (host video + global pause)
+
+1. Open `/host`, unlock it, and find **Santa’s Emergency Broadcast** near the top. Add title, written request/checklist, a recorded video under 50 MB, bonus points (default 10; 1–100), and minutes (1–60, or blank for no limit). **Save Video Request as Draft** uploads/prepares it without pausing players.
+2. Preview the saved draft, then press **Broadcast & Pause Hunt** and confirm. The hunt must already be started. Only one broadcast can be live. Its request, video, points and duration lock on launch.
+3. All connected crews in `/play` see a blocking announcement with video controls, written instructions and bonus points. Realtime plus six-second fallback polling and focus/reconnect refresh deliver the request; offline phones cannot be interrupted instantly. Stop somewhere safe; videos require a tap to play on phones.
+4. Each crew can submit photo/video proof or decline with zero deduction. Acceptance awards the configured points exactly once, with no Double multiplier. Original attempt + two retries per broadcast; rejection needs feedback. Third rejection closes only this bonus request for that crew, not its ordinary dares.
+5. **End Broadcast & Resume Hunt** releases normal play. A configured deadline also automatically releases play and closes submissions (no cron or host phone needed). New submissions/retries stop at resume/deadline; already-pending proofs can still be accepted/rejected afterward. Review before closing if you want to allow time for retries.
+
+Normal riddle attempts, dares, missions, hints, Double reservations, workshop actions and finish claims are paused by database guards as well as the player overlay. Host reviews remain available. Normal dare proof and broadcast response media are separate. Relevant typed answers restore on resume. Workshop starts and quiz cursor persist locally; elapsed workshop time subtracts server-recorded broadcast intervals, including offline/refresh gaps. Player **Host requests & results** shows review history and video replay after resume.
+
+Apply `migrations/20261124_host_broadcasts.sql` after the dare/points migrations, then deploy the matching client and refresh all tabs. It adds tables, guarded lifecycle/RPCs, pause guards and once-only bonus scoring; it does not reset existing data. Full-game Reset includes broadcasts/responses. Run `node tests/broadcast-database.cjs` with the existing local PGlite dependency for isolated DB tests.
+
+This remains a trusted-group game with the existing client-side host PIN, not authenticated host roles. No request requires unsafe behavior, stranger participation or involuntary embarrassment.

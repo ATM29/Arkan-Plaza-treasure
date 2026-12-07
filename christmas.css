@@ -36,3 +36,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media print{body{background:#fff}body::before,.christmas-banner,.festive-scene{display:none}}
 
 .reveal{background:rgba(21,63,48,.97)}
+
+/* Host broadcast controls and response uploads must fit narrow player phones. */
+.broadcast-panel label,#broadcastLayer label{display:block;margin:10px 0;overflow-wrap:anywhere}
+.broadcast-panel input,.broadcast-panel textarea,#broadcastLayer input{max-width:100%;min-width:0}
+.broadcast-panel input[type="file"],#broadcastLayer input[type="file"]{display:block;width:100%;font-size:13px;margin-top:6px}
+.broadcast-panel input[type="number"]{display:block;width:100%;padding:10px;border:1px solid #d8cba9;border-radius:8px;font:inherit}
+.broadcast-panel .card,#broadcastLayer .card{overflow-wrap:anywhere}
