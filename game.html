@@ -124,7 +124,7 @@
 </header>
 
 <section class="christmas-banner" aria-label="Christmas at Arkan"><span class="eyebrow">18 stops · one very merry mission</span><strong>Christmas at Arkan</strong><p>Santa’s missing goblet · a festive adventure through the plaza</p><div class="christmas-lights" aria-hidden="true"></div></section>
-<div class="wrap">
+<div class="wrap" id="gameContent">
   <div id="msg" class="msg"></div>
   <div id="screen"><div class="card center">Unpacking the Christmas hunt…</div></div>
   <div id="pointsExtras"></div>
@@ -136,6 +136,8 @@
   <button id="tabBoard" onclick="go('board')"><span class="ic">🏆</span>Board</button>
   <button id="tabHost" onclick="go('host')"><span class="ic">🔐</span>Host</button>
 </nav>
+
+<div id="broadcastLayer" role="dialog" aria-modal="true" aria-labelledby="broadcastTitle" hidden style="position:fixed;inset:0;z-index:10000;overflow:auto;background:#153f30;padding:16px;color:#fff"></div>
 
 <input type="file" id="camera" accept="image/*" capture="environment" class="hidden" onchange="onPhoto(event)" />
 <input type="file" id="videoCam" accept="video/*" capture="environment" class="hidden" onchange="onVideo(event)" />
@@ -1142,7 +1144,7 @@ const FINISH_PTS={1:10,2:6,3:3};
 let S={team:localStorage.getItem('ght_team')||null,teams:[],progress:[],meta:null,events:[],settings:{},
        finishes:[],players:[],missions:[],tab:'play',hostMode:false,playView:'riddle',curStop:null,reveal:null,
        _loaded:false,photo:null,mediaType:null,gauntletPick:null,gTimer:null,gStart:0,waitTimer:null,hintMsg:'',wrongN:0,quiz:{},justDone:null};
-let lastData='';
+let lastData='',loadGeneration=0;
 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
@@ -1186,6 +1188,7 @@ function dareChecklist(st,p,level){
   return `<div class="dare"><b>${esc(d.title)}</b><p class="tiny">${p&&p.dare_legacy?'Original task and points preserved':esc(DARE_LEVELS[d.level-1])+' · '+d.seconds+'+ seconds · video proof'} · <b>+${darePoints(st,d.level)} dare points if approved</b></p><ol>${d.requirements.map(r=>`<li>${esc(r)}</li>`).join('')}</ol></div>`;
 }
 async function chooseDare(n,level){
+  if(!normalPlayAllowed())return;
   const p=S.progress.find(p=>p.team_id===S.team&&p.stop_number===n);
   if(S.dareSending||![1,2,3].includes(level)||!p||!p.riddle_solved||p.dare_choice_locked||p.host_status==='pending'||dareResolved(p))return;
   const tid=S.team;S.dareMediaVersion=(S.dareMediaVersion||0)+1;
@@ -1196,35 +1199,30 @@ async function chooseDare(n,level){
 
 /* ============ DATA ============ */
 async function loadAll(){
-  const [t,p,pr,m,e,s,f,pl]=await Promise.all([
-    c.from('teams').select('*').order('name'),
-    c.from('players').select('*'),
-    c.from('stops_progress').select('*'),
-    c.from('game_meta').select('*'),
-    c.from('score_events').select('*'),
-    c.from('settings').select('*'),
-    c.from('finishes').select('*').order('finish_order'),
-    c.from('teams').select('id').limit(1)
+  const generation=++loadGeneration;
+  const [t,p,pr,m,e,s,f,missions,bc]=await Promise.all([
+    c.from('teams').select('*').order('name'),c.from('players').select('*'),
+    c.from('stops_progress').select('*'),c.from('game_meta').select('*'),c.from('score_events').select('*'),
+    c.from('settings').select('*'),c.from('finishes').select('*').order('finish_order'),
+    c.from('christmas_missions').select('*'),c.rpc('read_broadcast_state')
   ]);
-  const errs=[];
-  if(t.error)errs.push('teams: '+t.error.message);
-  if(pr.error)errs.push('progress: '+pr.error.message);
-  if(m.error)errs.push('meta: '+m.error.message);
-  if(e.error)errs.push('events: '+e.error.message);
-  if(s.error)errs.push('settings: '+s.error.message);
-  if(f.error)errs.push('finishes: '+f.error.message);
-  if(errs.length){showMsg('Could not load: '+errs.join(' · '),'err');return;}
+  if(generation!==loadGeneration)return false;
+  const errors=[['teams',t],['players',p],['progress',pr],['meta',m],['scores',e],['settings',s],['finishes',f],['missions',missions],['broadcast',bc]].filter(x=>x[1].error);
+  if(errors.length){showMsg('Could not refresh: '+errors.map(([n,r])=>n+': '+r.error.message).join(' · '),'err');return false;}
   S.teams=t.data||[];S.players=p.data||[];S.progress=pr.data||[];S.meta=(m.data||[]).find(x=>x.team_id===S.team)||null;
   S.events=e.data||[];S.settings={};(s.data||[]).forEach(r=>S.settings[r.key]=r.value);
-  S.finishes=f.data||[];
-  const missions=await c.from('christmas_missions').select('*');
-  if(missions.error){showMsg('Could not load Christmas missions: '+missions.error.message,'err');return;}
-  S.missions=missions.data||[];
+  S.finishes=f.data||[];S.missions=missions.data||[];
+  S.broadcasts=(bc.data.broadcasts||[]).filter(b=>MODE==='host'||b.state!=='draft');S.broadcastResponses=bc.data.responses||[];
+  S.serverOffset=Date.parse(bc.data.server_now)-Date.now();if(!Number.isFinite(S.serverOffset))S.serverOffset=0;
   S._loaded=true;
-  if(S.team&&!S.meta){await ensureMeta();}
-  const sig=JSON.stringify([S.progress,S.events,S.settings,S.finishes,S.meta,S.players,
-    S.teams,S.missions]);
+  if(S.team&&!S.meta)await ensureMeta();
+  restoreWorkshopRuntime();
+  if(S.team&&!S.settings.hunt_started_at){localStorage.removeItem('ght_broadcast_pause_draft_'+S.team);S.pausedInputs=null;}
+  if(S.team&&S.settings.hunt_started_at&&!S.pausedInputs&&MODE!=='host'){try{const draft=JSON.parse(localStorage.getItem('ght_broadcast_pause_draft_'+S.team)||'null');if(draft&&draft.team===S.team){S.pausedInputs=draft;if(['play','letters','board','missions','broadcasts'].includes(draft.tab))S.tab=draft.tab;S.missionPick=draft.missionPick||null;}}catch(e){}}
+  const sig=JSON.stringify([S.progress,S.events,S.settings,S.finishes,S.meta,S.players,S.teams,S.missions,S.broadcasts,S.broadcastResponses]);
   if(sig!==lastData){lastData=sig;render();}
+  syncBroadcastOverlay();
+  return true;
 }
 async function ensureMeta(){
   const t=S.team;if(!t)return;
@@ -1240,24 +1238,29 @@ function go(tab){if(MODE==='play'&&tab==='host')tab='play';
   ['Play','Letters','Board','Host'].forEach(x=>{const b=$('tab'+x);if(b)b.classList.toggle('on',x.toLowerCase()===tab);});
   render();}
 function render(){
+  const inputDraft=captureCurrentInputs();
+  persistWorkshopRuntime();
+  if(syncBroadcastOverlay())return;
   const t=team();
   $('teamPill').textContent=t?`${t.mascot} ${t.name}`:'🎄 Pick a Christmas crew';
   $('teamPill').style.background=t?t.color:'var(--accent)';
   $('scoreVal').textContent=S.team?myScore():'–';
   renderPointsExtras();
   if(!S.team){renderGate();return;}
-  if(S.tab==='missions'&&MODE!=='host'){renderMissions();return;}
+  if(S.tab==='broadcasts'&&MODE!=='host'){renderBroadcastHistory();S.renderedContext=viewContext();return;}
+  if(S.tab==='missions'&&MODE!=='host'){renderMissions();applyInputDraft(inputDraft);restorePausedInputs();S.renderedContext=viewContext();return;}
   if(S.tab==='play')renderPlay();
   else if(S.tab==='letters')renderLetters();
   else if(S.tab==='board')renderBoard();
   else if(MODE==='host')renderHost();
   else renderPlay();
+  applyInputDraft(inputDraft);restorePausedInputs();S.renderedContext=viewContext();
 }
 function renderPointsExtras(){
   const el=$('pointsExtras');if(!el)return;
   if(MODE==='host'||!S.team||!S.settings.hunt_started_at||S.tab==='missions'){el.innerHTML='';return;}
   const failed=S.progress.filter(p=>p.team_id===S.team&&p.host_status==='failed');
-  el.innerHTML=(failed.length?`<p class="card tiny">❌ ${failed.length} dare${failed.length===1?'':'s'} closed after three rejections: zero dare points, riddle points kept. You can continue other dares. See Letters for host feedback.</p>`:'')+`<button class="btn ghost" onclick="go('missions')">🎁 Secret missions · up to +9 points</button>`;
+  el.innerHTML=(failed.length?`<p class="card tiny">❌ ${failed.length} dare${failed.length===1?'':'s'} closed after three rejections: zero dare points, riddle points kept. You can continue other dares. See Letters for host feedback.</p>`:'')+`<button class="btn ghost" onclick="go('missions')">🎁 Secret missions · up to +9 points</button><button class="btn ghost small" onclick="go('broadcasts')">📹 Host requests &amp; results</button>`;
 }
 function renderGate(){
   $('screen').innerHTML=`
@@ -1363,6 +1366,7 @@ function renderRiddle(st){
   const i=$('ansIn');if(i){i.addEventListener('keydown',e=>{if(e.key==='Enter')submitAnswer(st.n);});}
 }
 async function useDouble(n){
+  if(!normalPlayAllowed())return;
   if(!confirm('Use your only Double token on this dare? It stays committed through retries and is lost if all three attempts fail.'))return;
   const b=$('doubleBtn');if(b)b.disabled=true;
   const {error}=await c.rpc('reserve_santa_double',{p_team:S.team,p_stop:n});
@@ -1371,6 +1375,7 @@ async function useDouble(n){
 }
 function pmsg(t,kind){const m=$('playMsg');if(!m)return;m.className='msg show '+(kind||'err');m.textContent=t;}
 async function submitAnswer(n){
+  if(!normalPlayAllowed())return;
   const st=STOPS[n-1];const raw=$('ansIn').value;const na=norm(raw);
   if(!na){pmsg('Type an answer first — the mischievous elf is watching.','err');return;}
   const ok=st.ans.some(a=>{const x=norm(a);return x&&((na.length>=4&&x.includes(na))||(x.length>=4&&na.includes(x)));});
@@ -1403,6 +1408,8 @@ async function submitAnswer(n){
   renderReveal();
 }
 function renderReveal(){
+  if(syncBroadcastOverlay())return;
+  const old=$('revealOv');if(old)old.remove();
   const r=S.reveal;
   const d=document.createElement('div');d.className='reveal';d.id='revealOv';
   d.innerHTML=`<div class="tiny" style="color:#cfe8e8;letter-spacing:3px">CLUE ${routePosition(r.n)} SOLVED · +${tierPts(STOPS[r.n-1].tier)}</div>
@@ -1411,7 +1418,8 @@ function renderReveal(){
     <button class="btn gold" style="max-width:280px;margin-top:26px" onclick="closeReveal()">Now do the dare 📸</button>`;
   document.body.appendChild(d);
 }
-function closeReveal(){const d=$('revealOv');if(d)d.remove();S.reveal=null;S.playView='dare';
+function closeReveal(){
+  if(!normalPlayAllowed())return;const d=$('revealOv');if(d)d.remove();S.reveal=null;S.playView='dare';
   const n=curStop();renderDareAsync(STOPS[n-1]);}
 function renderDare(st){
   const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===st.n);
@@ -1460,7 +1468,7 @@ async function renderDareAsync(st){
   if(!S.photo){const m=await loadMedia(st.n);
     if(S.team!==viewTeam||S.tab!=='play'||activeStop()!==st.n||S.mediaStop!==st.n||(S.dareMediaVersion||0)!==mediaVersion)return;
     if(m&&!S.photo){S.photo=URL.createObjectURL(m.blob);S.mediaType=m.type;}}
-  if(S.team===viewTeam&&S.tab==='play'&&activeStop()===st.n)renderDare(st);
+  if(S.team===viewTeam&&S.tab==='play'&&activeStop()===st.n&&!syncBroadcastOverlay())renderDare(st);
 }
 function mediaFallback(el){
   if(el.dataset.fb)return;el.dataset.fb='1';
@@ -1499,8 +1507,8 @@ function onVideo(ev){
   saveMedia(curStop(),'video',f);
   const n=curStop();renderDare(STOPS[n-1]);
 }
-async function uploadProof(label){
-    const photo=S.photo,isVid=S.mediaType==='video',tid=S.team;
+async function uploadProof(label,media){
+    const photo=media?media.url:S.photo,isVid=(media?media.type:S.mediaType)==='video',tid=media?media.owner:S.team;
     const blob=await (await fetch(photo)).blob();
     // sniff the real container from the file's magic bytes so the
     // extension, Content-Type and actual format always agree
@@ -1525,6 +1533,7 @@ async function uploadProof(label){
     return pub;
 }
 async function acceptDare(n){
+  if(!normalPlayAllowed())return;
   if(S.dareSending)return;
   const tid=S.team;
   const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===n);
@@ -1568,6 +1577,7 @@ function renderDoneCard(st,n){
   </div>`;
 }
 async function useHint(n){
+  if(!normalPlayAllowed())return;
   const st=STOPS[n-1];const canon=norm(st.ans[0]).replace(/\s/g,'');
   const clue=`❄️ Clue: starts with "${canon[0].toUpperCase()}" · ${canon.length} letters`;
   if(S.meta&&S.meta.free_hints_left>0){
@@ -1609,8 +1619,10 @@ function renderGauntlet(){
   if(card.type==='riddle')renderSphinx();
   else if(card.type==='quiz')renderQuiz();
   else renderPhysical();
+  if(S.gStart)gStartTimer();
 }
 async function drawCard(){
+  if(!normalPlayAllowed())return;
   const pick=1+Math.floor(Math.random()*6);
   localStorage.setItem('ght_gcard_'+S.team,String(pick));
   const {error}=await c.from('game_meta').update({gauntlet_card:pick,updated_at:new Date().toISOString()})
@@ -1619,9 +1631,12 @@ async function drawCard(){
   await loadAll();render();
 }
 function gStartTimer(){
-  if(!S.gStart)S.gStart=Date.now();
+  if(!normalPlayAllowed())return;
+  if(!S.gStart)S.gStart=serverNow();
+  persistWorkshopRuntime();
+  if(S.gTimer)clearInterval(S.gTimer);
   const tick=()=>{
-    const el=Date.now()-S.gStart;const left=Math.max(0,120000-el);
+    const el=workshopElapsed();const left=Math.max(0,120000-el);
     const mm=String(Math.floor(left/60000)),ss=String(Math.floor((left%60000)/1000)).padStart(2,'0');
     const t=$('gtimer');if(t){t.textContent=`${mm}:${ss}`;t.classList.toggle('low',left<30000);}
   };
@@ -1653,6 +1668,7 @@ function renderSphinx(){
     <button class="btn gold" onclick="answerSphinx()">Unlock the pass ❄️</button>`;
 }
 async function answerSphinx(){
+  if(!normalPlayAllowed())return;
   const idx=+(localStorage.getItem(workshopRiddleKey())||'0');const r=workshopQuestions('riddle')[idx];
   if(!r){renderSphinx();return;}
   const na=norm($('sqIn').value);
@@ -1665,7 +1681,7 @@ function renderQuiz(){
   const quizTitle=(S.meta||{}).gauntlet_card===3?'REINDEER READY QUIZ':'SANTA’S STOCKING QUIZ';
   if(!S.quiz.started){
     $('gArea').innerHTML=`<p class="qlabel">${quizTitle} — 5 questions, need 4 ✅</p>
-      <button class="btn main" onclick="S.quiz={started:true,i:0,correct:0};render()">Start the quiz ⏱</button>
+      <button class="btn main" onclick="startWorkshopQuiz()">Start the quiz ⏱</button>
       <p class="tiny">Timer starts on tap. Quiet Christmas teamwork encouraged.</p>`;
     return;
   }
@@ -1689,15 +1705,17 @@ function renderQuiz(){
     <button class="btn gold" onclick="answerQuiz()">Submit answer</button>`;
 }
 async function answerQuiz(){
+  if(!normalPlayAllowed())return;
   const q=workshopQuestions('quiz')[S.quiz.i];const na=norm($('quizIn').value);
   const ok=q.a.some(a=>{const x=norm(a);return na===x||x===na||(x.includes(na)&&na.length>=2)||(na.includes(x)&&x.length>=2);});
   if(ok){S.quiz.correct++;}
-  S.quiz.i++;render();
+  S.quiz.i++;persistWorkshopRuntime();render();
   if(ok)showMsg('✅ Correct!','ok');else showMsg('❌ Wrong — the elves say try the next one.','err');
 }
 async function completeGauntlet(){
+  if(!normalPlayAllowed())return;
   if(S.gTimer){clearInterval(S.gTimer);S.gTimer=null;}
-  const ms=S.gStart?Date.now()-S.gStart:999999;
+  const ms=S.gStart?workshopElapsed():999999;
   const {data,error}=await c.from('game_meta').update({gauntlet_done:true,gauntlet_ms:ms,updated_at:new Date().toISOString()})
     .eq('team_id',S.team).eq('gauntlet_done',false).select();
   if(error){pmsg('Error: '+error.message,'err');return;}
@@ -1708,7 +1726,7 @@ async function completeGauntlet(){
     showMsg(`Workshop cleared! +10${ms<120000?' +3 speed':''} — Act II unlocks! 🗺️`,'ok');
   }
   localStorage.removeItem(workshopRiddleKey());
-  S.quiz={};await loadAll();go('play');
+  S.quiz={};S.gStart=0;localStorage.removeItem(workshopRuntimeKey());await loadAll();go('play');
 }
 function renderGauntletPass(meta){
   $('screen').innerHTML=`
@@ -1742,6 +1760,7 @@ WALK BACK TO STOP 1! 🎅🎁</div>
   </div>`;
 }
 async function claimFinish(){
+  if(!normalPlayAllowed())return;
   const na=norm($('finIn').value);
   if(na!==FINAL_WORDS){pmsg('The mischievous elf scoffs. That is not what the letters spell. (Look at your Letters tab 📋)','err');return;}
   const {data:upd,error:e1}=await c.from('game_meta').update({finished:true,updated_at:new Date().toISOString()})
@@ -1845,6 +1864,7 @@ function captureMission(ev){
   $('missionPreview').innerHTML=S.mediaType==='video'?`<video src="${S.photo}" controls playsinline style="width:100%"></video>`:`<img src="${S.photo}" alt="Mission proof preview" style="width:100%" />`;
 }
 async function submitMission(id){
+  if(!normalPlayAllowed())return;
   if(S.missionSending)return;
   const pr=missionRow(id);
   if(!MISSIONS.some(m=>m.id===id)||!S.photo||finished()||(pr&&['approved','failed','pending'].includes(pr.host_status))){pmsg('Choose proof for an open mission first.','err');return;}
@@ -1907,6 +1927,7 @@ function renderHost(){
     <button class="btn main" onclick="startHunt()">${started?'⏱ Restart the shared start time':'▶️ Start the hunt'}</button>
     <p class="tiny">One start time for all five crews. Different starting clues and venue orders; no staggered delays.</p>
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
+    <div id="hostBroadcastPanel"></div>
     <h2>🎁 Quick points (festive twists ★ quests penalties)</h2>
     <select id="qaTeam" style="width:100%;padding:12px;border-radius:9px;border:1px solid #d8cba9;font-size:15px">
       ${S.teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}
@@ -1932,6 +1953,7 @@ function renderHost(){
   </div>`;
   renderReview();
   renderMissionReview();
+  renderHostBroadcastPanel();
 }
 function renderReview(){
   const el=$('reviewList');if(!el)return;
@@ -2013,6 +2035,7 @@ async function resetAll(){
   const v=prompt('Type RESET to wipe all scores, letters, gauntlet progress and finishes:');
   if(v!=='RESET')return;
   const results=await Promise.all([
+    c.from('host_broadcasts').delete().neq('title','__none__'),
     c.from('score_events').delete().neq('id','00000000-0000-0000-0000-000000000000'),
     c.from('stops_progress').delete().neq('stop_number',-1),
     c.from('finishes').delete().neq('finish_order',-1),
@@ -2021,8 +2044,217 @@ async function resetAll(){
   ]);
   const err=results.find(r=>r.error);
   if(err)return alert('Reset failed: '+err.error.message);
-  S.quiz={};S.playView='riddle';
+  S.quiz={};S.gStart=0;S.workshopRuntimeLoaded=null;for(const t of S.teams)localStorage.removeItem('ght_workshop_runtime_'+t.id);S.playView='riddle';
   await loadAll();showMsg('Game reset. Fresh hunt — start the clock when ready.','ok');go('host');
+}
+
+/* ============ HOST EMERGENCY BROADCASTS ============ */
+function serverNow(){return Date.now()+(S.serverOffset||0);}
+function broadcastOpen(b,at=serverNow()){return !!(b&&b.state==='active'&&Date.parse(b.started_at)<=at&&(!b.deadline_at||Date.parse(b.deadline_at)>at));}
+function currentBroadcast(){return (S.broadcasts||[]).find(b=>broadcastOpen(b))||null;}
+function broadcastResponse(id,tid=S.team){return (S.broadcastResponses||[]).find(r=>r.broadcast_id===id&&r.team_id===tid)||null;}
+function normalPlayAllowed(){if(!currentBroadcast())return true;syncBroadcastOverlay();showMsg('The hunt is paused for Santa’s Emergency Broadcast. Your progress and attempts are safe.','info');return false;}
+function workshopRuntimeKey(){return 'ght_workshop_runtime_'+S.team;}
+function persistWorkshopRuntime(){
+  if(!S.team||!S.meta||!S.meta.gauntlet_card)return;
+  if(S.meta.gauntlet_done){localStorage.removeItem(workshopRuntimeKey());return;}
+  localStorage.setItem(workshopRuntimeKey(),JSON.stringify({card:S.meta.gauntlet_card,start:S.gStart||0,quiz:S.quiz||{}}));
+}
+function restoreWorkshopRuntime(){
+  if(!S.team||!S.meta)return;
+  const key=S.team+':'+(S.meta.gauntlet_card||0)+':'+!!S.meta.gauntlet_done;
+  if(S.workshopRuntimeLoaded===key)return;S.workshopRuntimeLoaded=key;
+  if(S.gTimer){clearInterval(S.gTimer);S.gTimer=null;}
+  S.gStart=0;S.quiz={};
+  if(S.meta.gauntlet_done){localStorage.removeItem(workshopRuntimeKey());return;}
+  try{const saved=JSON.parse(localStorage.getItem(workshopRuntimeKey())||'null');
+    if(saved&&saved.card===S.meta.gauntlet_card){S.gStart=Number(saved.start)||0;S.quiz=saved.quiz||{};}
+  }catch(e){}
+}
+function workshopElapsed(start=S.gStart,at=serverNow()){
+  if(!start)return 0;
+  const intervals=(S.broadcasts||[]).filter(b=>b.started_at&&b.state!=='draft').map(b=>[
+    Math.max(start,Date.parse(b.started_at)),Math.min(at,b.ended_at?Date.parse(b.ended_at):at,b.deadline_at?Date.parse(b.deadline_at):at)
+  ]).filter(([a,z])=>z>a).sort((a,b)=>a[0]-b[0]);
+  let paused=0,end=start;
+  for(const [a,z] of intervals){paused+=Math.max(0,z-Math.max(a,end));end=Math.max(end,z);}
+  return Math.max(0,at-start-paused);
+}
+function startWorkshopQuiz(){if(!normalPlayAllowed())return;S.quiz={started:true,i:0,correct:0};if(!S.gStart)S.gStart=serverNow();persistWorkshopRuntime();render();}
+function viewContext(){return {team:S.team,stop:activeStop(),tab:S.tab,missionPick:S.missionPick||null,quizIndex:S.quiz&&S.quiz.i};}
+function captureCurrentInputs(){
+  const values={};for(const id of ['ansIn','sqIn','quizIn']){const el=$(id);if(el)values[id]=el.value;}
+  return {...(S.renderedContext||viewContext()),values};
+}
+function applyInputDraft(p){
+  if(!p)return;
+  if(p.team===S.team&&p.stop===activeStop()&&p.tab===S.tab&&p.quizIndex===(S.quiz&&S.quiz.i)){
+    for(const [id,value] of Object.entries(p.values||{})){const el=$(id);if(el)el.value=value;}
+  }
+}
+function rememberPausedInputs(){
+  if(S.pausedInputs)return;S.pausedInputs=captureCurrentInputs();
+  localStorage.setItem('ght_broadcast_pause_draft_'+S.team,JSON.stringify(S.pausedInputs));
+}
+function restorePausedInputs(){
+  const p=S.pausedInputs;if(!p||currentBroadcast())return;
+  applyInputDraft(p);localStorage.removeItem('ght_broadcast_pause_draft_'+p.team);S.pausedInputs=null;
+}
+function mediaMarkup(url,type,alt='Proof'){
+  return type==='video'?`<video src="${esc(url)}" controls playsinline preload="metadata" onerror="mediaFallback(this)" style="width:100%;border-radius:12px"></video><a class="btn ghost small" href="${esc(url)}" target="_blank" rel="noopener">Open video ↗</a>`:`<img src="${esc(url)}" alt="${esc(alt)}" style="width:100%;border-radius:12px" /><a class="btn ghost small" href="${esc(url)}" target="_blank" rel="noopener">Open proof ↗</a>`;
+}
+function broadcastStatus(r,b){
+  if(!r)return broadcastOpen(b)?'No response yet. Participation is optional.':'Request closed. No response submitted; no points deducted.';
+  if(r.host_status==='approved')return `✅ Accepted — +${b.points} bonus points awarded once.`;
+  if(r.host_status==='pending')return '📤 Proof sent — waiting for host review. No points yet. It can still be reviewed after the hunt resumes.';
+  if(r.host_status==='declined')return 'You declined this optional request. No points deducted. Wait safely for the hunt to resume.';
+  if(r.host_status==='failed')return 'Three submissions rejected. This bonus request is closed for your crew; no points deducted from other tasks.';
+  return broadcastOpen(b)?`❌ Rejected — ${retriesLeft(r)} retries remaining. Read the host’s feedback and try again before the request closes.`:'❌ Rejected. This request has ended, so no further submissions are possible. No points deducted.';
+}
+function syncBroadcastOverlay(){
+  const el=$('broadcastLayer');if(!el)return false;
+  const b=MODE!=='host'&&S.team?currentBroadcast():null;
+  if(!b){
+    if(S.overlayBroadcast){el.hidden=true;el.innerHTML='';S.overlayBroadcast=null;S.overlaySignature=null;
+      const main=$('gameContent');if(main)main.inert=false;for(const id of ['tabPlay','tabLetters','tabBoard','tabHost']){const n=$(id);if(n)n.disabled=false;}
+    }
+    return false;
+  }
+  persistWorkshopRuntime();if(S.gTimer){clearInterval(S.gTimer);S.gTimer=null;}
+  rememberPausedInputs();
+  const r=broadcastResponse(b.id),signature=JSON.stringify([b,r,S.team]);
+  if(S.overlaySignature===signature)return true;
+  const first=!S.overlayBroadcast;S.overlayBroadcast=b.id;S.overlaySignature=signature;
+  if(first&&document.querySelectorAll)for(const v of document.querySelectorAll('video'))v.pause();
+  const main=$('gameContent');if(main)main.inert=true;for(const id of ['tabPlay','tabLetters','tabBoard','tabHost']){const n=$(id);if(n)n.disabled=true;}
+  const canSubmit=!r||r.host_status==='denied';
+  el.hidden=false;
+  el.innerHTML=`<div class="card" style="max-width:640px;margin:0 auto;color:var(--ink)">
+    <span class="act-badge">🚨 SANTA’S EMERGENCY BROADCAST</span>
+    <h1 id="broadcastTitle" tabindex="-1">${esc(b.title)}</h1>
+    <p><b>Stop somewhere safe.</b> The normal hunt is paused for every crew. Your current clue, captured dare proof and remaining attempts are preserved.</p>
+    ${mediaMarkup(b.video_url,'video','Host announcement')}
+    <h2>Your hosts’ special request · +${b.points} points</h2>
+    <p style="white-space:pre-wrap">${esc(b.instructions)}</p>
+    <p class="tiny">Every crew can earn these points, not just the fastest. Santa’s Double does not apply. Participation is optional; no unsafe tasks or pressure to involve strangers.</p>
+    <p id="broadcastCountdown" class="tiny">${b.deadline_at?'Time remaining: '+broadcastRemaining(b):'No time limit — the host will resume the hunt.'}</p>
+    <p><b>${esc(broadcastStatus(r,b))}</b></p>
+    ${r&&r.host_comment?`<p class="msg show err">Host: ${esc(r.host_comment)}</p>`:''}
+    ${canSubmit?`<p class="tiny">${retriesLeft(r)} submissions remaining: original attempt plus two retries. Only rejection uses a chance. New submissions/retries close when the host resumes or the deadline passes; pending proofs can still be reviewed later.</p>
+      <label>Response photo or video <input type="file" id="broadcastFile" accept="image/*,video/*" onchange="captureBroadcastProof(event,'${b.id}')" /></label>
+      <div id="broadcastPreview"></div>
+      <button class="btn gold" id="broadcastSend" onclick="submitBroadcastProof('${b.id}')" ${S.broadcastSending?'disabled':''}>📤 ${S.broadcastSending?'Uploading…':'Send response for host review'}</button>
+      <button class="btn ghost" onclick="declineBroadcast('${b.id}')" ${S.broadcastSending?'disabled':''}>Decline this request — no penalty</button>`:''}
+    <p id="broadcastMsg" class="tiny" role="status"></p>
+    <p class="tiny">The hosts control resuming the hunt. You can replay their video or read these instructions while waiting. An offline phone receives the active request when it reconnects.</p>
+  </div>`;
+  restoreBroadcastProof(b.id);
+  if(first&&$('broadcastTitle')&&$('broadcastTitle').focus)$('broadcastTitle').focus();
+  return true;
+}
+function broadcastRemaining(b){return Math.max(0,Math.ceil((Date.parse(b.deadline_at)-serverNow())/1000))+' seconds';}
+function broadcastTick(){
+  const current=currentBroadcast(),liveId=current?current.id:null;
+  if(S.lastLiveBroadcastId!==liveId){S.lastLiveBroadcastId=liveId;if(MODE==='host'&&S._loaded&&S.hostMode)renderHostBroadcastPanel();}
+  if(S.overlayBroadcast&&(!current||current.id!==S.overlayBroadcast)){S.overlaySignature=null;render();return;}
+  if(current&&MODE!=='host'&&S.team&&!S.overlayBroadcast){render();return;}
+  const el=$('broadcastCountdown');if(el&&current&&current.deadline_at)el.textContent='Time remaining: '+broadcastRemaining(current);
+}
+function broadcastFileKey(id){return 'broadcast_'+S.team+'_'+id;}
+function captureBroadcastProof(ev,id){
+  const file=ev.target.files&&ev.target.files[0];if(!file)return;
+  if(file.size>50*1024*1024){$('broadcastMsg').textContent='Use a file smaller than 50 MB. No chance was used.';return;}
+  const type=file.type.startsWith('video/')||/\.(mov|mp4|webm)$/i.test(file.name)?'video':'image';
+  S.broadcastMedia=S.broadcastMedia||{};const key=broadcastFileKey(id),old=S.broadcastMedia[key];if(old)URL.revokeObjectURL(old.url);
+  S.broadcastMedia[key]={url:URL.createObjectURL(file),type,owner:S.team};saveMedia(key,type,file);renderBroadcastPreview(id);
+}
+function renderBroadcastPreview(id){const el=$('broadcastPreview'),media=S.broadcastMedia&&S.broadcastMedia[broadcastFileKey(id)];if(el&&media&&S.overlayBroadcast===id)el.innerHTML=mediaMarkup(media.url,media.type);}
+async function restoreBroadcastProof(id){
+  const key=broadcastFileKey(id);if(S.broadcastMedia&&S.broadcastMedia[key]){renderBroadcastPreview(id);return;}
+  const team=S.team,saved=await loadMedia(key);
+  if(saved&&S.team===team&&S.overlayBroadcast===id){S.broadcastMedia=S.broadcastMedia||{};if(!S.broadcastMedia[key])S.broadcastMedia[key]={url:URL.createObjectURL(saved.blob),type:saved.type,owner:team};renderBroadcastPreview(id);}
+}
+async function submitBroadcastProof(id){
+  if(S.broadcastSending)return;const b=(S.broadcasts||[]).find(b=>b.id===id),r=broadcastResponse(id),media=S.broadcastMedia&&S.broadcastMedia[broadcastFileKey(id)],tid=S.team;
+  if(!broadcastOpen(b)||!media||(r&&r.host_status!=='denied')){if($('broadcastMsg'))$('broadcastMsg').textContent='Choose proof for an open request first.';return;}
+  S.broadcastSending=true;if($('broadcastSend'))$('broadcastSend').disabled=true;
+  try{
+    $('broadcastMsg').textContent='Uploading… A failed upload does not use a chance.';
+    const url=await uploadProof('broadcast-'+id,media),values={host_status:'pending',media_url:url,media_type:media.type};
+    const q=r?c.from('broadcast_responses').update(values).eq('broadcast_id',id).eq('team_id',tid).eq('host_status','denied').eq('dare_rejections',r.dare_rejections).select():c.from('broadcast_responses').insert({...values,broadcast_id:id,team_id:tid}).select();
+    const result=await q;if(result.error)throw result.error;if(!result.data||!result.data.length)throw new Error('Response changed on another phone; refresh.');
+    await loadAll();
+  }catch(e){const el=$('broadcastMsg');if(el)el.textContent=e.message||String(e);else showMsg(e.message||String(e),'err');}
+  finally{S.broadcastSending=false;if($('broadcastSend'))$('broadcastSend').disabled=false;}
+}
+async function declineBroadcast(id){
+  if(S.broadcastSending||!confirm('Decline this optional bonus request? No points will be deducted. Normal play stays paused until the host resumes.'))return;
+  const b=(S.broadcasts||[]).find(b=>b.id===id),r=broadcastResponse(id);if(!broadcastOpen(b)||(r&&r.host_status!=='denied'))return;
+  const result=await (r?c.from('broadcast_responses').update({host_status:'declined'}).eq('broadcast_id',id).eq('team_id',S.team).eq('host_status','denied').eq('dare_rejections',r.dare_rejections).select():c.from('broadcast_responses').insert({broadcast_id:id,team_id:S.team,host_status:'declined'}).select());
+  if(result.error){$('broadcastMsg').textContent=result.error.message;return;}await loadAll();
+}
+function renderBroadcastHistory(){
+  $('screen').innerHTML=`<div class="card"><h2>📹 Host requests &amp; results</h2><button class="btn main" onclick="go('play')">Back to my trail</button>${(S.broadcasts||[]).filter(b=>b.state!=='draft').slice().reverse().map(b=>{const r=broadcastResponse(b.id);return `<article class="card"><h3>${esc(b.title)} · +${b.points}</h3><p style="white-space:pre-wrap">${esc(b.instructions)}</p><details><summary>Replay hosts’ video</summary>${mediaMarkup(b.video_url,'video')}</details><p>${esc(broadcastStatus(r,b))}</p>${r&&r.host_comment?`<p>Host: ${esc(r.host_comment)}</p>`:''}</article>`;}).join('')||'<p>No host requests yet.</p>'}</div>`;
+}
+function hostBroadcastDraft(){return S.hostBroadcastDraft||(S.hostBroadcastDraft={title:'',instructions:'',points:'10',minutes:'5'});}
+function setBroadcastDraft(field,value){hostBroadcastDraft()[field]=value;}
+function captureHostBroadcast(ev){
+  const file=ev.target.files&&ev.target.files[0];if(!file)return;
+  if(file.size>50*1024*1024){alert('Choose a host video smaller than 50 MB.');return;}
+  if(!file.type.startsWith('video/')&&!/\.(mov|mp4|webm)$/i.test(file.name)){alert('Choose a recorded video file.');return;}
+  if(S.hostBroadcastMedia)URL.revokeObjectURL(S.hostBroadcastMedia.url);
+  S.hostBroadcastMedia={url:URL.createObjectURL(file),type:'video',owner:'hosts',name:file.name};renderHostBroadcastPanel();
+}
+function renderHostBroadcastPanel(){
+  const el=$('hostBroadcastPanel');if(!el||!S.hostMode)return;
+  const d=hostBroadcastDraft(),all=S.broadcasts||[],active=currentBroadcast(),drafts=all.filter(b=>b.state==='draft');
+  el.innerHTML=`<section class="card broadcast-panel"><h2>🚨 Santa’s Emergency Broadcast</h2>
+    <p class="tiny">Upload a recorded host video, add written instructions and choose bonus points. Save a draft first, then launch it for all crews. Launch pauses normal play; host proof review remains available. Record a short, consent-based request and never ask crews to stop in an unsafe place.</p>
+    ${active?`<div class="msg show info"><b>LIVE: ${esc(active.title)}</b> · +${active.points} per approved crew · ${active.deadline_at?'closes '+new Date(active.deadline_at).toLocaleTimeString():'until you resume'}<button class="btn danger" onclick="endBroadcast('${active.id}')">End Broadcast &amp; Resume Hunt</button></div>`:'<p class="tiny">No active broadcast. Expired requests automatically stop pausing play.</p>'}
+    <details ${drafts.length?'':'open'}><summary>Prepare a new video request</summary>
+    <label>Title <input id="bcTitle" type="text" maxlength="120" value="${esc(d.title)}" oninput="setBroadcastDraft('title',this.value)" /></label>
+    <label>Written instructions / acceptance checklist <textarea id="bcInstructions" maxlength="3000" rows="5" style="width:100%;font:inherit;padding:10px" oninput="setBroadcastDraft('instructions',this.value)">${esc(d.instructions)}</textarea></label>
+    <label>Bonus points (1–100) <input id="bcPoints" type="number" min="1" max="100" value="${esc(d.points)}" oninput="setBroadcastDraft('points',this.value)" /></label>
+    <label>Minutes after launch (1–60; leave blank for no time limit) <input id="bcMinutes" type="number" min="1" max="60" value="${esc(d.minutes)}" oninput="setBroadcastDraft('minutes',this.value)" /></label>
+    <label>Recorded host video <input id="bcVideo" type="file" accept="video/*" onchange="captureHostBroadcast(event)" /></label>
+    ${S.hostBroadcastMedia?`<p class="tiny">Selected: ${esc(S.hostBroadcastMedia.name)}</p>${mediaMarkup(S.hostBroadcastMedia.url,'video')}`:''}
+    <button class="btn gold" id="saveBroadcast" onclick="saveBroadcastDraft()" ${S.savingBroadcast?'disabled':''}>${S.savingBroadcast?'Uploading & saving…':'Save Video Request as Draft'}</button>
+    <p class="tiny">Saving does not interrupt players. Keep this tab open while uploading; save before refreshing.</p></details>
+    ${drafts.map(b=>`<div class="card"><h3>Draft: ${esc(b.title)}</h3><p style="white-space:pre-wrap">${esc(b.instructions)}</p><p>+${b.points} per crew · ${b.duration_seconds?b.duration_seconds/60+' minutes':'no time limit'}</p><details><summary>Preview saved video</summary>${mediaMarkup(b.video_url,'video')}</details><button class="btn main" onclick="launchBroadcast('${b.id}')" ${active?'disabled':''}>📹 Broadcast &amp; Pause Hunt</button></div>`).join('')}
+    <h3>Broadcast response review</h3><p class="tiny">+points are automatic, once per crew; never doubled. Each request: original proof + two retries while open. Third rejection closes only this request for that crew. Declining costs nothing. New submissions/retries close on resume/deadline, but already-pending proof can still be reviewed afterward. Do not award these points again in Quick points.</p>
+    ${(S.broadcastResponses||[]).filter(r=>r.host_status==='pending').map(r=>{const b=all.find(b=>b.id===r.broadcast_id),key='bcr_'+r.broadcast_id+'_'+r.team_id;return !b?'':`<article class="card"><h3>${esc(S.teams.find(t=>t.id===r.team_id)?.name||r.team_id)} · ${esc(b.title)}</h3><p>+${b.points} if accepted · attempt ${(r.dare_rejections||0)+1}/3 · ${broadcastOpen(b)?'request open':'request closed; review still allowed'}</p><p style="white-space:pre-wrap">${esc(b.instructions)}</p>${mediaMarkup(r.media_url,r.media_type)}<input id="${key}" type="text" placeholder="Feedback (required to reject)" value="${esc(S.drafts&&S.drafts[key]||'')}" oninput="S.drafts=S.drafts||{};S.drafts['${key}']=this.value" /><button class="btn main" onclick="reviewBroadcast('${r.broadcast_id}','${r.team_id}',true,'${esc(r.submitted_at)}')">✅ Accept +${b.points}</button><button class="btn danger" onclick="reviewBroadcast('${r.broadcast_id}','${r.team_id}',false,'${esc(r.submitted_at)}')">❌ Reject${r.dare_rejections>=2?' — final attempt':''}</button></article>`;}).join('')||'<p class="tiny">No broadcast proofs awaiting review.</p>'}
+    ${all.filter(b=>b.state!=='draft').slice().reverse().map(b=>`<details><summary>${esc(b.title)} · ${broadcastOpen(b)?'LIVE':'closed'} · +${b.points}</summary>${S.teams.map(t=>{const r=broadcastResponse(b.id,t.id);return `<p class="tiny"><b>${esc(t.name)}</b>: ${r?esc(r.host_status)+' · '+(r.dare_rejections||0)+'/3 rejections':'not responded'}${r&&r.host_comment?' — '+esc(r.host_comment):''}</p>`;}).join('')}${b.state==='active'?`<button class="btn ghost small" onclick="endBroadcast('${b.id}')">End / clear expired broadcast</button>`:''}</details>`).join('')}
+  </section>`;
+}
+async function saveBroadcastDraft(){
+  if(!S.hostMode||S.savingBroadcast)return;
+  const d={...hostBroadcastDraft()},points=Number(d.points),minutes=d.minutes.trim()===''?null:Number(d.minutes),media=S.hostBroadcastMedia;
+  if(!d.title.trim()||!d.instructions.trim()||!media||!Number.isInteger(points)||points<1||points>100||(minutes!==null&&(!Number.isInteger(minutes)||minutes<1||minutes>60))){alert('Add a title, instructions and video. Points: 1–100. Minutes: 1–60 or blank.');return;}
+  S.savingBroadcast=true;renderHostBroadcastPanel();
+  try{
+    const url=await uploadProof('host-broadcast',media);
+    const {error}=await c.from('host_broadcasts').insert({title:d.title.trim(),instructions:d.instructions.trim(),video_url:url,points,duration_seconds:minutes===null?null:minutes*60});
+    if(error)throw error;
+    S.hostBroadcastDraft=null;S.hostBroadcastMedia=null;await loadAll();showMsg('Video request saved as a draft. Players have NOT been paused.','ok');
+  }catch(e){alert('Could not save the request: '+e.message);}
+  finally{S.savingBroadcast=false;renderHostBroadcastPanel();}
+}
+async function launchBroadcast(id){
+  if(!S.hostMode)return;const b=(S.broadcasts||[]).find(b=>b.id===id);if(!b)return;
+  if(!confirm(`Broadcast “${b.title}” to ALL crews and pause normal play? Each accepted crew can earn +${b.points}. The request and points cannot change after launch.`))return;
+  const {error}=await c.rpc('start_host_broadcast',{p_id:id});if(error){alert(error.message);return;}await loadAll();showMsg('Broadcast launched. Connected players receive it via realtime / polling; offline phones on reconnect.','ok');
+}
+async function endBroadcast(id){
+  if(!S.hostMode||!confirm('Resume the hunt for every crew? New broadcast submissions and retries close now. Pending proofs can still be reviewed.'))return;
+  const {error}=await c.rpc('end_host_broadcast',{p_id:id});if(error){alert(error.message);return;}await loadAll();showMsg('Broadcast ended. All crews can resume where they left off.','ok');
+}
+async function reviewBroadcast(id,tid,ok,submittedAt){
+  if(!S.hostMode)return;const key='bcr_'+id+'_'+tid,comment=$(key).value.trim();
+  if(!ok&&!comment){alert('Add feedback before rejecting.');return;}
+  const {data,error}=await c.from('broadcast_responses').update({host_status:ok?'approved':'denied',host_comment:comment||null}).eq('broadcast_id',id).eq('team_id',tid).eq('host_status','pending').eq('submitted_at',submittedAt).select();
+  if(error){alert('Review failed; no bonus awarded: '+error.message);return;}
+  if(!data||!data.length){alert('Already reviewed or replaced. Refreshing.');await loadAll();return;}
+  if(S.drafts)delete S.drafts[key];await loadAll();showMsg(ok?'Broadcast response accepted — bonus awarded once.':'Rejected — the crew sees your feedback.','ok');
 }
 
 /* ============ BOOT ============ */
@@ -2034,12 +2266,17 @@ try{
     .on('postgres_changes',{event:'*',schema:'public',table:'game_meta'},()=>loadAll())
     .on('postgres_changes',{event:'*',schema:'public',table:'finishes'},()=>loadAll())
     .on('postgres_changes',{event:'*',schema:'public',table:'settings'},()=>loadAll())
+    .on('postgres_changes',{event:'*',schema:'public',table:'host_broadcasts'},()=>loadAll())
+    .on('postgres_changes',{event:'*',schema:'public',table:'broadcast_responses'},()=>loadAll())
     .subscribe();
 }catch(e){console.warn('realtime off',e);}
 if(MODE==='play'){const th=$('tabHost');if(th)th.style.display='none';}
 if(MODE==='host'){S.tab='host';}
 loadAll();
 setInterval(()=>{if(S.team)loadAll();},6000);
+setInterval(broadcastTick,1000);
+window.addEventListener('focus',()=>loadAll());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll();});
 </script>
 </body>
 </html>

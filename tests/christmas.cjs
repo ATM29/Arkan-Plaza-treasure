@@ -143,7 +143,7 @@ ok(html.includes("if(MODE==='play'){const th=$('tabHost');if(th)th.style.display
 ok(html.includes("if(MODE==='host'){S.tab='host';}"),'Host default retained');
 ok(html.includes("head[4]===0x66")||html.includes('ftyp'),'Video container sniff retained');
 ok(html.includes('contentType:mime')&&html.includes('video/quicktime'),'iPhone QuickTime MIME retained');
-ok((html.match(/onerror="mediaFallback\(this\)"/g)||[]).length===4,'Four media fallback handlers retained');
+ok((html.match(/onerror="mediaFallback\(this\)"/g)||[]).length>=4,'Existing media fallback handlers plus broadcast video fallback retained');
 ok(html.includes("host_status:'pending'")&&html.includes(".eq('host_status','pending')"),'Review state guards retained');
 ok(fs.readFileSync('join.html','utf8').match(/location.href='\/play'/g).length===2,'Both join paths remain stable');
 const rewrites=JSON.parse(fs.readFileSync('vercel.json')).rewrites;
@@ -183,7 +183,7 @@ ok(b.screen().includes('+3 points awarded')&&!b.screen().includes('missionFile')
 b.run("S.meta={};S.progress=[{team_id:S.team,stop_number:2,host_status:'pending',dare_rejections:2,submitted_at:'2026-01-01T12:00:00Z'}];renderReview()");
 ok(b.elements.get('reviewList').innerHTML.includes('Attempt 3/3')&&b.elements.get('reviewList').innerHTML.includes('Reject — final attempt'),'Host sees final-rejection warning');
 ok(b.elements.get('reviewList').innerHTML.includes('nice_')&&b.elements.get('reviewList').innerHTML.includes('2026-01-01T12:00:00Z'),'Review carries criteria and expected proof timestamp');
-ok(fs.readFileSync('schema.sql','utf8').endsWith(fs.readFileSync('migrations/20261124_dare_difficulty_choices.sql','utf8')),'Fresh schema includes identical migration');
+ok(fs.readFileSync('schema.sql','utf8').endsWith(fs.readFileSync('migrations/20261124_host_broadcasts.sql','utf8')),'Fresh schema includes identical migration');
 const authored=JSON.parse(fs.readFileSync('data/dare-options.json','utf8'));
 assert.deepEqual(JSON.parse(h.run('JSON.stringify(DARE_OPTIONS)')),authored);checks++;
 ok(Object.keys(authored).length===18,'All 18 venues have choices');
@@ -210,6 +210,40 @@ ok(legacy.run('chosenDareLevel(STOPS[0],S.progress[0])')===1&&!legacy.screen().i
 legacy.run("S.progress[0].host_status='pending';S.progress[0].dare_legacy=false;S.progress[0].dare_level=3;S.progress[0].submitted_at='2026-01-01T12:00:00Z';renderReview()");
 ok(legacy.elements.get('reviewList').innerHTML.includes('Sleigh Launch Disaster')&&legacy.elements.get('reviewList').innerHTML.includes('+15 dare points')&&legacy.elements.get('reviewList').innerHTML.includes('30-second minimum'),'Host sees chosen hard checklist and points');
 ok(h.run("DARE_SAFETY.includes('consenting')&&DARE_SAFETY.includes('seated')&&DARE_SAFETY.includes('No strangers')"),'Safety/consent/accessibility guidance visible');
+// Emergency broadcast interruption, safe resume, optional response states and workshop time accounting.
+for(const t of teams){
+ const m=harness();m.context.tid=t.id;
+ m.run("S.team=tid;S.meta={gauntlet_card:4};S.quiz={started:true,i:2,correct:1};S.gStart=Date.now()-30000;S._loaded=true;S.settings={hunt_started_at:'2026-01-01'};S.photo='blob:normal-dare-proof';S.mediaType='video';S.progress=[];$('ansIn').value='my unfinished answer';S.broadcasts=[{id:'request-1',title:'Santa needs you',instructions:'Perform a safe festive advert',video_url:'https://example.com/host.mov',points:17,state:'active',started_at:new Date(Date.now()-10000).toISOString(),deadline_at:new Date(Date.now()+60000).toISOString()}];S.broadcastResponses=[];render()");
+ ok(m.elements.get('broadcastLayer').hidden===false&&m.elements.get('broadcastLayer').innerHTML.includes('Santa needs you'),'Every crew interrupted '+t.id);
+ ok(m.elements.get('broadcastLayer').innerHTML.includes('controls playsinline')&&m.elements.get('broadcastLayer').innerHTML.includes('+17 points'),'Host video and fixed bonus displayed '+t.id);
+ ok(m.run("S.photo==='blob:normal-dare-proof'&&S.quiz.i===2&&S.quiz.correct===1"),'Normal proof and quiz cursor preserved '+t.id);
+ ok(m.elements.get('gameContent').inert&&m.elements.get('tabPlay').disabled,'Normal UI inaccessible during pause '+t.id);
+ m.run("c.from=()=>{throw new Error('Paused action reached database')};submitAnswer(1);acceptDare(1);useHint(1);useDouble(1);drawCard();answerQuiz();completeGauntlet();claimFinish();submitMission(1)");
+ ok(!m.run('normalPlayAllowed()'),'All normal mutations guarded '+t.id);
+ m.run("S.broadcasts[0].state='ended';S.broadcasts[0].ended_at=new Date().toISOString();render()");
+ ok(m.elements.get('broadcastLayer').hidden&&!m.elements.get('gameContent').inert,'Resume releases blocking layer '+t.id);
+ ok(m.elements.get('ansIn').value==='my unfinished answer','Typed answer restored '+t.id);
+ ok(m.run("S.photo==='blob:normal-dare-proof'&&S.quiz.i===2"),'Resume preserves captured main proof and workshop '+t.id);
+}
+const timer=harness();
+timer.run("S.gStart=1000;S.broadcasts=[{state:'ended',started_at:new Date(3000).toISOString(),ended_at:new Date(7000).toISOString()},{state:'ended',started_at:new Date(5000).toISOString(),ended_at:new Date(8000).toISOString()}]");
+ok(timer.run('workshopElapsed(1000,11000)')===5000,'Overlapping pause history is subtracted only once');
+timer.run("S.broadcasts=[{state:'active',started_at:new Date(3000).toISOString(),deadline_at:new Date(7000).toISOString()}]");
+ok(timer.run('workshopElapsed(1000,11000)')===6000,'Expired active row subtracts only until deadline');
+ok(timer.run('workshopElapsed(5000,6000)')===0,'Workshop elapsed frozen throughout active interval');
+ok(timer.run('workshopElapsed(0,11000)')===0,'Unstarted workshop remains unstarted');
+timer.run("S.meta={gauntlet_card:4};S.quiz={started:true,i:3,correct:2};S.gStart=1000;persistWorkshopRuntime();S.gStart=0;S.quiz={};S.workshopRuntimeLoaded=null;restoreWorkshopRuntime()");
+ok(timer.run('S.gStart===1000&&S.quiz.i===3&&S.quiz.correct===2'),'Refresh restores workshop start and quiz cursor');
+timer.run("S.broadcasts=[{id:'expired',state:'active',started_at:new Date(Date.now()-120000).toISOString(),deadline_at:new Date(Date.now()-60000).toISOString()}]");
+ok(!timer.run('currentBroadcast()'),'Expired deadline releases play without a server cron');
+for(const status of ['pending','approved','denied','failed','declined']){
+ timer.context.status=status;
+ timer.run("S.broadcastResponses=[{broadcast_id:'expired',team_id:S.team,host_status:status,dare_rejections:status==='failed'?3:1}];renderBroadcastHistory()");
+ ok(timer.screen().includes('Host requests')&&!timer.screen().includes('onclick="submitBroadcastProof'),'Closed request history has no submission control '+status);
+}
+const hostBroadcast=harness('/host');hostBroadcast.run("S.hostMode=true;S.meta={};S.broadcasts=[{id:'draft',state:'draft',title:'Draft',instructions:'Do a safe festive pose',video_url:'https://example.com/draft.mp4',points:10},{id:'live',state:'active',title:'Live',instructions:'Do a safe festive pose',video_url:'https://example.com/live.mp4',points:15,started_at:new Date(Date.now()-1000).toISOString()}];renderHost()");
+ok(hostBroadcast.elements.get('hostBroadcastPanel').innerHTML.includes('End Broadcast &amp; Resume Hunt')&&hostBroadcast.elements.get('hostBroadcastPanel').innerHTML.includes('Broadcast &amp; Pause Hunt'),'Host launch/end buttons available');
+ok(!hostBroadcast.run('syncBroadcastOverlay()'),'Hosts are not blocked by player broadcast overlay');
 execFileSync(process.execPath,['scripts/generate-dares.cjs','--check'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/generate-guide.cjs','--check'],{stdio:'inherit'});
 console.log(`PASS: ${checks} Christmas content, render and compatibility checks. No live data changed.`);
