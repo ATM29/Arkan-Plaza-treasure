@@ -139,3 +139,7 @@ Normal riddle attempts, dares, missions, hints, Double reservations, workshop ac
 Apply `migrations/20261124_host_broadcasts.sql` after the dare/points migrations, then deploy the matching client and refresh all tabs. It adds tables, guarded lifecycle/RPCs, pause guards and once-only bonus scoring; it does not reset existing data. Full-game Reset includes broadcasts/responses. Run `node tests/broadcast-database.cjs` with the existing local PGlite dependency for isolated DB tests.
 
 This remains a trusted-group game with the existing client-side host PIN, not authenticated host roles. No request requires unsafe behavior, stranger participation or involuntary embarrassment.
+
+### Clear test players when resetting
+
+In `/host`, unlock mission control and scroll to **Reset the whole game**. Leave **Also remove all joined players** unchecked to keep the roster (the default), or check it to delete every joined player as part of the reset. The confirmation explicitly warns when players will be removed. Removing players also unlocks the roster so everyone can join again; all five Christmas crews remain. Reset also clears secret mission submissions, broadcasts, scores and progress. This is permanent—do not check the option if you want to keep real players. No reset is performed just by installing this update.
