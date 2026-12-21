@@ -1947,8 +1947,9 @@ function renderHost(){
     <div id="reviewList"><div class="loading">Loading…</div></div>
     <h2>🎁 Secret mission review · +3 each</h2><div id="missionReview"></div>
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
-    <button class="btn danger" onclick="resetAll()">🧹 Reset the whole game</button>
-    <p class="tiny">Clears scores, letters, gauntlet & finishes — and stops the clock. Keeps the roster of players.</p>
+    <label class="tiny" style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input type="checkbox" id="resetRemovePlayers" style="width:auto;flex-shrink:0" ${S.resetRemovePlayers?'checked':''} onchange="S.resetRemovePlayers=this.checked" /> Also remove all joined players (including test players)</label>
+    <button class="btn danger" id="resetGameButton" onclick="resetAll()" ${S.resetting?'disabled':''}>🧹 ${S.resetting?'Resetting…':'Reset the whole game'}</button>
+    <p class="tiny">Clears scores, letters, workshop, missions, broadcasts &amp; finishes, and stops the clock. By default, keeps joined players. Check the option above to clear the roster and reopen joining. The five Christmas crews are always kept.</p>
     <button class="btn ghost small" onclick="S.hostMode=false;render()">Lock panel</button>
   </div>`;
   renderReview();
@@ -2032,10 +2033,15 @@ async function quickAward(){
   await loadAll();showMsg(`Awarded ${pts} to ${S.teams.find(t=>t.id===tid).name}.`,'ok');
 }
 async function resetAll(){
-  const v=prompt('Type RESET to wipe all scores, letters, gauntlet progress and finishes:');
+  if(!S.hostMode||S.resetting)return;
+  const removePlayers=!!S.resetRemovePlayers;
+  const v=prompt('Type RESET to wipe all scores, letters, workshop progress, missions, broadcasts and finishes.'+(removePlayers?' This will ALSO REMOVE ALL JOINED PLAYERS and reopen joining. The five crews will stay.':' Joined players will be kept.') );
   if(v!=='RESET')return;
+  S.resetting=true;const button=$('resetGameButton');if(button)button.disabled=true;
+  try{
   const results=await Promise.all([
-    c.from('host_broadcasts').delete().neq('title','__none__'),
+    c.from('host_broadcasts').delete().not('id','is',null),
+    c.from('christmas_missions').delete().not('team_id','is',null),
     c.from('score_events').delete().neq('id','00000000-0000-0000-0000-000000000000'),
     c.from('stops_progress').delete().neq('stop_number',-1),
     c.from('finishes').delete().neq('finish_order',-1),
@@ -2043,9 +2049,18 @@ async function resetAll(){
     c.from('settings').upsert({key:'hunt_started_at',value:''},{onConflict:'key'})
   ]);
   const err=results.find(r=>r.error);
-  if(err)return alert('Reset failed: '+err.error.message);
+  if(err)throw new Error('Game reset could not finish: '+err.error.message+(removePlayers?' Joined players were not removed.':''));
+  if(removePlayers){
+    const removed=await c.from('players').delete().not('id','is',null);
+    if(removed.error)throw new Error('Game progress reset, but joined players could not be removed: '+removed.error.message);
+    const unlocked=await c.from('settings').upsert({key:'roster_locked',value:'false'},{onConflict:'key'});
+    if(unlocked.error)throw new Error('Players removed, but joining could not be reopened. Unlock the roster on the Join page: '+unlocked.error.message);
+  }
+  S.resetRemovePlayers=false;
   S.quiz={};S.gStart=0;S.workshopRuntimeLoaded=null;for(const t of S.teams)localStorage.removeItem('ght_workshop_runtime_'+t.id);S.playView='riddle';
-  await loadAll();showMsg('Game reset. Fresh hunt — start the clock when ready.','ok');go('host');
+  await loadAll();showMsg(removePlayers?'Game reset. All joined players removed; joining is open. The five crews are kept.':'Game reset. Joined players kept. Fresh hunt — start the clock when ready.','ok');go('host');
+  }catch(e){alert(e.message||String(e));}
+  finally{S.resetting=false;const button=$('resetGameButton');if(button)button.disabled=false;}
 }
 
 /* ============ HOST EMERGENCY BROADCASTS ============ */
