@@ -1213,5 +1213,15 @@
   "Your Double token has already been used": "رمز المضاعفة بتاعكم اتستخدم بالفعل",
   "Your dare choice is locked for all three attempts": "اختيار التحدي ثابت في المحاولات التلاتة",
   "Your hunt is finished": "مغامرتكم خلصت",
-  "Santa’s Emergency Broadcast: {0}": "بث طوارئ سانتا: {0}"
+  "Santa’s Emergency Broadcast: {0}": "بث طوارئ سانتا: {0}",
+  "🔇 Sound off": "🔇 الصوت مقفول",
+  "🔊 Sound on": "🔊 الصوت شغال",
+  "🔈 Tap for sound": "🔈 شغّل الصوت",
+  "🔈 Retry sound": "🔈 جرّب الصوت",
+  "Sound unavailable": "الصوت مش متاح",
+  "Turn on gentle tap and game sounds": "شغّل أصوات الضغط واللعبة الهادية",
+  "Turn off all website sounds": "اقفل كل أصوات الموقع",
+  "This browser does not support sound effects": "المتصفح ده مش بيدعم المؤثرات الصوتية",
+  "Audio could not start. Tap to try again.": "تعذّر تشغيل الصوت. اضغط علشان تجرّب تاني.",
+  "Sound is saved on. Tap to activate it on this phone.": "اختيار تشغيل الصوت محفوظ. اضغط لتفعيله على الموبايل ده."
 }
