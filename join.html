@@ -57,6 +57,9 @@
   .loading{text-align:center;color:#7a6a4f;padding:18px;font-weight:600;}
 </style>
 <link rel="stylesheet" href="christmas.css" />
+<script src="i18n-data.js"></script>
+<script src="i18n.js" defer></script>
+<link rel="stylesheet" href="i18n.css" />
 </head>
 <body>
 <div class="wrap">
@@ -164,7 +167,7 @@ function render(){
     div.innerHTML=`<span class="count ${full?'full':''}">${members.length}/${MAX}</span>
       <div class="tname" style="color:${t.color}">${t.name}</div>
       <div class="tgod">${t.mascot} · ${t.god}</div>
-      ${members.length?`<ul>${members.map(m=>`<li>${escapeHtml(m.name)}</li>`).join('')}</ul>`:'<div class="empty">No explorers yet — be brave, be first.</div>'}`;
+      ${members.length?`<ul>${members.map(m=>`<li translate="no" dir="auto">${escapeHtml(m.name)}</li>`).join('')}</ul>`:'<div class="empty">No explorers yet — be brave, be first.</div>'}`;
     g.appendChild(div);
   });
 
@@ -286,7 +289,7 @@ function renderHost(){
   if(!PLAYERS.length){list.innerHTML='<div class="hint">Nobody has joined yet.</div>';return;}
   list.innerHTML=PLAYERS.map(p=>`
     <div class="prow">
-      <span class="pname">${escapeHtml(p.name)}</span>
+      <span class="pname" translate="no" dir="auto">${escapeHtml(p.name)}</span>
       <select onchange="movePlayer('${p.id}',this.value)">
         ${TEAMS.map(t=>`<option value="${t.id}" ${p.team_id===t.id?'selected':''}>${t.name}</option>`).join('')}
       </select>
