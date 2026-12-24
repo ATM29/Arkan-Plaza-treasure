@@ -1,0 +1,173 @@
+/* Shared visual refresh. Presentation only: no gameplay, route or data changes.
+   Jewel-toned Christmas colour, soft depth and restrained, interruptible motion. */
+:root{
+  --gold:#ffca54;--gold-light:#ffe8a3;--teal:#087f72;--teal-dark:#083f43;
+  --sand:#f4faf7;--paper:#fffefc;--ink:#163e42;--green:#087655;
+  --red:#c42957;--accent:#087f72;--berry:#c42957;--violet:#6e45ae;
+  --line:#d6e8df;--muted:#49645e;--ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-spring:cubic-bezier(.2,.8,.2,1.15);--language-height:50px;
+  --shadow-soft:0 8px 28px #0b51450c,0 1px 3px #0b514507;
+  --shadow-raised:0 18px 44px #0b514519,0 3px 10px #0b51450c;
+}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--language-height) + 85px)}
+body{
+  background-color:var(--sand);
+  background-image:radial-gradient(ellipse at 0 0,#a1ecda85,transparent 44%),radial-gradient(ellipse at 100% 15%,#ffd58770,transparent 43%),radial-gradient(ellipse at 100% 80%,#f8c2d650,transparent 48%);
+  background-size:100% 1000px,100% 1000px,100% 1500px;
+  background-repeat:no-repeat;line-height:1.6;isolation:isolate;
+}
+body::before{height:4px;z-index:10002;background:linear-gradient(90deg,#ffcf62,#f06e93,#4edac0,#ffcf62)}
+::selection{background:#ffe194;color:#163e42}
+h1,h2,h3{color:var(--teal-dark);text-wrap:balance}
+a{text-underline-offset:4px;text-decoration-thickness:1.5px}
+input,select,textarea,button,a,summary{-webkit-tap-highlight-color:#2bc5a425}
+button,a,summary{touch-action:manipulation}
+/* Glass is confined to compact navigation, not large scrolling panels. */
+.language-switch{background:#083f43f5;box-shadow:0 2px 15px #083f4322;padding-top:9px;padding-bottom:9px;min-height:54px;margin:0;border:0}
+.language-switch button{border-color:#ffffff65;min-height:36px;transition:background-color .22s,color .22s,border-color .22s,transform .22s var(--ease-spring),box-shadow .22s}
+.language-switch button[aria-pressed="true"]{background:#ffda78;color:#153e40;border-color:#ffda78;box-shadow:0 3px 12px #0002}
+header:not(.top){background:radial-gradient(ellipse at 95% 0,#1fa18b80,transparent 65%),linear-gradient(120deg,#06474b,#08776c)!important;border:1px solid #ffffff55;border-bottom:4px solid #ffca54;box-shadow:0 14px 32px #06474b19;border-radius:22px}
+header:not(.top) h1{line-height:1.3}
+header.top{top:var(--language-height);background:linear-gradient(110deg,#083f43,#08786b);border-bottom:2px solid #ffca54;box-shadow:0 5px 18px #083f4318;padding:12px max(14px,calc((100vw - 640px)/2));margin:0}
+header.top .team-pill{padding:7px 13px;border:1px solid #ffffff5c;box-shadow:0 2px 9px #0001}
+header.top .score{margin-inline-start:auto;margin-inline-end:0;font-variant-numeric:tabular-nums}
+header.top .score small{color:#e3f7ee}
+.wrap{position:relative}
+.card{border-color:var(--line);border-radius:20px;background:linear-gradient(145deg,#ffffff,#fffefb);box-shadow:var(--shadow-soft)}
+.card h2{border-bottom:2px solid #ffe5a1;padding-bottom:11px;margin-bottom:13px}
+.card .card{background:#f9fcfa;border-color:#daebe3;box-shadow:none;border-radius:15px}
+.tiny,.hint,.note,.foot,.footer,.bonus,.qlabel,.progress-note{color:var(--muted)}
+.act-badge,.tag{background:#ffe197;color:#5e3900;border:1px solid #f3c55f;font-weight:800;line-height:1.8}
+.act-badge.a2{background:#087f72;color:#fff;border-color:#087f72}
+.stopnum{flex-shrink:0;background:linear-gradient(135deg,#08a285,#08746d);box-shadow:0 4px 13px #087f7235;border:2px solid #ffffffa6}
+.riddle{border:1px solid #edca78;background:linear-gradient(125deg,#fffbeb,#fff4d8);color:#55421e;border-radius:15px;padding:18px;line-height:1.8;box-shadow:inset 0 1px 0 #fff}
+.dare{background:linear-gradient(120deg,#e6faf1,#f2fbf7);border-color:#0d9a7b;border-radius:13px;color:#164c42;line-height:1.75}
+html[dir="rtl"] .dare{border-left:0;border-right:5px solid #0d9a7b}
+.holiday-story{border-color:#bde6d7;background:linear-gradient(135deg,#e8f9ef,#f5fcef);color:#2c5c4c;text-align:start}
+.gcard{background:linear-gradient(125deg,#fff9df,#fff0bf);border-color:#efc04f;box-shadow:0 8px 22px #bd871b15;border-radius:18px}
+.gcard h3{color:#634417}
+/* Distinct actions rather than one flat colour for every link. */
+.btn,.submit,.reset,.teamcard,summary,nav:not(.bot):not(.language-switch) a,.quick button{
+  transition:transform .26s var(--ease-out),box-shadow .26s var(--ease-out),background-color .22s,border-color .22s,color .22s;
+}
+.btn,.submit{border-radius:14px;line-height:1.45;min-height:46px;box-shadow:0 3px 8px #0c4a3e0b}
+.btn.main,.btn.score,.btn.join,.submit{background:linear-gradient(110deg,#07846f,#096d67);color:#fff;border:1px solid #087164;box-shadow:0 5px 13px #087f7223}
+.btn.gold,.btn.plan{background:linear-gradient(110deg,#ffdf83,#ffc650);color:#51350b;border:1px solid #efbd4f;box-shadow:0 5px 13px #e3a32820}
+.btn.play{background:linear-gradient(110deg,#cd2854,#b92461)!important;color:#fff;border:1px solid #be2459;box-shadow:0 7px 20px #c4295730!important}
+.holiday-home .btn.score{background:linear-gradient(110deg,#07846f,#096d67)}
+.holiday-home .btn.join{background:linear-gradient(110deg,#774bb8,#613ba0);border-color:#6943a6;box-shadow:0 5px 13px #6e45ae25}
+.btn.ghost{background:#ffffffd9;border:1.5px solid #85b9ac;color:#15584c;box-shadow:none}
+.btn.danger,.reset,.btn.leave{background:#fff2f4;color:#ab2147;border:1.5px solid #ecadc0;box-shadow:none}
+.btn:disabled,button:disabled{cursor:not-allowed;transform:none!important;box-shadow:none!important;opacity:.6}
+button:active:not(:disabled),a.btn:active,.teamcard:active{transform:scale(.98);transition-duration:.1s}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea{border-color:#b9d4c8;border-radius:12px;background-color:#fff;color:#193f3c;transition:border-color .22s,box-shadow .22s,background-color .22s}
+input:focus,select:focus,textarea:focus{border-color:#087f72!important;box-shadow:0 0 0 4px #15ab8a17;outline:none}
+input[type="checkbox"],input[type="radio"]{accent-color:#087f72}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #aa2866;outline-offset:4px}
+label{color:#31594e}
+/* Colour carries emphasis, never the only indication of state. */
+.msg.ok,.banner.open{background:#e5faef;color:#155b3f;border-color:#6bc29b}
+.msg.err,.banner.locked{background:#fff0f4;color:#a11f43;border-color:#e99cb5}
+.msg.info{background:#e9f7fd;color:#15546e;border-color:#91c6da}
+.msg.show{box-shadow:0 3px 14px #083f4308}
+.christmas-banner{margin:24px auto 0;padding-inline:18px}
+.christmas-banner strong{font-size:clamp(25px,5vw,31px);letter-spacing:-.7px}
+.christmas-banner .eyebrow,.eyebrow{color:#8f5a17;font-size:10px;letter-spacing:2.3px}
+.christmas-banner p{color:#41655a;line-height:1.65;max-width:440px;margin:7px auto 18px}
+.christmas-lights{height:14px;border-top:1px solid #96c3ac99;background:radial-gradient(ellipse at 9px 3px,#ed597f 0 3px,transparent 4px),radial-gradient(ellipse at 33px 3px,#ffc344 0 3px,transparent 4px),radial-gradient(ellipse at 57px 3px,#159f83 0 3px,transparent 4px);background-size:72px 14px}
+.festive-scene{border:1px solid #ffffff8c;border-radius:20px;box-shadow:0 10px 28px #085b4a1c}
+.holiday-home .wrap{min-height:calc(100svh - var(--language-height));padding:38px 18px 50px}
+.holiday-home .card{width:100%;max-width:620px;padding:34px 30px;border:1px solid #ffffff;border-radius:28px;box-shadow:0 24px 70px #08483e16,0 2px 6px #08483e08;background:linear-gradient(160deg,#fffefa,#fff)}
+.holiday-home h1{font-size:clamp(38px,8vw,58px);font-weight:700;letter-spacing:-2px;color:#084c4b;line-height:1.05;margin:18px 0 22px}
+.holiday-home .eyebrow{display:inline-block;background:#e4f6ed;border:1px solid #cee9d8;padding:7px 14px;border-radius:30px;letter-spacing:1.3px;font-size:10px}
+.holiday-home .sub{color:#426257;max-width:440px;margin:22px auto;font-size:15px}
+.holiday-home .btn{padding:16px 18px;margin:11px 0}
+.holiday-home .btn.play{font-size:18px;padding:18px}
+.holiday-home .badge{display:block;background:#fff6dd;border:1px solid #f2dc9d;color:#705019;border-radius:14px;padding:12px;margin-top:21px;font-size:11px}
+.holiday-home .foot{font-size:11px;line-height:1.7;margin-top:18px}
+/* Live roster and leaderboard: preserve the crews' own inline colours. */
+.teamcard{background:linear-gradient(145deg,#fff,#f3faf4);box-shadow:0 4px 13px #104f3b0b;border-radius:18px}
+.teamcard .tn{line-height:1.45}
+.teamcard .tg,.team .tgod{color:#52695f}
+.team{border-radius:16px;box-shadow:0 4px 15px #0b514509}
+.team .meta,.team .pts small{color:#52695f}
+.team .rank{color:#876118;background:#fff5d9;padding:3px 7px;border-radius:20px}
+.team .name,.team .tname{padding-inline-end:32px}
+.team .count{box-shadow:0 2px 8px #0a615b16}
+.lbrow{padding:13px 10px;border-color:#dfede5}
+.lbrow .rk{background:linear-gradient(135deg,#087f72,#075654)}
+.lbrow.me{background:#fff5da;border:1px solid #f6db99}
+.lbox.on,.ltr.got{background:linear-gradient(145deg,#ffe299,#ffc952);color:#513809;border-color:#edbd54;box-shadow:0 3px 8px #e3a32819}
+.lbox:not(.on),.ltr:not(.got){background:#eaf3ed;border-color:#d0e2d6;color:#6b8679}
+.progressbar,.prog{background:#e0efe6;border-radius:999px}
+.progressbar i,.prog>i{background:linear-gradient(90deg,#0d9f87,#51c89e,#ffcd59);transition:width .65s var(--ease-out)}
+.roster-chip span{background:#e5f5ed;color:#315e4d}
+.quick button{background:#edf7f0;color:#315e4d;border:1px solid #d6e8dc}
+.ev{border-color:#deece3;border-radius:13px;background:#fff}
+.ev .time{color:#60776d}
+.ev .delta.pos{color:#13704a}.ev .delta.neg{color:#b22a50}
+/* Floating bottom navigation; icons move, labels stay anchored. */
+nav.bot{border:1px solid #cedfd4;border-top:2px solid #ffca54;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px #08483e12;background:#fffefa;isolation:isolate}
+nav.bot button{color:#526e60;transition:color .22s,background-color .22s;border-radius:16px 16px 0 0;min-height:60px}
+nav.bot button .ic{transition:transform .3s var(--ease-spring)}
+nav.bot button.on{background:linear-gradient(180deg,#e0f5ec,#f6fcf8);color:#075b4a;box-shadow:inset 0 3px 0 #109a79}
+nav.bot button.on .ic{transform:translateY(-3px) scale(1.1)}
+summary{cursor:pointer;border-radius:9px;line-height:1.65}
+summary::marker{color:#07846f}
+details[open]>summary{color:#086858;margin-bottom:10px}
+nav[aria-label="Guide sections"]{gap:8px;scroll-margin-top:90px}
+nav[aria-label="Guide sections"] a{background:#fffefa;border:1px solid #bad8c9;color:#1d5a47;font-weight:700}
+section[id]{scroll-margin-top:calc(var(--language-height) + 24px)}
+.warning{background:#fff2db;border-color:#e2a43a;border-radius:12px;color:#6c4b1d}
+th{color:#086858}td,th{border-color:#dce9df}
+/* Host emergency state remains visually distinct and on top of normal play. */
+#broadcastLayer{background:radial-gradient(ellipse at top,#126e65,#083f43 75%)!important;padding-top:calc(var(--language-height) + 18px)!important}
+#broadcastLayer>.card{color:var(--ink)}
+#broadcastLayer h1{color:#083f43}
+#broadcastLayer h2,#broadcastLayer h3{color:#083f43}
+.reveal{background:radial-gradient(ellipse at top,#126e65f7,#083f43fc)}
+.reveal .big{color:#ffda75;text-shadow:0 5px 35px #ffca5440}
+.reveal .rw{color:#e1f9ee}
+@media(hover:hover) and (pointer:fine){
+  .btn:not(:disabled):hover,.submit:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 9px 21px #0b514523}
+  .btn.play:hover{box-shadow:0 11px 26px #c4295740!important}
+  .teamcard:hover{transform:translateY(-4px);box-shadow:var(--shadow-raised)}
+  nav[aria-label="Guide sections"] a:hover,.quick button:hover{background:#dcf3e7;border-color:#86bea4;transform:translateY(-2px)}
+  summary:hover{color:#087f72;background-color:#e9f8f077}
+  .language-switch button:hover{border-color:#ffe8a3;transform:translateY(-1px)}
+}
+@media(max-width:480px){
+  .holiday-home .wrap{padding:24px 13px 34px}
+  .holiday-home .card{padding:25px 19px;border-radius:24px}
+  .holiday-home h1{letter-spacing:-1.4px}
+  .holiday-home .eyebrow{font-size:9px;letter-spacing:.6px}
+  .card{border-radius:18px}
+  .riddle{padding:16px;font-size:16px}
+  .teamgrid{gap:8px}
+  header.top .team-pill{font-size:12px;max-width:72%}
+}
+/* All content is visible by default; JS motion is enhancement, never a gate. */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media print{
+  .language-switch{display:none!important}
+  body{background:#fff!important;color:#000}
+  .card,header,nav.bot{box-shadow:none!important;transform:none!important}
+}
+#scoreVal{display:inline-block}
+/* Give ranking and roster counters their own space, including long Arabic names. */
+.team .rank{position:static;display:table;margin-inline-start:auto;margin-bottom:3px}
+.team .row1>div:first-child{min-width:0;flex:1}
+.team .pts{white-space:nowrap;flex-shrink:0}
+.team .tname{padding-inline-end:56px}
+/* Newer browsers can interpolate native disclosure height. Older ones retain
+   normal, accessible details behaviour and the finite content entrance. */
+@supports (interpolate-size:allow-keywords) and (transition-behavior:allow-discrete){
+  details{interpolate-size:allow-keywords}
+  details::details-content{height:0;overflow:clip;transition:height .32s var(--ease-out),content-visibility .32s allow-discrete}
+  details[open]::details-content{height:auto}
+}
+@media(prefers-reduced-motion:reduce){details::details-content{transition:none!important}}
+@media print{details::details-content{height:auto!important;overflow:visible!important}}

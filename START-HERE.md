@@ -180,3 +180,17 @@ node tests/broadcast-browser.cjs
 ```
 
 Both browser suites cover 320px, 390px and desktop widths. Chromium may require system libraries; use a compatible browser environment or the library bundle shipped with the Chromium package. Language tests cover Arabic scoring, answer/media retention, workshop timing, broadcasts, custom-text preservation, dialogs, preference persistence, and RTL/LTR puzzle layout.
+
+## Vivid colours and fluid motion
+
+`vivid.css` and `vivid.js` are shared by home, join, player/host game, scoreboard and the generated host guide. The visual layer adds emerald/teal, berry, violet and warm gold accents, brighter local SVG artwork, soft card depth, responsive navigation and finite transitions. It does not modify gameplay state, data, routes, media, translations or scoring.
+
+Motion is progressive enhancement: content is visible with JavaScript disabled, actions aren't delayed, and native links, focus and disclosure controls retain their behaviour. The game screen animates only when its semantic view changes, not on same-screen polling refreshes. Inputs and video elements are never replaced by the motion code. The sticky language bar is measured so the game header sits below it in either language. `prefers-reduced-motion` disables CSS transitions/animations and cancels in-flight enhancement animations, including when the preference changes while the page is open. No remote fonts, animation libraries or image services are required.
+
+After editing guide asset links, regenerate with `node scripts/generate-guide.cjs`. In addition to the existing localization, content and broadcast regression suites, run:
+
+```sh
+node tests/vivid-browser.cjs
+```
+
+The browser suite intercepts all network traffic and uses mock data. It checks all six page views at 320/390/1440px in both languages, transition behaviour, non-overlapping sticky controls/ranking labels, retained inputs/progress, reduced motion and a no-JavaScript fallback. Set `VISUAL_SCREENSHOTS=1` to write review screenshots under ignored `.cache/visual/`.
