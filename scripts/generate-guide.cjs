@@ -10,12 +10,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const accepted=(english,arabic=[])=>`<span translate="no" dir="ltr">${english.map(esc).join(' / ')}</span> / <span translate="no" dir="rtl">${arabic.map(esc).join(' / ')}</span>`;
 const out=`<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta name="theme-color" content="#153f30"/><title>Christmas at Arkan · Host Guide</title>
+<meta name="theme-color" content="#083f43"/><title>Christmas at Arkan · Host Guide</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",sans-serif;line-height:1.65;color:#283d32}.wrap{max-width:960px;margin:auto;padding:24px 16px 70px}header{padding:28px;border-radius:18px;color:#fff}header h1{font-family:Georgia,serif;font-weight:400;font-size:36px;line-height:1.15;margin:10px 0}header p{margin:0}nav{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}nav a,.tag{padding:5px 12px;border:1px solid #d9cda9;border-radius:30px;font-size:12px;text-decoration:none}.card{padding:22px;margin:18px 0;border:1px solid;border-radius:14px;background:#fffdf8}h2{font-family:Georgia,serif;font-size:26px;line-height:1.2}h3{font-size:18px}.riddle{white-space:pre-line;padding:16px;border:1px dashed;border-radius:10px;font-style:italic}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid .card{margin:0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 5px;border-bottom:1px solid #e3d9c4;font-size:14px}th{color:#246347}summary{cursor:pointer;font-weight:700}.note{font-size:13px;color:#586b5c}.warning{border-left:4px solid #a93240;padding:12px;background:#fff1eb}.tag{font-weight:800;color:#946e27}section{scroll-margin-top:20px}@media(max-width:640px){.grid{grid-template-columns:1fr}header h1{font-size:30px}.card{padding:16px}}@media print{nav,.no-print{display:none}details>*{display:block}section{break-inside:avoid}}
 </style><link rel="stylesheet" href="christmas.css"/><script src="i18n-data.js"></script>
 <script src="i18n.js" defer></script>
 <link rel="stylesheet" href="i18n.css" />
+<link rel="stylesheet" href="vivid.css" />
+<script src="vivid.js" defer></script>
 </head><body><main class="wrap">
 <header><span style="letter-spacing:3px;font-size:11px">THE CHRISTMAS AT ARKAN HOST GUIDE</span><h1>Santa’s Missing Goblet</h1><p>18 festive stops · 5 Christmas crews · 2 acts · one Elf Workshop Challenge</p></header>
 <p class="warning"><b>Host reference — contains answers.</b> Players need only their phones and <a href="/play">the player game</a>. No printing, sealed envelopes or physical stop cards are needed.</p>
