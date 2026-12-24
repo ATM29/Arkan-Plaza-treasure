@@ -8,10 +8,10 @@ const mockScript=`window.supabase={createClient:()=>({from(table){const q={table
  const chrome=(await import('../.cache/node_modules/@sparticuz/chromium/build/index.js')).default;
  const browser=await chromium.launch({executablePath:await chrome.executablePath(),args:chrome.args,headless:true});
  for(const width of [320,390,1440]){
-  const writes=[],errors=[],now=()=>new Date().toISOString();
+  const writes=[],errors=[],now=()=>new Date().toISOString();let broadcasts=[];
   const state={teams,players:[{id:'p1',name:'Star',team_id:teams[0].id}],settings:[{key:'hunt_started_at',value:now()}],stops_progress:[],game_meta:teams.map(t=>({team_id:t.id,free_hints_left:1,gauntlet_done:false,finished:false})),score_events:[],finishes:[],christmas_missions:[]};
   async function db(q){
-   if(q.rpc==='read_broadcast_state')return {data:{server_now:now(),broadcasts:[],responses:[]},error:null};
+   if(q.rpc==='read_broadcast_state')return {data:{server_now:now(),broadcasts:structuredClone(broadcasts),responses:[]},error:null};
    if(q.rpc)throw Error('Unexpected RPC '+q.rpc);
    const rows=state[q.table];if(!rows)throw Error('Unexpected table '+q.table);
    const found=rows.filter(r=>q.filters.every(([k,v])=>r[k]===v));
@@ -90,7 +90,10 @@ const mockScript=`window.supabase={createClient:()=>({from(table){const q={table
   await lang('en');assert.ok((await p.locator('#hintTest').textContent()).includes('starts with "A"'));await lang('ar');
   await p.evaluate(()=>document.getElementById('hintTest').remove());
   // Broadcast UI is Arabic, but custom host-written content is verbatim.
-  await p.evaluate(()=>{S.broadcasts=[{id:'test-broadcast',state:'active',title:'Star',instructions:'Please show the whole task',points:17,started_at:new Date(Date.now()-1000).toISOString(),video_url:'data:video/webm;base64,GkXfow=='}];syncBroadcastOverlay();});
+  // Keep the mocked read endpoint consistent so fallback polling cannot erase
+  // the active test broadcast during a slower language-switch interaction.
+  broadcasts=[{id:'test-broadcast',state:'active',title:'Star',instructions:'Please show the whole task',points:17,started_at:new Date(Date.now()-1000).toISOString(),video_url:'data:video/webm;base64,GkXfow=='}];
+  await p.evaluate(items=>{S.broadcasts=items;syncBroadcastOverlay();},broadcasts);
   assert.ok((await p.locator('#broadcastLayer').textContent()).includes('قفوا في مكان آمن'));
   assert.equal(await p.locator('#broadcastTitle').textContent(),'Star');
   assert.ok((await p.locator('#broadcastLayer').textContent()).includes('Please show the whole task'));

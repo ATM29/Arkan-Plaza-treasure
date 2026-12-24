@@ -120,6 +120,7 @@
 <link rel="stylesheet" href="i18n.css" />
 <link rel="stylesheet" href="vivid.css" />
 <script src="vivid.js" defer></script>
+<script src="sounds.js" defer></script>
 </head>
 <body>
 
@@ -1154,6 +1155,11 @@ let lastData='',loadGeneration=0;
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 function verbatim(s){return `<span translate="no" dir="auto">${esc(s)}</span>`;}
+// Presentation events are optional; gameplay works when effects are unavailable.
+function uiFeedback(type,key=''){
+  if(typeof document!=='undefined'&&typeof document.dispatchEvent==='function'&&typeof CustomEvent==='function')
+    document.dispatchEvent(new CustomEvent('arkan:feedback',{detail:{type,key}}));
+}
 function showMsg(t,kind){const m=$('msg');m.className='msg show '+(kind||'ok');m.textContent=t;
   if(kind!=='err')setTimeout(()=>{m.className='msg';},5000);}
 // Preserve Latin answers and accept Arabic spelling, diacritics and keyboard variants.
@@ -1214,6 +1220,9 @@ async function chooseDare(n,level){
 /* ============ DATA ============ */
 async function loadAll(){
   const generation=++loadGeneration;
+  const feedbackBaseline=S._loaded&&S.meta&&S.meta.team_id===S.team;
+  const approvedBefore=new Set(S.progress.filter(p=>p.team_id===S.team&&p.dare_done).map(p=>p.stop_number));
+  const workshopBefore=!!S.meta?.gauntlet_done,finishedBefore=!!S.meta?.finished;
   const [t,p,pr,m,e,s,f,missions,bc]=await Promise.all([
     c.from('teams').select('*').order('name'),c.from('players').select('*'),
     c.from('stops_progress').select('*'),c.from('game_meta').select('*'),c.from('score_events').select('*'),
@@ -1236,6 +1245,12 @@ async function loadAll(){
   const sig=JSON.stringify([S.progress,S.events,S.settings,S.finishes,S.meta,S.players,S.teams,S.missions,S.broadcasts,S.broadcastResponses]);
   if(sig!==lastData){lastData=sig;render();}
   syncBroadcastOverlay();
+  if(feedbackBaseline&&MODE!=='host'&&!S.hostMode){
+    for(const p of S.progress)if(p.team_id===S.team&&p.dare_done&&p.host_status==='approved'&&!approvedBefore.has(p.stop_number))
+      uiFeedback('complete',S.team+':dare:'+p.stop_number);
+    if(!workshopBefore&&S.meta?.gauntlet_done)uiFeedback('complete',S.team+':workshop');
+    if(!finishedBefore&&S.meta?.finished)uiFeedback('finish',S.team+':finish');
+  }
   return true;
 }
 async function ensureMeta(){
@@ -1387,7 +1402,7 @@ async function useDouble(n){
   if(error){if(b)b.disabled=false;pmsg(error.message,'err');return;}
   await loadAll();render();showMsg('🃏 Double committed! An approved dare earns twice its base dare points.','ok');
 }
-function pmsg(t,kind){const m=$('playMsg');if(!m)return;m.className='msg show '+(kind||'err');m.textContent=t;}
+function pmsg(t,kind){const m=$('playMsg');if(!m)return;if(kind==='err'||!kind)uiFeedback('retry');m.className='msg show '+(kind||'err');m.textContent=t;}
 async function submitAnswer(n){
   if(!normalPlayAllowed())return;
   const st=STOPS[n-1];const raw=$('ansIn').value;const na=norm(raw);
@@ -1431,6 +1446,7 @@ function renderReveal(){
     <div class="rw">Puzzle slot ${r.n} revealed — complete the dare to bank it!</div>
     <button class="btn gold" style="max-width:280px;margin-top:26px" onclick="closeReveal()">Now do the dare 📸</button>`;
   document.body.appendChild(d);
+  uiFeedback('letter',S.team+':letter:'+r.n);
 }
 function closeReveal(){
   if(!normalPlayAllowed())return;const d=$('revealOv');if(d)d.remove();S.reveal=null;S.playView='dare';
@@ -1725,6 +1741,7 @@ async function answerQuiz(){
   if(ok){S.quiz.correct++;}
   S.quiz.i++;persistWorkshopRuntime();render();
   if(ok)showMsg('✅ Correct!','ok');else showMsg('❌ Wrong — the elves say try the next one.','err');
+  uiFeedback(ok?'correct':'retry',S.team+':quiz:'+S.meta.gauntlet_card+':'+S.quiz.i+':'+S.gStart);
 }
 async function completeGauntlet(){
   if(!normalPlayAllowed())return;

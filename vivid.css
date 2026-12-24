@@ -171,3 +171,33 @@ th{color:#086858}td,th{border-color:#dce9df}
 }
 @media(prefers-reduced-motion:reduce){details::details-content{transition:none!important}}
 @media print{details::details-content{height:auto!important;overflow:visible!important}}
+
+/* Touch-first feedback: noticeable without hovering, never a blocking overlay. */
+.language-switch{gap:5px;padding-inline:8px;flex-wrap:nowrap;align-items:center}
+.language-switch button{min-width:0;padding:7px 10px;font-size:13px;white-space:nowrap;flex:0 1 auto}
+.language-switch [data-language]{min-width:72px}
+.language-switch .sound-toggle{border-color:#91d8c5;background:#ffffff0c;font-size:12px;min-height:36px}
+.language-switch .sound-toggle[aria-pressed="true"]{background:#d7f7e9;color:#124f44;border-color:#a0dfc6;box-shadow:none}
+.touch-ring{position:fixed;width:30px;height:30px;pointer-events:none;border:2px solid #25b890;border-radius:50%;background:#83e4bf45;z-index:10003}
+.celebration{position:fixed;inset:0;z-index:10000;pointer-events:none;overflow:hidden}
+.celebration i{position:absolute;width:12px;height:12px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 94%,50% 72%,21% 94%,32% 57%,2% 35%,39% 35%)}
+nav.bot.motion-nav{overflow:hidden}
+nav.bot.motion-nav button{position:relative;z-index:1}
+nav.bot.motion-nav button.on{background:transparent;box-shadow:none}
+.tab-marker{position:absolute;inset:0 auto 0 0;pointer-events:none;z-index:0;border-radius:16px 16px 0 0;border-top:3px solid #109a79;background:linear-gradient(180deg,#d3f3e3,#f5fcf7);transition:transform .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1)}
+@media(hover:none) and (pointer:coarse){
+  button:active:not(:disabled),a.btn:active,.teamcard:active,summary:active{background-color:#d7f4e5;filter:brightness(.96)}
+}
+/* Cross-page transitions enhance supporting browsers; every page also has a
+   normal entrance fallback, so mobile Safari never depends on this feature. */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:page-out .16s ease both}
+::view-transition-new(root){animation:page-in .36s cubic-bezier(.22,1,.36,1) both}
+@keyframes page-out{to{opacity:0;transform:translateY(-8px)}}
+@keyframes page-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){
+  .touch-ring,.celebration{display:none}
+  .tab-marker,::view-transition-old(root),::view-transition-new(root){animation:none!important;transition:none!important}
+  @view-transition{navigation:none}
+}
+@media print{.touch-ring,.celebration,.sound-toggle{display:none!important}}

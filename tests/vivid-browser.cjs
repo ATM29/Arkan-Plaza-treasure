@@ -45,9 +45,10 @@ const mock=`window.supabase={createClient:()=>({from(table){const q={table};cons
     assert.equal(await p.locator('#ansIn').inputValue(),'untouched answer','Poll keeps input');
     assert.equal(await p.locator('#screen').evaluate(e=>e.getAnimations({subtree:true}).length),0,'Same-screen polling does not replay entrance');
     assert.deepEqual(await p.evaluate(()=>({team:S.team,progress:JSON.stringify(S.progress),score:myScore()})),data);
-    await p.evaluate(()=>go('letters'));
-    await p.waitForTimeout(50);
-    assert.ok(await p.locator('#screen').evaluate(e=>e.getAnimations({subtree:true}).length)>0,'New view has finite entrance');
+    // Sample after the render observer, within one browser task. A delayed
+    // automation round-trip can otherwise outlast the finite animation.
+    const entered=await p.evaluate(async()=>{go('letters');await Promise.resolve();return document.querySelector('#screen').getAnimations({subtree:true}).length;});
+    assert.ok(entered>0,'New view has finite entrance');
     await p.emulateMedia({reducedMotion:'reduce'});
     await p.evaluate(()=>go('board'));
     await p.waitForTimeout(30);

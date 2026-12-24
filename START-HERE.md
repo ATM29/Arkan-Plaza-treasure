@@ -194,3 +194,46 @@ node tests/vivid-browser.cjs
 ```
 
 The browser suite intercepts all network traffic and uses mock data. It checks all six page views at 320/390/1440px in both languages, transition behaviour, non-overlapping sticky controls/ranking labels, retained inputs/progress, reduced motion and a no-JavaScript fallback. Set `VISUAL_SCREENSHOTS=1` to write review screenshots under ignored `.cache/visual/`.
+
+
+### Phone feedback and optional sounds
+
+Phones now get finite slide-in screen changes, a gliding bottom-tab highlight,
+press/ripple feedback on touch, and a brief star burst for a newly revealed
+letter or completed challenge. Nothing waits for an animation before responding.
+The same semantic-view and polling guards keep background refreshes still.
+Reduced Motion disables these effects (and cancels them immediately if changed).
+
+`sounds.js` adds a bilingual **Sound off / Sound on** control beside the language
+buttons on every view. Sound is **off by default**. Tap it to enable gentle tap,
+retry, correct-answer, letter, completion and finish chimes. Tap again to mute.
+The preference is stored only on that browser (`localStorage.arkan_sound`). A
+saved-on page still needs a fresh user gesture to activate audio; its control
+says **Tap for sound** until then. Unsupported browsers keep the game usable
+and show Sound unavailable; blocked audio offers a retry.
+
+Sounds are synthesized locally with Web Audio: no downloads, background music,
+external service, or database change. Effects stop on mute, hidden-page and
+page-exit events and are suppressed while a video/audio element is playing.
+They never replace written feedback. Sound and Reduced Motion are independent
+preferences. iOS/Android sound permissions, silent mode or device volume may
+also affect playback.
+
+The presentation-only `arkan:feedback` event accepts `{type, key}`. Supported
+types are `tap`, `retry`, `correct`, `letter`, `complete`, and `finish`; stable keys
+prevent duplicate cues on repeated renders. The loader ignores initial-state
+approvals/completions, and unchanged polls produce no new events. Game rules,
+points and backend writes remain in the existing handlers, not the effects code.
+
+Run the touch/native-audio regression alongside the visual suite:
+
+```sh
+node tests/mobile-effects-browser.cjs
+node tests/vivid-browser.cjs
+```
+
+The mobile suite uses intercepted backend requests and instrumented native
+Chromium AudioContexts at 320/390px in both languages. It checks no autoplay,
+trusted-touch activation, real answer/approval cues, duplicate suppression,
+media safety, mute/persistence, narrow-screen controls, Reduced Motion and
+unsupported/blocked-audio fallback. It never connects to the live event.

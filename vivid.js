@@ -1,81 +1,154 @@
-/* Motion is a progressive, presentation-only enhancement. Never replace DOM,
- * read/write game state, intercept navigation, or delay an action for animation.
- */
+/* Touch-first, compositor-only motion. No DOM replacement, gameplay writes,
+ * delayed actions or navigation interception. Static content is always visible. */
 (()=>{
  'use strict';
  const preference=matchMedia('(prefers-reduced-motion: reduce)');
- const active=new Set(),running=new WeakMap();
+ const active=new Set(),running=new WeakMap(),celebrations=new Set(),seen=new Set();
  const ease='cubic-bezier(.22,1,.36,1)';
+ let navigationHint={at:0,direction:0};
  function animate(element,frames,options={}){
-  if(preference.matches||!element?.isConnected||typeof element.animate!=='function')return;
+  if(preference.matches||!element?.isConnected||typeof element.animate!=='function')return null;
   running.get(element)?.cancel();
   const a=element.animate(frames,{duration:420,easing:ease,...options});
   active.add(a);running.set(element,a);
   const done=()=>{active.delete(a);if(running.get(element)===a)running.delete(element);};
-  a.finished.then(done,done);
+  a.finished.then(done,done);return a;
  }
- function enter(element,delay=0){
-  animate(element,[{opacity:.35,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{delay,duration:480});
+ function enter(element,delay=0,direction=0){
+  const start=direction?`translate3d(${direction*42}px,8px,0)`:'translate3d(0,26px,0)';
+  return animate(element,[{opacity:.2,transform:start},{opacity:1,transform:'translate3d(0,0,0)'}],{delay,duration:480});
+ }
+ function tap(element,event){
+  if(preference.matches)return;
+  animate(element,[{transform:'scale(1)'},{transform:'scale(.955)',offset:.32},{transform:'scale(1.015)',offset:.76},{transform:'scale(1)'}],{duration:290});
+  // A separate visual-only layer never changes the button's children or label.
+  const rect=element.getBoundingClientRect();if(!rect.width||!rect.height)return;
+  const ring=document.createElement('span');ring.className='touch-ring';ring.setAttribute('aria-hidden','true');
+  ring.style.left=((event.detail?event.clientX:rect.left+rect.width/2))+'px';
+  ring.style.top=((event.detail?event.clientY:rect.top+rect.height/2))+'px';
+  document.body.appendChild(ring);celebrations.add(ring);
+  const a=animate(ring,[{opacity:.6,transform:'translate(-50%,-50%) scale(.3)'},{opacity:0,transform:'translate(-50%,-50%) scale(3.3)'}],{duration:430});
+  const remove=()=>{ring.remove();celebrations.delete(ring);};if(a)a.finished.then(remove,remove);else remove();
+ }
+ function celebrate(type){
+  if(preference.matches||document.hidden||document.querySelector('#broadcastLayer:not([hidden])'))return;
+  const letter=document.querySelector('#revealOv .big');
+  const target=type==='letter'?letter:document.querySelector('#screen .stamp,#screen h1');
+  if(target)animate(target,[{transform:'scale(.72) rotate(-5deg)'},{transform:'scale(1.13) rotate(3deg)',offset:.65},{transform:'scale(1) rotate(0deg)'}],{duration:650});
+  if(!['letter','complete','finish'].includes(type))return;
+  const rect=target?.getBoundingClientRect(),x=rect?rect.left+rect.width/2:innerWidth/2;
+  const y=rect?Math.min(rect.top+rect.height/2,innerHeight*.6):innerHeight*.35;
+  const layer=document.createElement('div');layer.className='celebration';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);celebrations.add(layer);
+  const animations=[];
+  for(let i=0;i<(type==='finish'?16:10);i++){
+   const star=document.createElement('i'),angle=i*Math.PI*2/(type==='finish'?16:10),distance=55+(i%3)*24;
+   star.style.left=x+'px';star.style.top=y+'px';star.style.background=['#ffca54','#50d0aa','#f37d9b'][i%3];layer.appendChild(star);
+   const a=animate(star,[{opacity:1,transform:'translate(-50%,-50%) scale(.4)'},{opacity:0,transform:`translate(calc(-50% + ${Math.cos(angle)*distance}px),calc(-50% + ${Math.sin(angle)*distance}px)) rotate(${i*45}deg) scale(1.1)`}],{duration:650+(i%3)*75});
+   if(a)animations.push(a.finished.catch(()=>{}));
+  }
+  Promise.all(animations).then(()=>{layer.remove();celebrations.delete(layer);});
  }
  function boot(){
+  document.documentElement.classList.add('motion-enhanced');
   const bar=document.querySelector('.language-switch');
   const measure=()=>{if(bar)document.documentElement.style.setProperty('--language-height',bar.getBoundingClientRect().height+'px');};
   measure();
   if(bar&&typeof ResizeObserver!=='undefined')new ResizeObserver(measure).observe(bar);
   else addEventListener('resize',measure,{passive:true});
-  // Initial entrance is finite and does not make content depend on JS or motion.
+  // Finite page entrances are visible on touchscreens, not just on hover.
   const home=document.querySelector('.holiday-home .card');
-  if(home){enter(home);[...home.children].slice(0,9).forEach((el,i)=>enter(el,30+i*24));}
-  else document.querySelectorAll('.wrap > header,.christmas-banner').forEach(el=>enter(el));
+  if(home){enter(home);[...home.children].slice(0,9).forEach((el,i)=>enter(el,25+i*28));}
+  else{
+   document.querySelectorAll('.wrap > header,.christmas-banner').forEach(el=>enter(el));
+   document.querySelectorAll('.wrap > .card').forEach((el,i)=>enter(el,Math.min(i*65,195)));
+  }
+  document.addEventListener('click',event=>{
+   if(!event.isTrusted)return;
+   const target=event.target instanceof Element?event.target.closest('button,a.btn,summary,.teamcard'):null;
+   if(!target||target.matches(':disabled,[aria-disabled="true"]'))return;
+   if(target.closest('nav.bot')){
+    const current=document.querySelector('nav.bot button.on');
+    navigationHint={at:performance.now(),direction:current&&target!==current?(target.getBoundingClientRect().left>current.getBoundingClientRect().left?1:-1):0};
+   }
+   tap(target,event);
+  },true);
   const screen=document.getElementById('screen');
-  const viewKey=()=>{
-   if(!screen)return '';
-   return [screen.querySelector('.stopnum')?.textContent,screen.querySelector('h1,h2')?.textContent,
-    screen.querySelector('.act-badge')?.textContent,screen.querySelector('input')?.id].join('|');
-  };
+  const viewKey=()=>screen?[
+   screen.querySelector('.stopnum')?.textContent,
+   [...screen.querySelectorAll('h1,h2')].slice(0,2).map(e=>e.textContent).join('/'),
+   screen.querySelector('.act-badge')?.textContent,screen.querySelector('input')?.id,
+   screen.querySelector('.qlabel')?.textContent,screen.querySelector('.qtext')?.textContent
+  ].join('|'):'';
   let previous=viewKey();
   if(screen)new MutationObserver(()=>{
-   const next=viewKey();
-   if(next!==previous){previous=next;enter(screen.firstElementChild);}
+   const next=viewKey();if(next===previous)return;previous=next;
+   const direction=performance.now()-navigationHint.at<550?navigationHint.direction:0;
+   enter(screen.firstElementChild,0,direction);
+   const accent=screen.querySelector('.riddle,.gcard,.qtext');
+   if(accent)enter(accent,65,direction);
   }).observe(screen,{childList:true});
   document.addEventListener('arkan:language',()=>{previous=viewKey();measure();});
-  // Polling rebuilds the same screen every few seconds. A semantic key ensures
-  // those refreshes do not replay entrances or continually distract players.
+  // Move the active tab highlight itself, in either LTR or RTL. Buttons retain
+  // their original handlers, labels, focus and hit areas.
+  const nav=document.querySelector('nav.bot');
+  if(nav){
+   const marker=document.createElement('span');marker.className='tab-marker';marker.setAttribute('aria-hidden','true');nav.appendChild(marker);nav.classList.add('motion-nav');
+   const position=()=>{
+    const selected=nav.querySelector('button.on:not([style*="display: none"])');
+    if(!selected||!selected.getBoundingClientRect().width){marker.hidden=true;return;}
+    // Layout metrics ignore the temporary press scale on the selected button.
+    marker.hidden=false;
+    marker.style.width=selected.offsetWidth+'px';marker.style.transform=`translateX(${selected.offsetLeft}px)`;
+   };
+   // Observe buttons only: marker style writes must not trigger this observer.
+   const watcher=new MutationObserver(position);
+   nav.querySelectorAll('button').forEach(b=>watcher.observe(b,{attributes:true,attributeFilter:['class','style']}));
+   if(typeof ResizeObserver!=='undefined')new ResizeObserver(position).observe(nav);
+   document.addEventListener('arkan:language',position);position();
+  }
   const score=document.getElementById('scoreVal');
   if(score){
    let last=score.textContent;
    new MutationObserver(()=>{
     const next=score.textContent;
-    if(next!==last&&Number.isFinite(Number(next))&&Number.isFinite(Number(last))){
-     animate(score,[{transform:'scale(1)',color:'#ffe8a3'},{transform:'scale(1.17)',color:'#fff'},{transform:'scale(1)',color:'#ffe8a3'}],{duration:520});
-    }
+    if(next!==last&&Number.isFinite(Number(next))&&Number.isFinite(Number(last)))animate(score,[{transform:'scale(1)',color:'#ffe8a3'},{transform:'scale(1.2)',color:'#fff'},{transform:'scale(1)',color:'#ffe8a3'}],{duration:520});
     last=next;
    }).observe(score,{subtree:true,childList:true,characterData:true});
   }
-  // Native details retain their keyboard/focus behaviour; only the newly opened
-  // contents animate. No height measurement, timers, or preventDefault needed.
+  // Newly loaded roster/leaderboard rows enter once. Identical polling rebuilds
+  // remain still, rather than replaying an animation every few seconds.
+  for(const id of ['teams','leaderboard','feed']){
+   const list=document.getElementById(id);if(!list)continue;let signature='';
+   const reveal=()=>{
+    const rows=[...list.querySelectorAll(':scope > .team,:scope > .ev')];
+    const next=rows.map(el=>el.querySelector('.name,.tname,.who')?.textContent||'').join('|');
+    if(!next||next===signature)return;signature=next;rows.slice(0,6).forEach((el,i)=>enter(el,i*45));
+   };
+   new MutationObserver(reveal).observe(list,{childList:true});reveal();
+   document.addEventListener('arkan:language',()=>{signature=[...list.querySelectorAll(':scope > .team,:scope > .ev')].map(el=>el.querySelector('.name,.tname,.who')?.textContent||'').join('|');});
+  }
   document.addEventListener('toggle',event=>{
-   const details=event.target;
-   if(details.tagName!=='DETAILS'||!details.open)return;
+   const details=event.target;if(details.tagName!=='DETAILS'||!details.open)return;
    [...details.children].filter(el=>el.tagName!=='SUMMARY').slice(0,8).forEach((el,i)=>enter(el,i*16));
   },true);
   if(typeof IntersectionObserver!=='undefined'){
-   const observer=new IntersectionObserver(entries=>{
-    entries.forEach(entry=>{
-     if(!entry.isIntersecting)return;
-     observer.unobserve(entry.target);
-     // Below-the-fold cards reveal once. Existing visible content is never
-     // pre-hidden, so reduced motion, find-in-page and no-JS remain usable.
-     if(entry.boundingClientRect.top>innerHeight*.75)enter(entry.target);
-    });
-   },{threshold:.06});
+   const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;observer.unobserve(entry.target);
+    if(entry.boundingClientRect.top>innerHeight*.7)enter(entry.target);
+   }),{threshold:.04});
    document.querySelectorAll('.wrap > .card,.grid > .card').forEach(el=>observer.observe(el));
   }
-  const stop=()=>active.forEach(animation=>animation.cancel());
+  document.addEventListener('arkan:feedback',event=>{
+   const {type,key}=event.detail||{};
+   if(key){const id=type+':'+key;if(seen.has(id))return;seen.add(id);if(seen.size>160)seen.delete(seen.values().next().value);}
+   if(['letter','complete','finish'].includes(type))celebrate(type);
+   if(type==='correct')animate(document.querySelector('#screen .qtext'),[{transform:'scale(1)'},{transform:'scale(1.025)'},{transform:'scale(1)'}],{duration:300});
+  });
+  const stop=()=>{active.forEach(animation=>animation.cancel());celebrations.forEach(el=>el.remove());celebrations.clear();};
   const changed=event=>{if(event.matches)stop();};
-  if(preference.addEventListener)preference.addEventListener('change',changed);
-  else preference.addListener?.(changed);
+  if(preference.addEventListener)preference.addEventListener('change',changed);else preference.addListener?.(changed);
   addEventListener('pagehide',stop);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   document.documentElement.dataset.motion='ready';
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
