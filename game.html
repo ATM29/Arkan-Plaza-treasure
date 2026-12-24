@@ -115,6 +115,9 @@
   @media print{nav.bot,header.top{display:none}}
 </style>
 <link rel="stylesheet" href="christmas.css" />
+<script src="i18n-data.js"></script>
+<script src="i18n.js" defer></script>
+<link rel="stylesheet" href="i18n.css" />
 </head>
 <body>
 
@@ -1148,10 +1151,19 @@ let lastData='',loadGeneration=0;
 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function verbatim(s){return `<span translate="no" dir="auto">${esc(s)}</span>`;}
 function showMsg(t,kind){const m=$('msg');m.className='msg show '+(kind||'ok');m.textContent=t;
   if(kind!=='err')setTimeout(()=>{m.className='msg';},5000);}
-function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  .replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim().replace(/^the /,'');}
+// Preserve Latin answers and accept Arabic spelling, diacritics and keyboard variants.
+function norm(s){return String(s||'').toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g,'')
+  .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+  .replace(/[٠-٩۰-۹]/g,d=>String((d.charCodeAt(0)-(d<='٩'?0x660:0x6f0))))
+  .replace(/[^a-z0-9\u0621-\u063a\u0641-\u064a\s]/g,' ').replace(/\s+/g,' ').trim().replace(/^the /,'');}
+function arabicAnswers(){return typeof ArkanLocales==='undefined'?{}:ArkanLocales.answers;}
+function matchesArabicVenue(n,answer){return !!answer&&(arabicAnswers().venues?.[n-1]||[]).some(a=>norm(a)===answer);}
+function matchesArabicQuestion(q,answer){return !!answer&&(arabicAnswers().questions?.[q]||[]).some(a=>norm(a)===answer);}
+function matchesFinale(answer){return answer===FINAL_WORDS||!!answer&&(arabicAnswers().finale||[]).some(a=>norm(a)===answer);}
 function team(){return S.teams.find(t=>t.id===S.team);}
 function releaseTime(){const st=S.settings.hunt_started_at;if(!st)return null;
   return new Date(st).getTime();}
@@ -1358,7 +1370,7 @@ function renderRiddle(st){
       <div class="row" style="margin-top:8px">
         <button class="btn ghost small" onclick="useHint(${st.n})">❄️ Snowflake hint ${hints>0?'(free)':'(−2)'}</button>
       </div>
-      ${S.hintMsg?`<div class="msg show info">${esc(S.hintMsg)}</div>`:''}
+      ${S.hintMsg?`<div class="msg show info" data-hint-stop="${S.hintStop||st.n}">${esc(S.hintMsg)}</div>`:''}
     </div>
     <div class="msg" id="playMsg"></div>
     <p class="tiny" style="margin-top:10px">💡 Say it out loud first — the riddle knows. Stuck? Ask a shop, a pigeon, or your fellow explorers. (No Googling! −3)</p>
@@ -1378,7 +1390,7 @@ async function submitAnswer(n){
   if(!normalPlayAllowed())return;
   const st=STOPS[n-1];const raw=$('ansIn').value;const na=norm(raw);
   if(!na){pmsg('Type an answer first — the mischievous elf is watching.','err');return;}
-  const ok=st.ans.some(a=>{const x=norm(a);return x&&((na.length>=4&&x.includes(na))||(x.length>=4&&na.includes(x)));});
+  const ok=st.ans.some(a=>{const x=norm(a);return x&&((na.length>=4&&x.includes(na))||(x.length>=4&&na.includes(x)));})||matchesArabicVenue(n,na);
   const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===n);
   if(!ok){
     S.wrongN++;
@@ -1427,7 +1439,7 @@ function renderDare(st){
   const level=chosenDareLevel(st,pr),locked=!!(pr&&(pr.dare_choice_locked||pr.dare_legacy));
   $('screen').innerHTML=`
   <div class="card">
-    ${pr&&pr.host_status==='denied'?`<div class="msg show err" style="margin-bottom:8px">❌ Host: ${esc(pr.host_comment||'That proof didn\'t pass — try again.')}</div>`:''}
+    ${pr&&pr.host_status==='denied'?`<div class="msg show err" style="margin-bottom:8px">❌ Host: ${pr.host_comment?verbatim(pr.host_comment):'That proof didn\'t pass — try again.'}</div>`:''}
     <span class="act-badge ${st.tier===2?'a2':''}">${st.tier===2?'ACT II · CHRISTMAS CHEER':'ACT I · DARE'}</span>
     <div style="display:flex;align-items:center;gap:10px"><span class="stopnum">${routePosition(st.n)}</span>
     <b style="font-size:14px;color:#5a4a32">${esc(routeLabel(st.n))}<br/>${esc(st.loc)}</b></div>
@@ -1570,7 +1582,7 @@ function renderDoneCard(st,n){
     <p><b>${esc(st.loc)}</b></p>
     ${pr?`<p class="tiny">${esc(DARE_LEVELS[(pr.dare_level||1)-1])} · ${pr.host_status==='failed'?'0 dare points':darePoints(st,pr.dare_level||1)+' base dare points'}</p>`:''}
     <p class="tiny">Letter <b>${st.letter}</b> in Santa’s gift sack · ${pr&&pr.host_status==='failed'?'dare failed, zero dare points; riddle points kept':'points banked'}</p>
-    ${pr&&pr.host_comment?`<p class="tiny" style="color:#2e7d5b;font-weight:700">💬 Host: “${esc(pr.host_comment)}”</p>`:''}
+    ${pr&&pr.host_comment?`<p class="tiny" style="color:#2e7d5b;font-weight:700">💬 Host: “${verbatim(pr.host_comment)}”</p>`:''}
     ${progressNote()}
     ${activeStop()!==0?`<button class="btn main" onclick="S.justDone=null;S.playView='riddle';render()">Continue your crew’s path → ❄️</button>`:
       `<button class="btn gold" onclick="S.justDone=null;render()">All stops done — go to the finale 🏁</button>`}
@@ -1578,7 +1590,7 @@ function renderDoneCard(st,n){
 }
 async function useHint(n){
   if(!normalPlayAllowed())return;
-  const st=STOPS[n-1];const canon=norm(st.ans[0]).replace(/\s/g,'');
+  const st=STOPS[n-1];S.hintStop=n;const canon=norm(st.ans[0]).replace(/\s/g,'');
   const clue=`❄️ Clue: starts with "${canon[0].toUpperCase()}" · ${canon.length} letters`;
   if(S.meta&&S.meta.free_hints_left>0){
     await c.from('game_meta').update({free_hints_left:S.meta.free_hints_left-1,updated_at:new Date().toISOString()})
@@ -1672,7 +1684,7 @@ async function answerSphinx(){
   const idx=+(localStorage.getItem(workshopRiddleKey())||'0');const r=workshopQuestions('riddle')[idx];
   if(!r){renderSphinx();return;}
   const na=norm($('sqIn').value);
-  const ok=r.a.some(a=>{const x=norm(a);return na===x||(x.includes(na)&&na.length>=3)||(na.includes(x)&&x.length>=3);});
+  const ok=matchesArabicQuestion(r.q,na)||r.a.some(a=>{const x=norm(a);return na===x||(x.includes(na)&&na.length>=3)||(na.includes(x)&&x.length>=3);});
   if(!ok){pmsg('The elf jingles a bell. Not quite! Make hand-antlers for 10 seconds and try again.','err');return;}
   completeGauntlet();
 }
@@ -1707,7 +1719,7 @@ function renderQuiz(){
 async function answerQuiz(){
   if(!normalPlayAllowed())return;
   const q=workshopQuestions('quiz')[S.quiz.i];const na=norm($('quizIn').value);
-  const ok=q.a.some(a=>{const x=norm(a);return na===x||x===na||(x.includes(na)&&na.length>=2)||(na.includes(x)&&x.length>=2);});
+  const ok=matchesArabicQuestion(q.q,na)||q.a.some(a=>{const x=norm(a);return na===x||x===na||(x.includes(na)&&na.length>=2)||(na.includes(x)&&x.length>=2);});
   if(ok){S.quiz.correct++;}
   S.quiz.i++;persistWorkshopRuntime();render();
   if(ok)showMsg('✅ Correct!','ok');else showMsg('❌ Wrong — the elves say try the next one.','err');
@@ -1733,7 +1745,7 @@ function renderGauntletPass(meta){
   <div class="card center">
     <div class="stamp">🗺️</div>
     <h1>Act II unlocked</h1>
-    <p>The head elf is impressed. The six Act II venues are live on your crew’s own path — the letters spell <b>GOBLET</b>.</p>
+    <p>The head elf is impressed. The six Act II venues are live on your crew’s own path — the letters spell <b data-puzzle dir="ltr" translate="no">GOBLET</b>.</p>
     <p class="tiny">Workshop time: ${meta.gauntlet_ms!=null?Math.round(meta.gauntlet_ms/1000)+'s':'—'}${meta.gauntlet_ms<120000?' · ⚡ speed bonus!':''}</p>
     ${progressNote()}
     <button class="btn main" onclick="S.playView='riddle';go('play')">Continue the Christmas trail → ❄️</button>
@@ -1762,7 +1774,7 @@ WALK BACK TO STOP 1! 🎅🎁</div>
 async function claimFinish(){
   if(!normalPlayAllowed())return;
   const na=norm($('finIn').value);
-  if(na!==FINAL_WORDS){pmsg('The mischievous elf scoffs. That is not what the letters spell. (Look at your Letters tab 📋)','err');return;}
+  if(!matchesFinale(na)){pmsg('The mischievous elf scoffs. That is not what the letters spell. (Look at your Letters tab 📋)','err');return;}
   const {data:upd,error:e1}=await c.from('game_meta').update({finished:true,updated_at:new Date().toISOString()})
     .eq('team_id',S.team).eq('finished',false).select();
   if(e1){pmsg('Error: '+e1.message,'err');return;}
@@ -1808,7 +1820,7 @@ function renderLetters(){
   $('screen').innerHTML=`
   <div class="card center">
     <h2>🔤 Letters in your gift sack</h2>
-    ${S.progress.filter(p=>p.team_id===S.team&&p.host_status==='failed').map(p=>`<p class="tiny">❌ ${esc(routeLabel(p.stop_number))}: dare closed after three rejected attempts, 0 dare points. Letter released so you can continue.${p.host_comment?` Host: ${esc(p.host_comment)}`:''}</p>`).join('')}
+    ${S.progress.filter(p=>p.team_id===S.team&&p.host_status==='failed').map(p=>`<p class="tiny">❌ ${esc(routeLabel(p.stop_number))}: dare closed after three rejected attempts, 0 dare points. Letter released so you can continue.${p.host_comment?` Host: ${verbatim(p.host_comment)}`:''}</p>`).join('')}
     <div class="letters">${boxes}</div>
     ${done>=12?`<div class="words"><span class="gapw">GOLDEN</span><span class="gapw">GELATO</span>${done>=18?'<span class="gapw">GOBLET</span>':''}</div>`:
       `<p class="tiny">Collect all 18 to spell Santa’s missing Christmas treat…</p>`}
@@ -1848,7 +1860,7 @@ function renderMissions(){
     ${MISSIONS.map(m=>{const p=missionRow(m.id);return `<button class="btn ghost" onclick="selectMission(${m.id})">${esc(m.title)} · ${p?p.host_status+' ('+(p.dare_rejections||0)+'/3 rejections)':'not submitted'}</button>`;}).join('')}
     <button class="btn main" onclick="S.missionPick=null;S.photo=null;S.mediaType=null;S.mediaStop=null;go('play')">Back to my trail →</button></div>
     ${pick?`<div class="card"><h2>${esc(pick.title)}</h2><p>${esc(pick.body)}</p>
-      ${pr&&pr.host_comment?`<p class="tiny">Host: ${esc(pr.host_comment)}</p>`:''}
+      ${pr&&pr.host_comment?`<p class="tiny">Host: ${verbatim(pr.host_comment)}</p>`:''}
       ${pr&&['approved','failed','pending'].includes(pr.host_status)?`<p><b>${pr.host_status==='approved'?'+3 points awarded':pr.host_status==='failed'?'Closed — zero mission points':'Awaiting host review. You can keep playing.'}</b></p>`:finished()?'<p>New mission submissions close when you finish the hunt.</p>':`
       <p class="tiny">${retriesLeft(pr)} submissions remaining.</p>
       <input id="missionFile" type="file" accept="image/*,video/*" onchange="captureMission(event)" />
@@ -1941,7 +1953,7 @@ function renderHost(){
     <h2>🗺️ Christmas crew paths</h2>
     <p class="tiny">Venue update: #9 Starbucks · #10 Gourmet Egypt · #15 Specialty Būn (Market Street). <a href="VENUE-AUDIT.md" target="_blank" rel="noopener">Venue evidence &amp; event-day checks →</a></p>
     <p class="tiny">All start together. Numbers are venue IDs, not clue positions. The workshop follows each crew’s first 12 clues; the fountain finale is shared.</p>
-    ${S.teams.map(t=>`<p class="tiny"><b>${esc(t.name)}</b><br/>${routeFor(t.id).slice(0,12).join(' → ')} → 🎁 Workshop → ${routeFor(t.id).slice(12).join(' → ')} → Fountain</p>`).join('')}
+    ${S.teams.map(t=>`<p class="tiny" dir="ltr"><b>${esc(t.name)}</b><br/>${routeFor(t.id).slice(0,12).join(' → ')} → 🎁 Workshop → ${routeFor(t.id).slice(12).join(' → ')} → Fountain</p>`).join('')}
     <h2>📸 Christmas dare proof review</h2>
     <p class="tiny">Each stop offers Cheeky / Ridiculous / Absolutely Shameless: +5/+10/+15 in Act I; +8/+13/+18 in Act II. One choice locks on first submission; original attempt + two retries. Third rejection closes only that dare, earns no dare/Double/creativity points, and releases its letter. Retakes and upload failures do not use a chance. Base dare/Double/Nice List awards are automatic on approval; do not add them again in Quick points.</p>
     <div id="reviewList"><div class="loading">Loading…</div></div>
@@ -1988,7 +2000,7 @@ function renderReview(){
   if(hist.length){
     html+='<h2 style="font-size:15px;margin-top:14px">📜 Recently reviewed</h2>';
     hist.forEach(p=>{
-      html+=`<p class="tiny">${p.host_status==='approved'?'✅':'❌'} <b>${esc(tname(p.team_id))}</b> · ${esc(routeLabel(p.stop_number,p.team_id))} · ${esc(DARE_LEVELS[(p.dare_level||1)-1])} · ${p.host_status==='failed'?'CLOSED · 0 dare points':(p.dare_rejections||0)+' rejections'}${p.host_comment?` — “${esc(p.host_comment)}”`:''}</p>`;
+      html+=`<p class="tiny">${p.host_status==='approved'?'✅':'❌'} <b>${esc(tname(p.team_id))}</b> · ${esc(routeLabel(p.stop_number,p.team_id))} · ${esc(DARE_LEVELS[(p.dare_level||1)-1])} · ${p.host_status==='failed'?'CLOSED · 0 dare points':(p.dare_rejections||0)+' rejections'}${p.host_comment?` — “${verbatim(p.host_comment)}”`:''}</p>`;
     });
   }
   el.innerHTML=html;
@@ -2146,15 +2158,15 @@ function syncBroadcastOverlay(){
   el.hidden=false;
   el.innerHTML=`<div class="card" style="max-width:640px;margin:0 auto;color:var(--ink)">
     <span class="act-badge">🚨 SANTA’S EMERGENCY BROADCAST</span>
-    <h1 id="broadcastTitle" tabindex="-1">${esc(b.title)}</h1>
+    <h1 id="broadcastTitle" tabindex="-1">${verbatim(b.title)}</h1>
     <p><b>Stop somewhere safe.</b> The normal hunt is paused for every crew. Your current clue, captured dare proof and remaining attempts are preserved.</p>
     ${mediaMarkup(b.video_url,'video','Host announcement')}
     <h2>Your hosts’ special request · +${b.points} points</h2>
-    <p style="white-space:pre-wrap">${esc(b.instructions)}</p>
+    <p style="white-space:pre-wrap">${verbatim(b.instructions)}</p>
     <p class="tiny">Every crew can earn these points, not just the fastest. Santa’s Double does not apply. Participation is optional; no unsafe tasks or pressure to involve strangers.</p>
     <p id="broadcastCountdown" class="tiny">${b.deadline_at?'Time remaining: '+broadcastRemaining(b):'No time limit — the host will resume the hunt.'}</p>
     <p><b>${esc(broadcastStatus(r,b))}</b></p>
-    ${r&&r.host_comment?`<p class="msg show err">Host: ${esc(r.host_comment)}</p>`:''}
+    ${r&&r.host_comment?`<p class="msg show err">Host: ${verbatim(r.host_comment)}</p>`:''}
     ${canSubmit?`<p class="tiny">${retriesLeft(r)} submissions remaining: original attempt plus two retries. Only rejection uses a chance. New submissions/retries close when the host resumes or the deadline passes; pending proofs can still be reviewed later.</p>
       <label>Response photo or video <input type="file" id="broadcastFile" accept="image/*,video/*" onchange="captureBroadcastProof(event,'${b.id}')" /></label>
       <div id="broadcastPreview"></div>
@@ -2209,7 +2221,7 @@ async function declineBroadcast(id){
   if(result.error){$('broadcastMsg').textContent=result.error.message;return;}await loadAll();
 }
 function renderBroadcastHistory(){
-  $('screen').innerHTML=`<div class="card"><h2>📹 Host requests &amp; results</h2><button class="btn main" onclick="go('play')">Back to my trail</button>${(S.broadcasts||[]).filter(b=>b.state!=='draft').slice().reverse().map(b=>{const r=broadcastResponse(b.id);return `<article class="card"><h3>${esc(b.title)} · +${b.points}</h3><p style="white-space:pre-wrap">${esc(b.instructions)}</p><details><summary>Replay hosts’ video</summary>${mediaMarkup(b.video_url,'video')}</details><p>${esc(broadcastStatus(r,b))}</p>${r&&r.host_comment?`<p>Host: ${esc(r.host_comment)}</p>`:''}</article>`;}).join('')||'<p>No host requests yet.</p>'}</div>`;
+  $('screen').innerHTML=`<div class="card"><h2>📹 Host requests &amp; results</h2><button class="btn main" onclick="go('play')">Back to my trail</button>${(S.broadcasts||[]).filter(b=>b.state!=='draft').slice().reverse().map(b=>{const r=broadcastResponse(b.id);return `<article class="card"><h3>${verbatim(b.title)} · +${b.points}</h3><p style="white-space:pre-wrap">${verbatim(b.instructions)}</p><details><summary>Replay hosts’ video</summary>${mediaMarkup(b.video_url,'video')}</details><p>${esc(broadcastStatus(r,b))}</p>${r&&r.host_comment?`<p>Host: ${verbatim(r.host_comment)}</p>`:''}</article>`;}).join('')||'<p>No host requests yet.</p>'}</div>`;
 }
 function hostBroadcastDraft(){return S.hostBroadcastDraft||(S.hostBroadcastDraft={title:'',instructions:'',points:'10',minutes:'5'});}
 function setBroadcastDraft(field,value){hostBroadcastDraft()[field]=value;}
@@ -2225,20 +2237,20 @@ function renderHostBroadcastPanel(){
   const d=hostBroadcastDraft(),all=S.broadcasts||[],active=currentBroadcast(),drafts=all.filter(b=>b.state==='draft');
   el.innerHTML=`<section class="card broadcast-panel"><h2>🚨 Santa’s Emergency Broadcast</h2>
     <p class="tiny">Upload a recorded host video, add written instructions and choose bonus points. Save a draft first, then launch it for all crews. Launch pauses normal play; host proof review remains available. Record a short, consent-based request and never ask crews to stop in an unsafe place.</p>
-    ${active?`<div class="msg show info"><b>LIVE: ${esc(active.title)}</b> · +${active.points} per approved crew · ${active.deadline_at?'closes '+new Date(active.deadline_at).toLocaleTimeString():'until you resume'}<button class="btn danger" onclick="endBroadcast('${active.id}')">End Broadcast &amp; Resume Hunt</button></div>`:'<p class="tiny">No active broadcast. Expired requests automatically stop pausing play.</p>'}
+    ${active?`<div class="msg show info"><b>LIVE: ${verbatim(active.title)}</b> · +${active.points} per approved crew · ${active.deadline_at?'closes '+new Date(active.deadline_at).toLocaleTimeString():'until you resume'}<button class="btn danger" onclick="endBroadcast('${active.id}')">End Broadcast &amp; Resume Hunt</button></div>`:'<p class="tiny">No active broadcast. Expired requests automatically stop pausing play.</p>'}
     <details ${drafts.length?'':'open'}><summary>Prepare a new video request</summary>
     <label>Title <input id="bcTitle" type="text" maxlength="120" value="${esc(d.title)}" oninput="setBroadcastDraft('title',this.value)" /></label>
     <label>Written instructions / acceptance checklist <textarea id="bcInstructions" maxlength="3000" rows="5" style="width:100%;font:inherit;padding:10px" oninput="setBroadcastDraft('instructions',this.value)">${esc(d.instructions)}</textarea></label>
     <label>Bonus points (1–100) <input id="bcPoints" type="number" min="1" max="100" value="${esc(d.points)}" oninput="setBroadcastDraft('points',this.value)" /></label>
     <label>Minutes after launch (1–60; leave blank for no time limit) <input id="bcMinutes" type="number" min="1" max="60" value="${esc(d.minutes)}" oninput="setBroadcastDraft('minutes',this.value)" /></label>
     <label>Recorded host video <input id="bcVideo" type="file" accept="video/*" onchange="captureHostBroadcast(event)" /></label>
-    ${S.hostBroadcastMedia?`<p class="tiny">Selected: ${esc(S.hostBroadcastMedia.name)}</p>${mediaMarkup(S.hostBroadcastMedia.url,'video')}`:''}
+    ${S.hostBroadcastMedia?`<p class="tiny">Selected: ${verbatim(S.hostBroadcastMedia.name)}</p>${mediaMarkup(S.hostBroadcastMedia.url,'video')}`:''}
     <button class="btn gold" id="saveBroadcast" onclick="saveBroadcastDraft()" ${S.savingBroadcast?'disabled':''}>${S.savingBroadcast?'Uploading & saving…':'Save Video Request as Draft'}</button>
     <p class="tiny">Saving does not interrupt players. Keep this tab open while uploading; save before refreshing.</p></details>
-    ${drafts.map(b=>`<div class="card"><h3>Draft: ${esc(b.title)}</h3><p style="white-space:pre-wrap">${esc(b.instructions)}</p><p>+${b.points} per crew · ${b.duration_seconds?b.duration_seconds/60+' minutes':'no time limit'}</p><details><summary>Preview saved video</summary>${mediaMarkup(b.video_url,'video')}</details><button class="btn main" onclick="launchBroadcast('${b.id}')" ${active?'disabled':''}>📹 Broadcast &amp; Pause Hunt</button></div>`).join('')}
+    ${drafts.map(b=>`<div class="card"><h3>Draft: ${verbatim(b.title)}</h3><p style="white-space:pre-wrap">${verbatim(b.instructions)}</p><p>+${b.points} per crew · ${b.duration_seconds?b.duration_seconds/60+' minutes':'no time limit'}</p><details><summary>Preview saved video</summary>${mediaMarkup(b.video_url,'video')}</details><button class="btn main" onclick="launchBroadcast('${b.id}')" ${active?'disabled':''}>📹 Broadcast &amp; Pause Hunt</button></div>`).join('')}
     <h3>Broadcast response review</h3><p class="tiny">+points are automatic, once per crew; never doubled. Each request: original proof + two retries while open. Third rejection closes only this request for that crew. Declining costs nothing. New submissions/retries close on resume/deadline, but already-pending proof can still be reviewed afterward. Do not award these points again in Quick points.</p>
-    ${(S.broadcastResponses||[]).filter(r=>r.host_status==='pending').map(r=>{const b=all.find(b=>b.id===r.broadcast_id),key='bcr_'+r.broadcast_id+'_'+r.team_id;return !b?'':`<article class="card"><h3>${esc(S.teams.find(t=>t.id===r.team_id)?.name||r.team_id)} · ${esc(b.title)}</h3><p>+${b.points} if accepted · attempt ${(r.dare_rejections||0)+1}/3 · ${broadcastOpen(b)?'request open':'request closed; review still allowed'}</p><p style="white-space:pre-wrap">${esc(b.instructions)}</p>${mediaMarkup(r.media_url,r.media_type)}<input id="${key}" type="text" placeholder="Feedback (required to reject)" value="${esc(S.drafts&&S.drafts[key]||'')}" oninput="S.drafts=S.drafts||{};S.drafts['${key}']=this.value" /><button class="btn main" onclick="reviewBroadcast('${r.broadcast_id}','${r.team_id}',true,'${esc(r.submitted_at)}')">✅ Accept +${b.points}</button><button class="btn danger" onclick="reviewBroadcast('${r.broadcast_id}','${r.team_id}',false,'${esc(r.submitted_at)}')">❌ Reject${r.dare_rejections>=2?' — final attempt':''}</button></article>`;}).join('')||'<p class="tiny">No broadcast proofs awaiting review.</p>'}
-    ${all.filter(b=>b.state!=='draft').slice().reverse().map(b=>`<details><summary>${esc(b.title)} · ${broadcastOpen(b)?'LIVE':'closed'} · +${b.points}</summary>${S.teams.map(t=>{const r=broadcastResponse(b.id,t.id);return `<p class="tiny"><b>${esc(t.name)}</b>: ${r?esc(r.host_status)+' · '+(r.dare_rejections||0)+'/3 rejections':'not responded'}${r&&r.host_comment?' — '+esc(r.host_comment):''}</p>`;}).join('')}${b.state==='active'?`<button class="btn ghost small" onclick="endBroadcast('${b.id}')">End / clear expired broadcast</button>`:''}</details>`).join('')}
+    ${(S.broadcastResponses||[]).filter(r=>r.host_status==='pending').map(r=>{const b=all.find(b=>b.id===r.broadcast_id),key='bcr_'+r.broadcast_id+'_'+r.team_id;return !b?'':`<article class="card"><h3>${esc(S.teams.find(t=>t.id===r.team_id)?.name||r.team_id)} · ${verbatim(b.title)}</h3><p>+${b.points} if accepted · attempt ${(r.dare_rejections||0)+1}/3 · ${broadcastOpen(b)?'request open':'request closed; review still allowed'}</p><p style="white-space:pre-wrap">${verbatim(b.instructions)}</p>${mediaMarkup(r.media_url,r.media_type)}<input id="${key}" type="text" placeholder="Feedback (required to reject)" value="${esc(S.drafts&&S.drafts[key]||'')}" oninput="S.drafts=S.drafts||{};S.drafts['${key}']=this.value" /><button class="btn main" onclick="reviewBroadcast('${r.broadcast_id}','${r.team_id}',true,'${esc(r.submitted_at)}')">✅ Accept +${b.points}</button><button class="btn danger" onclick="reviewBroadcast('${r.broadcast_id}','${r.team_id}',false,'${esc(r.submitted_at)}')">❌ Reject${r.dare_rejections>=2?' — final attempt':''}</button></article>`;}).join('')||'<p class="tiny">No broadcast proofs awaiting review.</p>'}
+    ${all.filter(b=>b.state!=='draft').slice().reverse().map(b=>`<details><summary>${verbatim(b.title)} · ${broadcastOpen(b)?'LIVE':'closed'} · +${b.points}</summary>${S.teams.map(t=>{const r=broadcastResponse(b.id,t.id);return `<p class="tiny"><b>${esc(t.name)}</b>: ${r?esc(r.host_status)+' · '+(r.dare_rejections||0)+'/3 rejections':'not responded'}${r&&r.host_comment?' — '+esc(r.host_comment):''}</p>`;}).join('')}${b.state==='active'?`<button class="btn ghost small" onclick="endBroadcast('${b.id}')">End / clear expired broadcast</button>`:''}</details>`).join('')}
   </section>`;
 }
 async function saveBroadcastDraft(){

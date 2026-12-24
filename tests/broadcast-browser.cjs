@@ -39,7 +39,7 @@ const mockScript=`window.supabase={createClient:()=>({from(table){const q={table
    if(p.startsWith('/media/')){const f=files.get(p.slice(7));return r.fulfill({status:f?200:404,contentType:f?.type||'text/plain',body:f?.bytes||''});}
    const f=['/play','/host'].includes(p)?'game.html':p.slice(1);
    if(!fs.existsSync(f))return r.fulfill({status:404,body:'Not found'});
-   await r.fulfill({contentType:f.endsWith('.css')?'text/css':f.endsWith('.svg')?'image/svg+xml':'text/html',body:fs.readFileSync(f)});
+   await r.fulfill({contentType:f.endsWith('.js')?'application/javascript':f.endsWith('.css')?'text/css':f.endsWith('.svg')?'image/svg+xml':'text/html',body:fs.readFileSync(f)});
   });
   async function open(team,route){
    const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());

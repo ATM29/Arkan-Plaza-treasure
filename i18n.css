@@ -1,0 +1,25 @@
+/* Native system fonts keep Arabic usable without external font downloads. */
+.language-switch{position:sticky;top:0;z-index:10001;display:flex;justify-content:center;gap:6px;padding:7px 12px;background:#153f30;direction:ltr;box-shadow:0 1px 5px #0003}
+.language-switch button{font:700 14px Tahoma,"Segoe UI",sans-serif;min-height:36px;min-width:88px;padding:6px 14px;border:1px solid #d9bf76;border-radius:20px;background:transparent;color:#fff;cursor:pointer}
+.language-switch button[aria-pressed="true"]{background:#f3d27a;color:#153f30}
+.language-switch button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+html[lang="ar"] body,html[lang="ar"] input,html[lang="ar"] button,html[lang="ar"] select,html[lang="ar"] textarea{font-family:Tahoma,"Segoe UI",Arial,sans-serif;letter-spacing:normal}
+html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3,html[lang="ar"] .riddle{font-family:Tahoma,"Segoe UI",Arial,sans-serif;letter-spacing:normal;font-style:normal;line-height:1.65}
+html[dir="rtl"] .card:not(.center):not(.holiday-home .card),html[dir="rtl"] th,html[dir="rtl"] td{text-align:start}
+html[dir="rtl"] ol,html[dir="rtl"] ul{padding-inline-start:24px;padding-inline-end:0}
+html[dir="rtl"] input:not([type="number"]):not([type="password"]),html[dir="rtl"] textarea{text-align:start}
+/* These are fixed English puzzle slots, not a mirrored Arabic word puzzle. */
+.letters,.timer,.countdown,.lbox,.ltr,[data-puzzle],input[type="password"],input[type="number"]{direction:ltr;unicode-bidi:isolate}
+html[dir="rtl"] .letters{flex-direction:row}
+html[dir="rtl"] .team .accent{left:auto;right:0}
+html[dir="rtl"] .team .rank,html[dir="rtl"] .team .count{right:auto;left:10px}
+html[dir="rtl"] .team .row1{padding-left:0;padding-right:6px}
+html[dir="rtl"] .team .name,html[dir="rtl"] .team .tname{padding-inline-end:28px}
+html[dir="rtl"] .riddle{white-space:pre-line}
+#broadcastLayer{padding-top:72px!important}
+.reveal{padding-top:62px}
+/* Long Arabic labels and native file controls must fit narrow phones. */
+input[type="file"],select,button{max-width:100%}
+.card,.team,.row1{min-width:0;overflow-wrap:anywhere}
+.words{direction:ltr;unicode-bidi:isolate;flex-wrap:wrap;gap:10px 16px;font-size:clamp(14px,4.4vw,20px)}
+.words .gapw{direction:ltr;unicode-bidi:isolate}

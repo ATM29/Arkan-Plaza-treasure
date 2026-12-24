@@ -143,3 +143,40 @@ This remains a trusted-group game with the existing client-side host PIN, not au
 ### Clear test players when resetting
 
 In `/host`, unlock mission control and scroll to **Reset the whole game**. Leave **Also remove all joined players** unchecked to keep the roster (the default), or check it to delete every joined player as part of the reset. The confirmation explicitly warns when players will be removed. Removing players also unlocks the roster so everyone can join again; all five Christmas crews remain. Reset also clears secret mission submissions, broadcasts, scores and progress. This is permanent—do not check the option if you want to keep real players. No reset is performed just by installing this update.
+
+## Arabic and English / العربية والإنجليزي
+
+Use **العربية | English** at the top of the home, join, game, host, scoreboard or host-guide page. The browser remembers the choice on that device, including across pages and refreshes. With no saved preference, Arabic-language browsers start in Arabic; other browsers keep English. Different teammates may use different languages on the same shared crew.
+
+Arabic uses clear Egyptian phrasing and right-to-left layout. All 18 clues, 54 dare titles/checklists, safety rules, hints, workshop cards/questions, secret missions, review states and built-in host/broadcast controls have authored translations. English remains the source and is unchanged. Switching updates text and layout **without reloading/rerendering the game**, so typed answers, captured media, file inputs, selected dare, workshop clock and progress stay intact. It never writes to Supabase.
+
+- Venue/workshop answers accept English or the Arabic aliases in `locales/answers.json`, regardless of the selected language. Arabic diacritics, tatweel, alef/yaa/taa-marbuta variants and Arabic/Persian digits are normalized. Short/blank inputs do not automatically match.
+- Arabic hints use the first letter and letter count of the primary Arabic venue spelling; English hints retain the original English spelling. Hint charges/free allowances are unchanged.
+- Puzzle slots and **GOLDEN GELATO GOBLET** remain English and left-to-right. The Arabic finale explains the meaning and accepts **كاس الجيلاتو الذهبي** and its listed full spelling variants. Scores, IDs, routes, letters, retry counts and database contracts are unchanged.
+- Player names and custom host instructions, feedback and videos are not machine-translated. Hosts should write/record requests in the language(s) their group understands. Unrecognized infrastructure/network errors may still come from the service in English.
+- No database migration or game reset is needed. Deploy all language assets with the HTML and refresh existing tabs once to load the update. Keep `PIN`/`RESET` values literal; language switching does not change them.
+
+### Maintaining translations
+
+`locales/ar.json` is the reviewed English-text → Arabic dictionary (including numbered template placeholders). `locales/answers.json` contains accepted answers separately from presentation. `i18n.js` localizes existing/new DOM text and accessibility labels, preserves original English for reversal, and handles native dialog messages. `translate="no"` protects user-authored content and fixed puzzle strings. Contextual hint labels carry only their canonical venue ID; no localized strings are written back to gameplay tables.
+
+After editing English gameplay content, update its matching Arabic dictionary entries and answer aliases, then regenerate:
+
+```sh
+node scripts/generate-locales.cjs
+node scripts/generate-guide.cjs
+node scripts/generate-locales.cjs --check
+node tests/i18n.cjs
+node tests/christmas.cjs
+node tests/reset-game.cjs
+```
+
+`i18n-data.js` and `arkan-treasure-hunt.html` are generated files; don't edit them by hand. The language dictionary is a local static asset, not a remote translation service. Browser regression tests use intercepted URLs and an in-memory backend, never the live event:
+
+```sh
+npm install --prefix .cache playwright-core @sparticuz/chromium --no-audit --no-fund
+node tests/i18n-browser.cjs
+node tests/broadcast-browser.cjs
+```
+
+Both browser suites cover 320px, 390px and desktop widths. Chromium may require system libraries; use a compatible browser environment or the library bundle shipped with the Chromium package. Language tests cover Arabic scoring, answer/media retention, workshop timing, broadcasts, custom-text preservation, dialogs, preference persistence, and RTL/LTR puzzle layout.
