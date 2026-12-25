@@ -62,6 +62,6 @@ const {PGlite}=require('../.cache/node_modules/@electric-sql/pglite');
  await sql('reset role;');
  await eq('select sum(points)::int points from score_events',[{points:42}]);
  await eq("select count(*)::int n from teams",[{n:5}]);
- assert.ok(schema.endsWith(migration));checks++;
+ assert.ok(schema.includes(migration));checks++;
  await db.close();console.log(`PASS: ${checks} Christmas album database checks; archive, retries, backfill, RLS/PIN, auto/manual publication, reset retention, pagination and unchanged scores.`);
 })().catch(e=>{console.error(e);process.exit(1)});
