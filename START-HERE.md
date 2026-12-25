@@ -333,3 +333,32 @@ These use isolated PostgreSQL/intercepted browser fixtures only. They cover arch
 backfill/idempotence, capture across retries, all proof sources, auto/manual release,
 RLS/PIN checks, reset retention, stable pagination, actual WebM playback, filters,
 English/Arabic RTL, 320/390/1440px screens, safe URLs/labels and network recovery.
+
+
+## Christmas glow & interactive motion
+
+The shared `vivid.css` / `vivid.js` layer adds richer emerald, cranberry and gold
+surfaces, softer depth and finite, touch-first interaction across the site. The
+**Make it snow** button in each page's introduction produces one short decorative
+snow shower; repeated taps replace it instead of stacking effects. In Arabic it
+uses the authored dictionary. Keyboard activation works too. The home illustration
+has gentle depth for a precise mouse only—touch scrolling is never captured.
+
+The reading indicator follows normal scrolling using one scheduled animation
+frame, without scroll hijacking. Guide cards and album memories enter softly as
+they become visible. Album entries use stable media IDs, so translated/filter
+rerenders do not repeatedly animate the same memories. The native album viewer
+gets a short entrance without replacing its video element. Existing tap ripples,
+sliding tabs and opt-in sounds are retained; sound remains off by default.
+
+All motion is presentation-only: no gameplay, scoring, upload, database or route
+changes. Reduced-motion preference cancels active effects and replaces snow with a
+static accent. Effects clean up when leaving/hiding the page; none run forever.
+Snow is suppressed during a host broadcast or playing media. No animation assets,
+remote requests or new runtime dependencies are required. Content stays visible
+without JavaScript, IntersectionObserver or Web Animations support.
+
+Additional intercepted browser checks (320/390px touch, 1440px mouse, English and
+Arabic) live in `tests/christmas-glow-browser.cjs`. They test snow cleanup/repeated
+activation, keyboard input, reduced motion, pointer-only depth, scroll progress,
+retained answers/points, stable gallery identity and uninterrupted WebM playback.
