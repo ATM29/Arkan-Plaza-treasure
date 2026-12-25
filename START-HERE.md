@@ -7,6 +7,7 @@ A phone-first Christmas treasure hunt at **Arkan Plaza**: 12 venue riddles, tier
 - **Players:** https://arkanplaza.vercel.app/play
 - **Hosts:** https://arkanplaza.vercel.app/host — existing PIN: `goblet`
 - **Join a crew:** https://arkanplaza.vercel.app/join.html
+- **Christmas memory album:** https://arkanplaza.vercel.app/album.html
 - **Live scoreboard:** https://arkanplaza.vercel.app/scoreboard.html
 - **Host guide, route and answer key (spoilers):** https://arkanplaza.vercel.app/arkan-treasure-hunt.html
 
@@ -275,3 +276,60 @@ Chromium AudioContexts at 320/390px in both languages. It checks no autoplay,
 trusted-touch activation, real answer/approval cues, duplicate suppression,
 media safety, mute/persistence, narrow-screen controls, Reduced Motion and
 unsupported/blocked-audio fallback. It never connects to the live event.
+
+
+## Christmas memory album
+
+`album.html` (also `/album`) is the English/Arabic, phone-friendly keepsake gallery.
+The home page, scoreboard, player finish screen and unlocked host panel link to it.
+Photos open in a full-screen dialog; videos use native, tap-to-play controls. You can
+filter by crew/type, browse older hunts, open/save the original media and share a
+stable per-album link. Media loads in pages of 60; filters apply to loaded memories.
+Use **Unwrap more memories** to include later submissions. Videos are not downloaded
+into the grid, and closing/changing a memory stops its playback.
+
+### Collection and publication
+
+- Apply `migrations/20261124_christmas_album.sql` **before** deploying the album UI.
+  It is additive, re-runnable, included verbatim in `schema.sql`, and needs no reset.
+- Database triggers snapshot every submitted dare, mission and broadcast-response
+  URL, plus launched host broadcast videos. All submitted attempts are included,
+  even pending/rejected ones. Uploads that never successfully submit and unsent
+  local retakes are not included. The migration backfills currently referenced
+  media; attempts overwritten before installation cannot be reconstructed.
+- Album rows hold stable URL/crew/source snapshots; they do not duplicate binary
+  files. Keep the existing `dare-media` Storage objects: deleting a source object
+  will break its album memory too. Gameplay Reset never deletes these objects.
+- Once every crew in `teams` has a `finishes` row, the current album is published
+  automatically. If fewer than five crews are playing, or the event ends early,
+  open the host album link, enter the existing host PIN, preview the submitted
+  attempts, then **Publish this Christmas album**. Confirm consent before publishing.
+  Publication does **not** stop the hunt, change points, or interrupt pending review.
+  An already-open album page can use **Refresh album** to see its publication/new media.
+- Resetting the hunt archives its album without deleting it. The next start creates
+  a new album. Restarting only the clock does not split the current album. Published
+  albums stay public by link; unpublished ones stay available through host preview.
+- All album writes are server-triggered; clients get read-only table access. The
+  preview/publication RPCs check the existing PIN on the server. The PIN is kept in
+  page memory only, never localStorage or the shared URL. **This is still the existing
+  trusted-group app, not a private-media product:** source proof tables/settings and
+  the Storage bucket already have public/trusted-event access. The album's locked
+  screen is not a new privacy guarantee. Do not submit sensitive media or share
+  outside the consenting group. Administrative removal, if needed, must remove the
+  album entry and underlying Storage object through the project admin; there is no
+  public delete control.
+
+### Album regression tests
+
+With the existing optional `.cache` test dependencies installed:
+
+```sh
+node tests/album-database.cjs
+node tests/mixed-proofs-database.cjs
+LD_LIBRARY_PATH="$PWD/.cache/chrome-libs/lib" node tests/album-browser.cjs
+```
+
+These use isolated PostgreSQL/intercepted browser fixtures only. They cover archive
+backfill/idempotence, capture across retries, all proof sources, auto/manual release,
+RLS/PIN checks, reset retention, stable pagination, actual WebM playback, filters,
+English/Arabic RTL, 320/390/1440px screens, safe URLs/labels and network recovery.

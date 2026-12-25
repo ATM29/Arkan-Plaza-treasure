@@ -20,6 +20,7 @@ const {PGlite}=require('../.cache/node_modules/@electric-sql/pglite');
  const before=await rows('select * from score_events order by id');
  const migration=fs.readFileSync('migrations/20261124_twelve_stop_mixed_proofs.sql','utf8');
  await sql(migration);
+ await sql(fs.readFileSync('migrations/20261124_christmas_album.sql','utf8'));
  assert.deepEqual(await rows('select * from score_events order by id'),before,'Migration never adjusts earned points');checks++;
  await eq("select stop_number,dare_format_version,dare_level,dare_rejections,host_status from stops_progress where team_id='old' order by stop_number",[
   {stop_number:1,dare_format_version:1,dare_level:3,dare_rejections:1,host_status:'denied'},
@@ -56,5 +57,6 @@ const {PGlite}=require('../.cache/node_modules/@electric-sql/pglite');
  const snapshot=await rows('select * from score_events order by id');await sql(migration);
  assert.deepEqual(await rows('select * from score_events order by id'),snapshot,'Repeat migration is non-destructive');checks++;
  await eq("select dare_format_version from stops_progress where team_id='double'",[{dare_format_version:2}],'Repeat keeps new task version');
+ await eq("select count(*)::int n from christmas_album_media where media_url='https://example.test/proof'",[{n:42}],'Album captures all 42 submitted tasks without changing tier points');
  await db.close();console.log(`PASS: ${checks} isolated mixed-photo/video, archive, migration, scoring and retry checks.`);
 })().catch(e=>{console.error(e);process.exit(1)});
