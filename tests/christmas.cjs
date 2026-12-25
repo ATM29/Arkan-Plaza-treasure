@@ -8,13 +8,13 @@ const teams=JSON.parse(fs.readFileSync('data/christmas-teams.json','utf8')).map(
 let checks=0;function ok(v,msg){assert.ok(v,msg);checks++;}
 function harness(pathname='/play',search=''){
  const elements=new Map(),storage=new Map();
- const element=()=>({innerHTML:'',textContent:'',value:'',style:{},dataset:{},children:[],classList:{add(){},remove(){},toggle(){}},appendChild(e){this.children.push(e);},addEventListener(){},remove(){}});
+ const element=()=>({innerHTML:'',textContent:'',value:'',style:{},dataset:{},children:[],classList:{add(){},remove(){},toggle(){}},setAttribute(k,v){this[k]=v;},appendChild(e){this.children.push(e);},addEventListener(){},remove(){}});
  const document={getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},createElement:element,body:element()};
  const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
  const context=vm.createContext({document,localStorage,location:{pathname,search},URLSearchParams,URL,console,Date,setTimeout(){},setInterval(){},clearInterval(){},supabase:{createClient(){return {};}}});
  vm.runInContext(preboot,context);
  const run=s=>vm.runInContext(s,context);context.testTeams=teams;
- run('S.teams=testTeams; S.team=testTeams[0].id; S.meta={free_hints_left:1};');
+ run('S.teams=testTeams; S.team=testTeams[0].id; S.meta={free_hints_left:1};S.settings.hunt_started_at="2026-11-24T12:00:00Z";');
  return{context,run,elements,screen:()=>document.getElementById('screen').innerHTML};
 }
 const h=harness();
@@ -130,7 +130,7 @@ h.run('S.quiz={started:true,i:5,correct:4};renderQuiz()');ok(h.elements.get('gAr
 h.run('S.quiz={started:true,i:5,correct:2};renderQuiz()');ok(h.elements.get('gArea').innerHTML.includes('Try again'),'Quiz retry screen');
 h.run('S.hostMode=false;renderHost()');ok(h.screen().includes('host PIN'),'Host PIN retained');
 h.run('S.hostMode=true;renderHost()');ok(h.screen().includes('Christmas mission control'),'Christmas host panel');
-ok(h.screen().includes('Start the hunt')&&h.screen().includes('Christmas dare proof review'),'Start/review controls retained');
+ok(h.screen().includes('Play story, then start hunt')&&h.screen().includes('Christmas dare proof review'),'Start/review controls retained');
 h.run("go('host')");ok(h.run("S.tab==='play'"),'Player navigation still excludes Host');
 for(const [path,search,mode] of [['/play','','play'],['/host','','host'],['/play.html','','play'],['/host.html','','host'],['/play','?mode=host','play'],['/game.html','?mode=play','play'],['/game.html','?mode=host','host'],['/game.html','','']]){
  const m=harness(path,search);ok(m.run('MODE')===mode,'Mode contract '+path+search);

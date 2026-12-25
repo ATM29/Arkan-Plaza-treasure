@@ -1,4 +1,4 @@
-/* Non-blocking narration: outside the live game screen so polling never replaces
+/* Pre-game narration: outside the live game screen so polling never replaces
    the audio element, transcript state or playback position. */
 .opening-story{max-width:616px;margin:14px auto;padding:0 12px;color:var(--ink)}
 .opening-story[hidden],.opening-story [hidden]{display:none!important}

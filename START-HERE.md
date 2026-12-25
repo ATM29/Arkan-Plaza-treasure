@@ -72,7 +72,7 @@ Names, mascots, festive guides and chants have changed. **Internal team IDs have
 ## Play and host flow
 
 1. Players join a crew on `join.html`. Hosts review/move players and lock the roster before release.
-2. Host opens `/host`, chooses a crew if prompted, unlocks the Host panel and taps **Start the hunt**. Joined players on the join page enter automatically; all five crews start together on different clue paths.
+2. Host opens `/host`, chooses a crew if prompted, unlocks the Host panel and taps **Play story, then start hunt**. Joined players on the Join page enter the story automatically. When the host narration ends, one shared clock starts and all five crews unlock together on different clue paths.
 3. Players follow their crew’s fixed venue order, solve each riddle, choose one of three dare difficulties, and upload the selected photo or video proof showing every requirement. Existing submitted proofs keep their original task/media rules.
 4. Pending proofs wait for host review. Each dare has **one original attempt + two retries**. Approval awards dare points. Rejections require feedback. After the third rejection, that dare closes for **zero dare points** (no extra deduction), riddle points remain earned, its letter releases, and the team continues with other dares. Retakes and failed uploads do not consume chances. Uploaded media and review comments remain available.
 5. After all 6 Act I clues, crews complete one of six Elf Workshop cards at the courtyard by Cima Arkan. The host witnesses physical tasks; accessible alternatives count equally.
@@ -343,37 +343,65 @@ snow button/particle feature has been removed. The home illustration keeps gentl
 mouse-only depth, and scrolling is never captured or hijacked. Guide/album reveals,
 touch feedback, native media playback and reduced-motion support are preserved.
 
-## Spoken opening story
+## Named crews and story-before-start
 
-On `/play`, players receive the revised opening story after the host starts the
-hunt. It says **“All Christmas teams”**, and does not include “A little Christmas
-trouble.” The selected storyteller recording is slowed to 85% tempo without
-lowering pitch (about 39 seconds). Narration is in **English**, with an authored
-Arabic transcript and bilingual controls; changing language does not replace audio.
+Players can optionally add their name in the `/play` crew picker before selecting
+a team. The Join page also saves names. Names appear under the appropriate crew
+in `/host` mission control and in the live Join roster. Players waiting for the
+start can use **Add or update your name / switch crew** if they already picked a
+team. Name entry stays optional for quick crew access; no email or account needed.
 
-- A live start on a waiting player's phone, or the handoff from Join, attempts to
-  start the narration. Browsers may require a tap; a clear **Play opening story**
-  button and native audio controls are always available. An explicitly saved sound-
-  off preference prevents automatic narration; manual play still works like any
-  other media. Optional tap/game sound effects keep their existing separate control.
-- Existing started hunts opened directly show a tap prompt, not surprise autoplay.
-  Crews already mid-hunt/finished aren't interrupted. The host page never narrates.
-- The story is non-blocking: use **Continue to the hunt** at any time. Replay is
-  available without touching route, points, workshop timing or uploads. No device
-  is forced to finish the recording before playing, and phones do not synchronize
-  narration playback with one another.
-- Successful playback or skipping is remembered per hunt start timestamp on this
-  browser. Polling, reloads and crew switching don't repeatedly launch it. A reset
-  and new start offers the story again. Unavailable browser storage degrades to an
-  in-memory flag. Clearing browser storage clears this preference.
-- Narration pauses on a host broadcast, hidden tab/page exit or other playing media.
-  It does not automatically resume after interruption. Audio failures reveal the
-  transcript and offer retry, never blocking the game.
-- `opening-story.js` / `opening-story.css` live outside the rerendered game screen;
-  `audio/christmas-opening-en.mp3` is a lazy-loaded, same-origin static asset. No
-  extra runtime libraries, synthesis API or database/migration/reset is needed.
+`roster.js` uses `join_christmas_team` to normalize 2–60 character names, enforce
+the roster lock and ten named players per crew, and return an ID remembered by
+that phone. Updating/moving uses the remembered ID, not a matching name: two people
+with the same name stay separate. Existing pre-upgrade entries have no phone ID;
+the host can remove duplicates or edit/move entries on Join. Browser storage is
+convenience, not authentication. Names are visible to event participants, so use
+a first name/nickname if preferred. Anonymous crew selection is not counted as a
+named roster entry.
 
-Tests: `tests/opening-story-browser.cjs` covers real MP3 playback, start/handoff,
-autoplay denial, replay/skip, per-hunt persistence, bilingual transcript, broadcast/
-media interruptions, errors and no game writes. Existing visual/glow tests check
-that the snow control is absent and the remaining smooth movement is intact.
+### Opening sequence
+
+1. Host opens `/host`, selects a crew if prompted and unlocks mission control.
+2. **Play story, then start hunt** creates one shared pre-game story phase, without
+   setting `hunt_started_at`. Every player sees the waiting/story screen; no clue,
+   mission or hunt timer is released yet. Join-page players enter this phase too.
+3. The host's native audio **ended** event calls `complete_hunt_story`. The database
+   records one actual start timestamp for all five crews. Reloads/duplicate end
+   events cannot restart the clock, and reset invalidates old completion events.
+4. Players' local playback does not control or delay other crews. At the shared
+   start it stops and clues unlock. Late arrivals join the current phase and do not
+   restart the story or delay the group. Replay remains available after start.
+
+The approved recording is unchanged: **“All Christmas teams”**, no spoken title,
+85% tempo without lowered pitch, about 39 seconds. English audio has an authored
+Arabic transcript and bilingual UI. Audio controls and transcript live outside
+the rerendered game screen, so polling and language changes preserve playback.
+
+Phones may block autoplay: tap **Play opening story**. Saved sound-off preferences
+suppress player autoplay but not manual playback; optional game/tap effects stay
+separate. The host explicitly initiates the opening. Keep the host tab open:
+hiding/leaving it pauses narration, and polling never silently resumes it. After
+a refresh, unlock host controls and resume/replay. No host phone means no automatic
+release; use another unlocked host phone to finish the shared story.
+
+If audio fails or a read-aloud version is needed, open **Audio unavailable? Read
+aloud instead**, read the entire transcript aloud to the group and confirm.
+Completion is server-blocked for the first 39 seconds of the phase, including
+seeking early to the end. A failed completion has a retry button; it never sets a
+local-only start. Host broadcasts and other playing media pause narration.
+
+Apply **`migrations/20261124_roster_and_prelude.sql` before deploying this version**.
+It is additive and idempotent: no reset, media, routes, scores, or player deletion.
+It adds roster/start RPCs and clears the prelude in the existing reset flow. Old
+active hunts are not interrupted. Restart shared time remains a host correction
+for an already-running hunt; reset first for a fresh story/game.
+
+This is still the existing trusted-group event model: public settings/roster
+policies and the client-side host PIN are unchanged, not strong authentication.
+The RPCs coordinate clients and reject stale/early actions; they do not turn the
+public event into a private or tamper-proof service.
+
+Tests: `tests/roster-prelude-database.cjs` uses an isolated PostgreSQL-compatible
+DB, and `tests/opening-story-browser.cjs` uses mocked network traffic and the real
+MP3. No production gameplay data is changed by tests.

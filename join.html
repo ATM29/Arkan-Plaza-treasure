@@ -91,7 +91,7 @@
     <label for="team">Choose your crew</label>
     <select id="team"><option value="">— pick a crew —</option></select>
     <button class="btn join" id="joinBtn" onclick="joinTeam()">Join the Christmas hunt 🎁</button>
-    <div class="hint">Changed your mind? Just join again with the same name and a different guild — you'll be moved. Already joined and want out? Use “Leave” below.</div>
+    <div class="hint">This phone remembers your roster entry. Join again here to update your name or crew. People with the same name can join separately.</div>
     <button class="btn leave" onclick="leaveGuild()">Leave the hunt</button>
   </div>
   <div id="msg" class="msg"></div>
@@ -107,7 +107,7 @@
     </div>
     <div id="hostpanel" class="hostpanel">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
-        <button class="btn small" id="startBtn" onclick="startHunt()" style="background:var(--teal);color:#fff;padding:7px 12px;font-size:13px;border-radius:8px;margin-top:0;cursor:pointer;border:none;font-weight:800">▶️ Start the hunt</button>
+        <button class="btn small" id="startBtn" onclick="startHunt()" style="background:var(--teal);color:#fff;padding:7px 12px;font-size:13px;border-radius:8px;margin-top:0;cursor:pointer;border:none;font-weight:800">🎙️ Open story &amp; start controls</button>
         <button class="btn small lock" id="lockBtn" onclick="toggleLock()">🔒 Lock roster</button>
         <span class="hint" style="margin-top:0">Review everyone, move players between crews, then lock before the briefing ends.</span>
       </div>
@@ -123,12 +123,13 @@
 
 </div>
 
+<script src="roster.js"></script>
 <script>
 const U='https://wmpksflzlyamjuiqmgle.supabase.co';
 const K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndtcGtzZmx6bHlhbWp1aXFtZ2xlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NzQyODksImV4cCI6MjExMTA1MDI4OX0.lxkCKG9tdg_zCgGy29LGPAlkTQZCioy2fF3WQG-nosg';
 const MAX=10;
 const c=supabase.createClient(U,K);
-let TEAMS=[],PLAYERS=[],LOCKED=false,PINHASH='',hostMode=false,HUNT='';
+let TEAMS=[],PLAYERS=[],LOCKED=false,PINHASH='',hostMode=false,HUNT='',PRELUDE=null;
 
 function byId(id){return document.getElementById(id);}
 function teamName(id){const t=TEAMS.find(t=>t.id===id);return t?t.name:id;}
@@ -150,6 +151,7 @@ async function loadAll(){
   LOCKED=sm.roster_locked==='true';
   PINHASH=sm.host_pin_sha256||'';
   HUNT=sm.hunt_started_at||'';
+  try{PRELUDE=JSON.parse(sm.hunt_opening_story||'null');}catch{PRELUDE=null;}
   render();
   maybeEnterHunt(true);
 }
@@ -181,7 +183,8 @@ function render(){
     TEAMS.map(t=>{
       const n=PLAYERS.filter(p=>p.team_id===t.id).length;
       const full=n>=MAX;
-      return `<option value="${t.id}" ${full?'disabled':''}>${t.name} (${n}/${MAX})${full?' — FULL':''}</option>`;
+      const mine=PLAYERS.some(p=>p.id===localStorage.getItem('ght_player_id')&&p.team_id===t.id);
+      return `<option value="${t.id}" ${full&&!mine?'disabled':''}>${t.name} (${n}/${MAX})${full?' — FULL':''}</option>`;
     }).join('');
   sel.value=cur;
 
@@ -203,24 +206,16 @@ function showMsg(text,kind){
 /* When the host starts the hunt, every phone sitting on this page
    is automatically carried into the game with its chosen guild. */
 function maybeEnterHunt(auto){
-  const b=byId('huntBanner');
-  if(!HUNT){b.style.display='none';return;}
-  const team=localStorage.getItem('ght_team');
-  if(!team){
-    b.style.display='none';
-    showMsg('❄️ The hunt has STARTED! Type your name and pick your crew below — you\'ll jump straight into the game.','ok');
-    return;
-  }
-  if(auto&&sessionStorage.getItem('ght_jumped')!=='1'){
-    sessionStorage.setItem('ght_jumped','1');
-    showMsg('🎄 The hunt has started! Entering the game…','ok');
-    try{sessionStorage.setItem('arkan_story_start_pending',HUNT);}catch{}
-    setTimeout(()=>{location.href='/play';},1800);
-    return;
-  }
+  const b=byId('huntBanner');const phase=HUNT||(PRELUDE?.state==='narrating'?PRELUDE.id:'');
+  if(!phase){b.style.display='none';return;}
+  const team=localStorage.getItem('ght_team');if(!team){b.style.display='none';return;}
+  b.textContent=HUNT?'🎄 The hunt is LIVE — tap to enter the game →':'🎙️ Opening story — tap to listen before the hunt →';
   b.style.display='block';
+  if(auto&&!hostMode&&sessionStorage.getItem('ght_entry_phase')!==phase){
+    sessionStorage.setItem('ght_entry_phase',phase);location.href='/play';
+  }
 }
-function enterGame(){try{sessionStorage.setItem('arkan_story_start_pending',HUNT);}catch{}location.href='/play';}
+function enterGame(){location.href='/play';}
 
 async function joinTeam(){
   if(LOCKED){showMsg('The roster is locked — talk to the host at the briefing.','err');return;}
@@ -228,43 +223,24 @@ async function joinTeam(){
   const team=byId('team').value;
   if(name.length<2){showMsg('Please enter your name (2+ characters).','err');return;}
   if(!team){showMsg('Pick a crew first!','err');return;}
-  const existing=PLAYERS.find(p=>p.name.toLowerCase()===name.toLowerCase());
-  const count=PLAYERS.filter(p=>p.team_id===team).length;
-  if(!existing&&count>=MAX){showMsg('That guild just filled up — pick another one.','err');loadAll();return;}
   byId('joinBtn').disabled=true;
   try{
-    if(existing){
-      if(existing.team_id===team){showMsg(`You're already in the ${teamName(team)}, ${name}!`,'ok');}
-      else{
-        const {error}=await c.from('players').update({team_id:team}).eq('id',existing.id);
-        if(error)throw error;
-        showMsg(`Switched! You're now in the ${teamName(team)}, ${name}. 🎉`,'ok');
-      }
-    }else{
-      const {error}=await c.from('players').insert({name:name,team_id:team});
-      if(error)throw error;
-      showMsg(`Welcome to the ${teamName(team)}, ${name}! 🎄 See you at the briefing — bandana + team sheet waiting.`,'ok');
-    }
-    byId('name').value='';
-    localStorage.setItem('ght_team',team); // remember this phone's guild for the game
-  }catch(e){
-    showMsg('Something went wrong saving your name: '+(e.message||e),'err');
-  }
-  byId('joinBtn').disabled=LOCKED;
-  loadAll();
+    const row=await ArkanRoster.join(c,name,team);
+    showMsg(`Welcome to the ${teamName(team)}, ${row.name}! 🎄`,'ok');
+    byId('name').value=row.name;
+  }catch(e){showMsg('Something went wrong saving your name: '+(e.message||e),'err');}
+  byId('joinBtn').disabled=LOCKED;await loadAll();
 }
 
 async function leaveGuild(){
   if(LOCKED){showMsg('Roster is locked — the host can remove you at the briefing.','err');return;}
-  const name=byId('name').value.trim();
-  const existing=name?PLAYERS.find(p=>p.name.toLowerCase()===name.toLowerCase()):null;
-  if(!existing){showMsg('Type your name first, then tap Leave.','err');return;}
+  const id=localStorage.getItem('ght_player_id');const existing=PLAYERS.find(p=>p.id===id);
+  if(!existing){showMsg('No saved roster entry on this phone. Ask the host to remove an older entry.','err');return;}
   if(!confirm(`Remove ${existing.name} from the hunt?`))return;
   const {error}=await c.from('players').delete().eq('id',existing.id);
   if(error){showMsg('Could not remove you: '+error.message,'err');return;}
-  byId('name').value='';
-  showMsg(`Removed ${existing.name}. the mischievous elf pretends not to notice. 🎄`,'ok');
-  loadAll();
+  ArkanRoster.clear();localStorage.removeItem('ght_team');byId('name').value='';
+  showMsg(`Removed ${existing.name}. the mischievous elf pretends not to notice. 🎄`,'ok');await loadAll();
 }
 
 async function sha256hex(text){
@@ -318,12 +294,9 @@ async function removePlayer(id){
 }
 
 async function startHunt(){
-  if(HUNT&&!confirm('Restart the shared start time for all five crews? Progress is kept.'))return;
-  sessionStorage.setItem('ght_jumped','1'); // the host stays on this page to watch the roster
-  const {error}=await c.from('settings').upsert({key:'hunt_started_at',value:new Date().toISOString()},{onConflict:'key'});
-  if(error){alert('Could not start: '+error.message);return;}
-  showMsg('▶️ Hunt started! All five crews start together on different clue paths — every phone on this page jumps into the game automatically.','ok');
-  await loadAll();
+  if(!hostMode)return;
+  // A single host player owns narration and the shared release, on /host.
+  location.href='/host';
 }
 
 async function toggleLock(){
@@ -333,6 +306,7 @@ async function toggleLock(){
   loadAll();
 }
 
+byId('name').value=ArkanRoster.name();
 // live updates + polling fallback
 try{
   c.channel('roster')
