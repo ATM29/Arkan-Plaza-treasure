@@ -375,8 +375,23 @@ named roster entry.
 
 The approved recording is unchanged: **“All Christmas teams”**, no spoken title,
 85% tempo without lowered pitch, about 39 seconds. English audio has an authored
-Arabic transcript and bilingual UI. Audio controls and transcript live outside
-the rerendered game screen, so polling and language changes preserve playback.
+Arabic transcript and bilingual UI. An illustrated animated storybook replaces
+the visible audio player: Santa arrives, the elf hides the Goblet, twelve letters
+scatter, five crews gather, the workshop glows, and the final trail returns to the
+fountain. Seven chapters and English/Arabic captions follow the actual media
+clock, including pause, seek, buffering, replay and interruptions—not a separate
+wall-clock animation. The audio asset and host-ended shared start are unchanged.
+
+Use **Play/Pause** and **Mute/Unmute story voice** below the book. Muting does not
+stop the captions, timeline or eventual shared start. Optional tap/game sounds
+remain a separate setting. The full text transcript and host read-aloud fallback
+remain available. Reduced-motion mode uses still illustrations with timed caption
+changes, and animation pauses when playback stops or the page is hidden. The
+book, controls and transcript live outside the rerendered game screen; polling
+and language changes do not replace them. `storybook.js` is presentation-only,
+uses local inline SVG/CSS with no new libraries or image/video downloads, and
+cannot start the hunt or write game data. No new migration is needed for this
+visual upgrade beyond the existing roster/prelude migration below.
 
 Phones may block autoplay: tap **Play opening story**. Saved sound-off preferences
 suppress player autoplay but not manual playback; optional game/tap effects stay
