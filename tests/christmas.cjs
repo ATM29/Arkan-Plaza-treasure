@@ -18,11 +18,11 @@ function harness(pathname='/play',search=''){
  return{context,run,elements,screen:()=>document.getElementById('screen').innerHTML};
 }
 const h=harness();
-const data=JSON.parse(h.run('JSON.stringify({STOPS,GCARDS,SPHINX,QUIZ,LETTERS,ROUTES,FINAL_WORDS,FINISH_PTS})'));
+const data=JSON.parse(h.run('JSON.stringify({STOPS,GCARDS,SPHINX,QUIZ,LETTERS,ROUTES,TRAIL,ACTIVE_STOPS,FINAL_WORDS,FINISH_PTS})'));
 const route=data.STOPS.map(({n,loc,letter,tier,ans})=>({n,loc,letter,tier,ans}));
 assert.deepEqual(route,JSON.parse(fs.readFileSync('tests/route-contract.json','utf8')));checks++;
-ok(data.LETTERS.join('')==='SANTASGOLDENGOBLET','Revised 18-letter goblet phrase');
-ok(data.FINAL_WORDS==='santas golden goblet','Revised goblet finale answer');
+ok(data.LETTERS.join('')==='GOLDENGOBLET','Revised 12-letter goblet phrase');
+ok(data.FINAL_WORDS==='golden goblet','Revised goblet finale answer');
 ok(Object.keys(data.ROUTES).length===5,'Five crew routes');
 assert.deepEqual(data.FINISH_PTS,{'1':10,'2':6,'3':3});checks++;
 ok(h.run('tierPts(1)===5 && tierPts(2)===8'),'Scoring unchanged');
@@ -30,28 +30,28 @@ ok(data.GCARDS.length===6&&data.GCARDS.filter(c=>c.type==='physical').length===2
 ok(data.SPHINX.length===5&&data.QUIZ.length===5,'Christmas riddle and quiz banks');
 // Routes are stable permutations, preserve tiers, and differ at every clue position.
 const ids=Object.keys(data.ROUTES);
-for(let position=0;position<18;position++){
+for(let position=0;position<12;position++){
  ok(new Set(ids.map(id=>data.ROUTES[id][position])).size===5,'Distinct venues at clue '+(position+1));
 }
 for(const id of ids){
  const r=data.ROUTES[id];
- assert.deepEqual([...r].sort((a,b)=>a-b),Array.from({length:18},(_,i)=>i+1));checks++;
- ok(r.slice(0,12).every(n=>n<=12)&&r.slice(12).every(n=>n>=13),'Same Act I/II scoring mix '+id);
+ assert.deepEqual([...r].sort((a,b)=>a-b),data.TRAIL);checks++;
+ ok(r.slice(0,6).every(n=>n<=12)&&r.slice(6).every(n=>n>=13),'Same Act I/II scoring mix '+id);
  h.context.testId=id;
  h.run("S.team=testId; S.progress=[];S._loaded=true;S.meta={};S.settings.hunt_started_at='2020-01-01T00:00:00Z'");
  ok(h.run('releaseTime()')===Date.parse('2020-01-01T00:00:00Z'),'Shared start time '+id);
- for(let step=0;step<18;step++){
+ for(let step=0;step<12;step++){
   ok(h.run('activeStop()')===r[step],'Next venue '+id+' clue '+(step+1));
   h.run('renderPlay()');
-  if(step===12){
-   ok(h.screen().includes('Elf Workshop Challenge'),'Workshop after 12 clues '+id);
+  if(step===6){
+   ok(h.screen().includes('Elf Workshop Challenge'),'Workshop after 6 clues '+id);
    h.run('S.meta.gauntlet_done=true;renderPlay()');
   }
-  ok(h.screen().includes('Clue '+(step+1)+'/18'),'Correct displayed clue number '+id+' '+step);
+  ok(h.screen().includes('Clue '+(step+1)+'/12'),'Correct displayed clue number '+id+' '+step);
   h.run(`S.progress.push({team_id:S.team,stop_number:${r[step]},riddle_solved:true,dare_done:true})`);
  }
- ok(h.run('activeStop()')===0,'All routes end after 18 clues '+id);
- ok(h.run('lettersCount()')===18,'All original puzzle slots filled '+id);
+ ok(h.run('activeStop()')===0,'All routes end after 12 clues '+id);
+ ok(h.run('lettersCount()')===12,'All original puzzle slots filled '+id);
  h.run('renderPlay()');ok(h.screen().includes('Bring Santa’s goblet home'),'Finale only after route complete '+id);
  h.run(`S.progress=[{team_id:'someone_else',stop_number:${r[0]},riddle_solved:true,dare_done:true}];`);
  ok(h.run('activeStop()')===r[0]&&h.run('lettersCount()')===0,'Other crews cannot complete your venues '+id);
@@ -76,7 +76,7 @@ for(const stop of data.STOPS){
  ok(/christmas|santa|elf|elves|reindeer|festive/i.test(stop.riddle),'Every riddle is Christmas-themed: '+stop.n);
  ok(!oldTheme.test([stop.riddle,stop.dare,stop.bonus].join(' ')),'No old stop theme: '+stop.n);
  h.run(`renderRiddle(STOPS[${stop.n-1}])`);ok(h.screen().includes('Snowflake hint'),'Riddle render '+stop.n);
- h.run(`S.progress=[];localStorage.setItem(dareChoiceKey(${stop.n}),'1');renderDare(STOPS[${stop.n-1}])`);ok(h.screen().includes('Video')&&!h.screen().includes("$('camera').click()"),'Selected new performance uses video proof '+stop.n);
+ h.run(`S.progress=[];localStorage.setItem(dareChoiceKey(${stop.n}),'1');renderDare(STOPS[${stop.n-1}])`);ok(h.screen().includes(stop.letter?'Photo':'Video'),'Selected proof format '+stop.n);
 }
 h.run('renderGate()');ok(h.screen().includes('Santa’s Missing Goblet'),'Christmas gate');
 ok(h.elements.get('tg').children.length===5,'All five crews selectable');
@@ -84,7 +84,7 @@ h.run('renderWait(60000,false)');ok(h.screen().includes('Santa’s signal'),'Chr
 h.run('renderWait(60000,true)');ok(h.screen().includes('01:00'),'Release countdown');
 h.run('renderLetters()');ok(h.screen().includes('gift sack'),'Christmas letters screen');
 h.run('renderBoard()');ok(h.screen().includes('Snowflake Sleighs')&&!oldTheme.test(h.screen()),'Christmas leaderboard metadata');
-h.run('renderFinale()');ok(/christmas/i.test(h.screen())&&h.screen().includes('Santa’s… Golden… Goblet.'),'Christmas finale + revised phrase');
+h.run('renderFinale()');ok(/christmas/i.test(h.screen())&&h.screen().includes('Golden… Goblet.'),'Christmas finale + revised phrase');
 h.run('renderFinished()');ok(h.screen().includes('saved Christmas'),'Christmas finish screen');
 h.run("renderWaiting(STOPS[0],{media_url:'proof.mov',media_type:'video'})");ok(h.screen().includes('<video')&&h.screen().includes('Waiting for the host'),'Pending video preview');
 h.run("S.progress=[{team_id:S.team,stop_number:1,host_status:'denied',host_comment:'Please show the full crew'}];renderDare(STOPS[0]);");ok(h.screen().includes('Please show the full crew'),'Denial feedback survives');
@@ -154,7 +154,7 @@ for(const id of ids){
  const m=harness();m.context.tid=id;
  m.run("S.team=tid;S.meta={};S._loaded=true;S.settings={hunt_started_at:'2026-01-01T00:00:00Z'};");
  const route=data.ROUTES[id];
- for(let step=0;step<18;step++){
+ for(let step=0;step<12;step++){
   m.run(`S.progress.push({team_id:S.team,stop_number:${route[step]},riddle_solved:true,dare_done:false,host_status:'failed',dare_rejections:3})`);
   ok(m.run(`fullyDone(${route[step]})&&letterOn(${route[step]})`),'Failed dare unlocks its own route slot '+id+' '+step);
   ok(m.run('activeStop()')===(route[step+1]||0),'Continue other dares after final rejection '+id+' '+step);
@@ -183,23 +183,23 @@ ok(b.screen().includes('+3 points awarded')&&!b.screen().includes('missionFile')
 b.run("S.meta={};S.progress=[{team_id:S.team,stop_number:2,host_status:'pending',dare_rejections:2,submitted_at:'2026-01-01T12:00:00Z'}];renderReview()");
 ok(b.elements.get('reviewList').innerHTML.includes('Attempt 3/3')&&b.elements.get('reviewList').innerHTML.includes('Reject — final attempt'),'Host sees final-rejection warning');
 ok(b.elements.get('reviewList').innerHTML.includes('nice_')&&b.elements.get('reviewList').innerHTML.includes('2026-01-01T12:00:00Z'),'Review carries criteria and expected proof timestamp');
-ok(fs.readFileSync('schema.sql','utf8').endsWith(fs.readFileSync('migrations/20261124_host_broadcasts.sql','utf8')),'Fresh schema includes identical migration');
+ok(fs.readFileSync('schema.sql','utf8').endsWith(fs.readFileSync('migrations/20261124_twelve_stop_mixed_proofs.sql','utf8')),'Fresh schema includes identical migration');
 const authored=JSON.parse(fs.readFileSync('data/dare-options.json','utf8'));
 assert.deepEqual(JSON.parse(h.run('JSON.stringify(DARE_OPTIONS)')),authored);checks++;
-ok(Object.keys(authored).length===18,'All 18 venues have choices');
+ok(Object.keys(authored).length===12,'All 12 active venues have choices');
 const titles=new Set();
-for(const st of data.STOPS){
+for(const st of data.ACTIVE_STOPS){
  const m=harness();
  m.run(`S.progress=[{team_id:S.team,stop_number:${st.n},riddle_solved:true}];renderDare(STOPS[${st.n-1}])`);
  ok(m.screen().includes('Choose a difficulty above')&&!m.screen().includes('id="claimBtn"'),'Must choose before upload '+st.n);
  for(const d of authored[st.n]){
   ok(d.level>=1&&d.level<=3&&d.requirements.length===d.level+2,'Escalating explicit requirements '+st.n+'/'+d.level);
-  ok(d.proof==='video'&&d.seconds===d.level*10,'Increasing duration '+st.n+'/'+d.level);
+  ok(['image','video'].includes(d.proof)&&d.seconds===(d.proof==='image'?0:d.level*10),'Increasing duration '+st.n+'/'+d.level);
   ok(!titles.has(d.title),'Unique dare title '+d.title);titles.add(d.title);
   ok(m.run(`darePoints(STOPS[${st.n-1}],${d.level})`)===(st.tier===2?8:5)+(d.level-1)*5,'Exact tier scoring '+st.n+'/'+d.level);
   m.run(`localStorage.setItem(dareChoiceKey(${st.n}),'${d.level}');renderDare(STOPS[${st.n-1}])`);
-  ok(m.screen().includes(d.title)&&m.screen().includes('SELECTED')&&m.screen().includes("$('videoCam').click()")&&!m.screen().includes("$('camera').click()"),'New performance selection '+st.n+'/'+d.level);
-  m.run(`S.progress[0].dare_choice_locked=true;S.progress[0].dare_level=${d.level};S.progress[0].host_status='denied';S.progress[0].dare_rejections=1;renderDare(STOPS[${st.n-1}])`);
+  ok(m.screen().includes(d.title)&&m.screen().includes('SELECTED')&&m.screen().includes(d.proof==='image'?"$('camera').click()":"$('videoCam').click()"),'New performance selection '+st.n+'/'+d.level);
+  m.run(`S.progress[0].dare_format_version=2;S.progress[0].dare_choice_locked=true;S.progress[0].dare_level=${d.level};S.progress[0].host_status='denied';S.progress[0].dare_rejections=1;renderDare(STOPS[${st.n-1}])`);
   ok(m.screen().includes('Dare locked')&&!m.screen().includes('onclick="chooseDare('),'Rejected retry keeps locked task '+st.n+'/'+d.level);
   m.run('S.progress[0].dare_choice_locked=false;S.progress[0].host_status=null;S.progress[0].dare_rejections=0');
  }
@@ -208,7 +208,7 @@ const legacy=harness();legacy.run("S.progress=[{team_id:S.team,stop_number:1,rid
 ok(legacy.screen().includes('Original Christmas dare')&&legacy.screen().includes("$('camera').click()"),'Legacy photo task preserved');
 ok(legacy.run('chosenDareLevel(STOPS[0],S.progress[0])')===1&&!legacy.screen().includes('onclick="chooseDare('),'Server locked choice overrides stale local selection');
 legacy.run("S.progress[0].host_status='pending';S.progress[0].dare_legacy=false;S.progress[0].dare_level=3;S.progress[0].submitted_at='2026-01-01T12:00:00Z';renderReview()");
-ok(legacy.elements.get('reviewList').innerHTML.includes('Sleigh Launch Disaster')&&legacy.elements.get('reviewList').innerHTML.includes('+15 dare points')&&legacy.elements.get('reviewList').innerHTML.includes('30-second minimum'),'Host sees chosen hard checklist and points');
+ok(legacy.elements.get('reviewList').innerHTML.includes('Sleigh Launch Disaster')&&legacy.elements.get('reviewList').innerHTML.includes('+15 dare points')&&legacy.elements.get('reviewList').innerHTML.includes('30+ seconds'),'Host sees chosen hard checklist and points');
 ok(h.run("DARE_SAFETY.includes('consenting')&&DARE_SAFETY.includes('seated')&&DARE_SAFETY.includes('No strangers')"),'Safety/consent/accessibility guidance visible');
 // Emergency broadcast interruption, safe resume, optional response states and workshop time accounting.
 for(const t of teams){

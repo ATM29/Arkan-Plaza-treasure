@@ -2,14 +2,14 @@
   "1": [
     {
       "level": 1,
-      "title": "Fountain Fame",
-      "seconds": 10,
+      "title": "Fountain Fame Freeze",
+      "seconds": 0,
       "requirements": [
-        "Introduce yourself as Arkan’s least-qualified Christmas celebrity",
-        "Give a hand-star pose",
-        "Thank an imaginary fountain fan club"
+        "Pose as an absurd Christmas celebrity with an imaginary crown",
+        "Have a teammate or your free hand form a star beside you",
+        "Show an exaggerated celebrity smile toward your own camera"
       ],
-      "proof": "video"
+      "proof": "image"
     },
     {
       "level": 2,
@@ -25,29 +25,29 @@
     },
     {
       "level": 3,
-      "title": "Sleigh Launch Disaster",
-      "seconds": 30,
+      "title": "The Frozen Sleigh Disaster",
+      "seconds": 0,
       "requirements": [
-        "Present a live imaginary sleigh launch",
-        "Have the driver discover an absurd missing part",
-        "Act out the crew’s overdramatic reaction",
-        "Solve the problem using an invisible Christmas gift",
-        "Finish with a synchronized seated or standing launch pose"
+        "Frame an imaginary stationary sleigh using your consenting crew or hands",
+        "Show an overconfident driver with an absurd expression",
+        "Show a panicked mechanic pointing at an imaginary missing wheel",
+        "Include a furious imaginary passenger using a distinct pose or hand puppet",
+        "Finish the tableau with a hand-star distress signal visible in the same photo"
       ],
-      "proof": "video"
+      "proof": "image"
     }
   ],
   "2": [
     {
       "level": 1,
-      "title": "Macaron Romance",
-      "seconds": 10,
+      "title": "Macaron Romance Portrait",
+      "seconds": 0,
       "requirements": [
-        "Declare your love to an imaginary macaron",
-        "Give it an absurd romantic nickname",
-        "End with a dramatic air-kiss toward your own hand"
+        "Pose offering an imaginary macaron a dramatic air-kiss",
+        "Make a heart shape with your free hand or a willing teammate",
+        "Show an exaggerated lovestruck expression"
       ],
-      "proof": "video"
+      "proof": "image"
     },
     {
       "level": 2,
@@ -75,55 +75,17 @@
       "proof": "video"
     }
   ],
-  "3": [
-    {
-      "level": 1,
-      "title": "Snowman Heartbreak",
-      "seconds": 10,
-      "requirements": [
-        "Introduce an imaginary snowman friend",
-        "Explain in character why your snowman friend missed the Christmas party",
-        "Finish with an exaggerated frozen expression"
-      ],
-      "proof": "video"
-    },
-    {
-      "level": 2,
-      "title": "Snowman Job Interview",
-      "seconds": 20,
-      "requirements": [
-        "Interview a snowman applying to guard Santa’s goblet",
-        "Give an absurd qualification",
-        "Have the interviewer discover the melting problem",
-        "End with a ridiculous job offer"
-      ],
-      "proof": "video"
-    },
-    {
-      "level": 3,
-      "title": "Snowman Opera",
-      "seconds": 30,
-      "requirements": [
-        "Introduce a tragic Christmas snowman story",
-        "Act as the melting snowman and its devastated best friend",
-        "Deliver two melodramatic spoken opera-style lines",
-        "Have Santa rescue the snowman with an absurd invention",
-        "End with a synchronized silent curtain call"
-      ],
-      "proof": "video"
-    }
-  ],
   "4": [
     {
       "level": 1,
-      "title": "Trailer Voice",
-      "seconds": 10,
+      "title": "Christmas Movie Poster",
+      "seconds": 0,
       "requirements": [
-        "Invent a ridiculous Christmas-film title",
-        "Deliver one dramatic trailer line quietly",
-        "Freeze as its least-impressive superhero"
+        "Freeze as the least-qualified Christmas superhero",
+        "Have a willing teammate or your free hand portray the villain",
+        "Include an exaggerated shocked face in the same frame"
       ],
-      "proof": "video"
+      "proof": "image"
     },
     {
       "level": 2,
@@ -139,29 +101,29 @@
     },
     {
       "level": 3,
-      "title": "North Pole Awards Disaster",
-      "seconds": 30,
+      "title": "North Pole Film Awards Portrait",
+      "seconds": 0,
       "requirements": [
-        "Host an imaginary Christmas film awards show",
-        "Announce an absurd award and winner",
-        "Act out a mistaken winner accepting it",
-        "Deliver an emotional correction speech",
-        "Finish with a frozen red-carpet group pose"
+        "Create an imaginary Christmas film awards tableau",
+        "Show an absurdly proud winner holding an imaginary tiny trophy",
+        "Show a scandalized rival with an exaggerated expression",
+        "Show a presenter pretending the ceremony is completely normal",
+        "Include a dramatic red-carpet pose in the same photo"
       ],
-      "proof": "video"
+      "proof": "image"
     }
   ],
   "5": [
     {
       "level": 1,
-      "title": "Sushi Supermodel",
-      "seconds": 10,
+      "title": "Sushi Royal Portrait",
+      "seconds": 0,
       "requirements": [
-        "Name your imaginary Christmas sushi roll",
-        "Model it using only your own pose",
-        "Give it a ridiculous fashion slogan"
+        "Pose as the self-appointed ruler of an imaginary festive sushi kingdom",
+        "Make an imaginary crown with hands or willing teammates",
+        "Show an exaggerated royal expression toward your camera"
       ],
-      "proof": "video"
+      "proof": "image"
     },
     {
       "level": 2,
@@ -189,93 +151,17 @@
       "proof": "video"
     }
   ],
-  "6": [
-    {
-      "level": 1,
-      "title": "Reindeer Drive-Through",
-      "seconds": 10,
-      "requirements": [
-        "Become a reindeer ordering an imaginary Christmas meal",
-        "Invent an absurd order",
-        "Finish with your most offended reindeer face"
-      ],
-      "proof": "video"
-    },
-    {
-      "level": 2,
-      "title": "North Pole Training Video",
-      "seconds": 20,
-      "requirements": [
-        "Introduce a reindeer fast-food training lesson",
-        "Demonstrate an absurd way to take a festive order",
-        "Show a trainee getting it hilariously wrong",
-        "End with a synchronized staff-of-the-month pose"
-      ],
-      "proof": "video"
-    },
-    {
-      "level": 3,
-      "title": "The Golden Antlers Pitch",
-      "seconds": 30,
-      "requirements": [
-        "Pitch an imaginary reindeer meal to Santa",
-        "Name the meal and its impossible festive feature",
-        "Have two imaginary judges give opposite reactions",
-        "Defend the meal in a melodramatic sales speech",
-        "End with a coordinated spoken advertising jingle at conversation volume"
-      ],
-      "proof": "video"
-    }
-  ],
-  "7": [
-    {
-      "level": 1,
-      "title": "Christmas Food Critic",
-      "seconds": 10,
-      "requirements": [
-        "Introduce your absurdly important food-critic character",
-        "Review an invisible Christmas dish",
-        "Give it a ridiculous score with a straight face"
-      ],
-      "proof": "video"
-    },
-    {
-      "level": 2,
-      "title": "Dinner Table Drama",
-      "seconds": 20,
-      "requirements": [
-        "Introduce an imaginary Christmas dinner",
-        "Have a character discover the wrong festive dish",
-        "Act out two contrasting reactions",
-        "Resolve it with an absurd toast"
-      ],
-      "proof": "video"
-    },
-    {
-      "level": 3,
-      "title": "Christmas Restaurant Reality Show",
-      "seconds": 30,
-      "requirements": [
-        "Introduce a fictional North Pole dinner competition",
-        "Present two impossible Christmas dishes",
-        "Have a judge make a dramatically unreasonable decision",
-        "Act out the contestants’ silent reactions",
-        "Finish with a shared imaginary trophy pose"
-      ],
-      "proof": "video"
-    }
-  ],
   "8": [
     {
       "level": 1,
-      "title": "Santa’s VIP Arrival",
-      "seconds": 10,
+      "title": "Santa Checks In",
+      "seconds": 0,
       "requirements": [
-        "Introduce Santa under a ridiculous made-up VIP name",
-        "Mime checking in with an impossible suitcase",
-        "Finish with a royal festive wave"
+        "Pose as Santa with an imaginary oversized suitcase",
+        "Have a willing teammate or your free hand portray a nervous receptionist",
+        "Show an exaggerated royal arrival expression outside the hotel entrance"
       ],
-      "proof": "video"
+      "proof": "image"
     },
     {
       "level": 2,
@@ -291,29 +177,29 @@
     },
     {
       "level": 3,
-      "title": "Christmas Hotel Press Conference",
-      "seconds": 30,
+      "title": "The Impossible Hotel Portrait",
+      "seconds": 0,
       "requirements": [
-        "Hold a fictional North Pole hotel press conference",
-        "Announce an absurd festive room upgrade",
-        "Take two invented questions from crew reporters",
-        "Have a spokesperson give increasingly ridiculous answers",
-        "Finish with a synchronized invisible ribbon-cutting pose"
+        "Create a fictional North Pole hotel check-in tableau outside the entrance",
+        "Show an outrageously royal Santa guest",
+        "Show a receptionist shocked by an imaginary impossible booking",
+        "Show a bodyguard protecting an imaginary tiny suitcase",
+        "Include a distinctly unimpressed reindeer using a pose or hand puppet"
       ],
-      "proof": "video"
+      "proof": "image"
     }
   ],
   "9": [
     {
       "level": 1,
-      "title": "Coffee Love Confession",
-      "seconds": 10,
+      "title": "Christmas Coffee Critic",
+      "seconds": 0,
       "requirements": [
-        "Address an imaginary cup of Christmas coffee",
-        "Give it an embarrassingly dramatic love confession",
-        "Finish with a solemn promise to the cup"
+        "Pose judging an imaginary festive coffee",
+        "Raise an exaggerated skeptical eyebrow or questioning hand",
+        "Have a willing teammate or your free hand give the opposite review"
       ],
-      "proof": "video"
+      "proof": "image"
     },
     {
       "level": 2,
@@ -341,131 +227,17 @@
       "proof": "video"
     }
   ],
-  "10": [
-    {
-      "level": 1,
-      "title": "Hamper Influencer",
-      "seconds": 10,
-      "requirements": [
-        "Introduce your imaginary Christmas hamper",
-        "Unbox one completely ridiculous festive item",
-        "Give a deadpan influencer reaction"
-      ],
-      "proof": "video"
-    },
-    {
-      "level": 2,
-      "title": "Elf Shopping Channel",
-      "seconds": 20,
-      "requirements": [
-        "Present an imaginary Christmas shopping channel",
-        "Advertise two impossible hamper products",
-        "Mime demonstrating one product badly",
-        "End with a ridiculous limited-time slogan"
-      ],
-      "proof": "video"
-    },
-    {
-      "level": 3,
-      "title": "The Christmas Hamper Heist",
-      "seconds": 30,
-      "requirements": [
-        "Introduce a fictional missing-hamper mystery",
-        "Act as detective, suspect and very suspicious Christmas pudding",
-        "Have the detective ask two absurd questions",
-        "Reveal an unexpected harmless culprit",
-        "Finish with a dramatic reunited-hamper portrait"
-      ],
-      "proof": "video"
-    }
-  ],
-  "11": [
-    {
-      "level": 1,
-      "title": "Wrapping-Crew Coffee Break",
-      "seconds": 10,
-      "requirements": [
-        "Become an exhausted Christmas gift-wrapper",
-        "Pitch your imaginary coffee as a miracle solution",
-        "Mime a ridiculous before-and-after transformation"
-      ],
-      "proof": "video"
-    },
-    {
-      "level": 2,
-      "title": "The Festive Coffee Interview",
-      "seconds": 20,
-      "requirements": [
-        "Interview an elf for chief Christmas coffee-taster",
-        "Have the elf show an absurd tasting technique",
-        "Ask one impossible interview question",
-        "End with a hilariously solemn hiring pose"
-      ],
-      "proof": "video"
-    },
-    {
-      "level": 3,
-      "title": "Christmas Coffee Debate",
-      "seconds": 30,
-      "requirements": [
-        "Introduce a fictional North Pole coffee debate",
-        "Have two characters defend impossible festive coffee flavors",
-        "Give each character one melodramatic argument",
-        "Have a moderator announce an absurd compromise",
-        "Finish with a synchronized invisible-mug toast"
-      ],
-      "proof": "video"
-    }
-  ],
-  "12": [
-    {
-      "level": 1,
-      "title": "Pancake Apology",
-      "seconds": 10,
-      "requirements": [
-        "Address an imaginary Christmas pancake",
-        "Apologize dramatically for an absurd festive mistake",
-        "Finish by begging the pancake’s forgiveness"
-      ],
-      "proof": "video"
-    },
-    {
-      "level": 2,
-      "title": "Christmas Breakfast Workout",
-      "seconds": 20,
-      "requirements": [
-        "Introduce a seated or standing imaginary breakfast workout",
-        "Demonstrate two ridiculous low-motion pancake exercises",
-        "Have a coach deliver an absurd motivational line",
-        "End with a festive breakfast-champion pose"
-      ],
-      "proof": "video"
-    },
-    {
-      "level": 3,
-      "title": "The Pancake Family Reunion",
-      "seconds": 30,
-      "requirements": [
-        "Introduce an imaginary Christmas pancake family",
-        "Have two pancake characters reveal a ridiculous family secret",
-        "Show an overdramatic narrator reaction",
-        "Resolve the drama with an impossible festive topping",
-        "Finish with a synchronized pancake-family portrait"
-      ],
-      "proof": "video"
-    }
-  ],
   "13": [
     {
       "level": 1,
-      "title": "Burger Acceptance Speech",
-      "seconds": 10,
+      "title": "Reindeer Burger Portrait",
+      "seconds": 0,
       "requirements": [
-        "Accept an imaginary Christmas burger award",
-        "Thank two absurd fictional supporters",
-        "Finish with a dramatic trophy pose"
+        "Pose as a reindeer proudly presenting an imaginary burger",
+        "Use hands or willing teammates to make antlers",
+        "Show an exaggerated festive fast-food advertisement smile"
       ],
-      "proof": "video"
+      "proof": "image"
     },
     {
       "level": 2,
@@ -481,29 +253,29 @@
     },
     {
       "level": 3,
-      "title": "Christmas Burger Courtroom",
-      "seconds": 30,
+      "title": "The Festive Burger Court Portrait",
+      "seconds": 0,
       "requirements": [
-        "Introduce a fictional court case about Santa’s missing burger",
-        "Act as judge, burger and suspicious reindeer",
-        "Give a ridiculous witness statement and objection",
-        "Announce a harmless festive verdict",
-        "Finish with a synchronized imaginary victory-burger pose"
+        "Create an imaginary Christmas burger courtroom tableau",
+        "Show a judge with an imaginary absurd crown",
+        "Show an outraged reindeer accusing an invisible burger",
+        "Show a devastated burger owner with an exaggerated expression",
+        "Show a surprised witness using a distinct pose or hand puppet"
       ],
-      "proof": "video"
+      "proof": "image"
     }
   ],
   "14": [
     {
       "level": 1,
-      "title": "Mezze Royalty",
-      "seconds": 10,
+      "title": "Mezze Royal Portrait",
+      "seconds": 0,
       "requirements": [
-        "Invent an absurd Christmas mezze royal title",
-        "Give a tiny royal acceptance speech",
-        "End with an extravagant seated or standing hand-star pose"
+        "Pose as an overdramatic royal guest at an imaginary festive feast",
+        "Have a willing teammate or your free hand present an imaginary platter",
+        "Show an exaggerated delighted royal reaction"
       ],
-      "proof": "video"
+      "proof": "image"
     },
     {
       "level": 2,
@@ -534,14 +306,14 @@
   "15": [
     {
       "level": 1,
-      "title": "Bean Superhero",
-      "seconds": 10,
+      "title": "Bean Superhero Portrait",
+      "seconds": 0,
       "requirements": [
-        "Introduce an absurd Christmas coffee-bean superhero",
-        "Describe its most useless festive power",
-        "Strike its signature seated or standing hero pose"
+        "Pose as a Christmas coffee-bean superhero on the public street",
+        "Use hands or willing teammates to form an imaginary cape",
+        "Show an exaggerated heroic expression without jumping or climbing"
       ],
-      "proof": "video"
+      "proof": "image"
     },
     {
       "level": 2,
@@ -557,29 +329,29 @@
     },
     {
       "level": 3,
-      "title": "The North Pole Coffee Commercial",
-      "seconds": 30,
+      "title": "North Pole Coffee Advert Portrait",
+      "seconds": 0,
       "requirements": [
-        "Introduce an impossible Christmas coffee invention",
-        "Demonstrate its absurd festive superpower",
-        "Have a skeptical elf interview its overconfident inventor",
-        "Reveal a ridiculous harmless side effect",
-        "Finish with a synchronized spoken slogan and hero pose"
+        "Create an absurd stationary Christmas coffee advertisement tableau",
+        "Show a superhero defending an imaginary tiny coffee bean",
+        "Show a panicked elf presenting an imaginary enormous cup",
+        "Show a skeptical Santa reviewing the situation",
+        "Include a dramatic silent advertising pose in the same photo"
       ],
-      "proof": "video"
+      "proof": "image"
     }
   ],
   "16": [
     {
       "level": 1,
-      "title": "Christmas Cracker Champion",
-      "seconds": 10,
+      "title": "Christmas Cracker Portrait",
+      "seconds": 0,
       "requirements": [
-        "Mime opening your own invisible Christmas cracker",
-        "Tell an original deliberately terrible festive joke",
-        "React as though it deserves an imaginary comedy award"
+        "Pose as an absurd Christmas joke champion",
+        "Give yourself an imaginary tiny crown using hands or willing teammates",
+        "Show an exaggerated silent laughing face"
       ],
-      "proof": "video"
+      "proof": "image"
     },
     {
       "level": 2,
@@ -610,14 +382,14 @@
   "17": [
     {
       "level": 1,
-      "title": "Tiny Elf Orchestra",
-      "seconds": 10,
+      "title": "Tiny Elf Orchestra Portrait",
+      "seconds": 0,
       "requirements": [
-        "Introduce your grand Christmas concert",
-        "Mime an absurdly tiny instrument",
-        "Finish with an embarrassingly serious musician’s bow"
+        "Pose as a very serious conductor of an imaginary tiny orchestra",
+        "Have a willing teammate or your free hand mime a tiny instrument",
+        "Show an exaggerated musical concentration face"
       ],
-      "proof": "video"
+      "proof": "image"
     },
     {
       "level": 2,
@@ -633,29 +405,29 @@
     },
     {
       "level": 3,
-      "title": "The North Pole Orchestra Meltdown",
-      "seconds": 30,
+      "title": "The Silent Orchestra Disaster",
+      "seconds": 0,
       "requirements": [
-        "Introduce an imaginary Christmas orchestra",
-        "Assign conductor and two different tiny-instrument roles",
-        "Have the conductor mime an absurd musical disaster",
-        "Resolve it with a silent festive musical battle",
-        "Finish with a synchronized grand bow at conversation volume"
+        "Create a frozen fictional North Pole orchestra tableau",
+        "Show a conductor horrified by an imaginary musical mistake",
+        "Show a proud elf playing an imaginary tiny instrument",
+        "Show an unimpressed Santa with a visibly different expression",
+        "Include an overdramatic audience reaction using a pose or hand puppet"
       ],
-      "proof": "video"
+      "proof": "image"
     }
   ],
   "18": [
     {
       "level": 1,
-      "title": "Sleigh Crew Influencer",
-      "seconds": 10,
+      "title": "Sleigh Crew Portrait",
+      "seconds": 0,
       "requirements": [
-        "Introduce yourself as Santa’s least-qualified sleigh influencer",
-        "Review one invisible festive sleigh feature",
-        "End with your absurd signature sign-off pose"
+        "Pose as Santa’s least-qualified stationary sleigh influencer",
+        "Use hands or willing teammates to mime a ridiculously tiny steering wheel",
+        "Show an exaggerated confident ready-for-takeoff expression"
       ],
-      "proof": "video"
+      "proof": "image"
     },
     {
       "level": 2,

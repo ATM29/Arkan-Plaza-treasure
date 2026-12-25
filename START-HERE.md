@@ -1,6 +1,6 @@
 # Christmas at Arkan — Santa’s Missing Goblet 🎄
 
-A phone-first Christmas treasure hunt at **Arkan Plaza**: 18 venue riddles, tiered Christmas performance dares, five festive crews, an Elf Workshop Challenge and a fountain finale. No printed materials are required for players.
+A phone-first Christmas treasure hunt at **Arkan Plaza**: 12 venue riddles, tiered Christmas performance dares, five festive crews, an Elf Workshop Challenge and a fountain finale. No printed materials are required for players.
 
 ## Game-day links
 
@@ -14,29 +14,47 @@ A phone-first Christmas treasure hunt at **Arkan Plaza**: 18 venue riddles, tier
 
 ## The Christmas story
 
-A mischievous elf has hidden Santa’s Golden Goblet during a Christmas visit to Arkan. Recover eighteen letters from the plaza, pass the Head Elf’s workshop test, and return to the fountain to save the Christmas celebration.
+A mischievous elf has hidden Santa’s Golden Goblet during a Christmas visit to Arkan. Recover twelve letters from the plaza, pass the Head Elf’s workshop test, and return to the fountain to save the Christmas celebration.
 
 The Christmas story, illustrated scenery, imaginary props and festive foods are make-believe; they do not claim that the real venues have Christmas menus or decorations. No purchases or shop participation are required.
 
 ### Goblet-only finale and prizes
 
-The collected phrase is now **SANTAS GOLDEN GOBLET** (6 + 6 + 6 letters).
-Act I fills **SANTAS GOLDEN**; Act II fills **GOBLET**. The finale accepts
-`santas golden goblet`, `Santa's Golden Goblet`, `Santa’s Golden Goblet`, and
-the full Arabic aliases such as **كاس سانتا الذهبي**. No food is implied by the
-story or promised as a prize; the host will choose the replacement prize later.
-Stavolta stays at venue ID 3, with a name-based clue and snowman performances.
+The collected phrase is **GOLDEN GOBLET** (6 + 6 letters). The finale accepts
+`golden goblet`, `The Golden Goblet`, or full Arabic aliases such as **الكاس الذهبي**.
+No food is promised as a prize; the host will choose the replacement prize later.
 
-Refresh every player/host/scoreboard tab after deployment: the existing numbered
-slots now show the revised letters. Previously earned points, completed venues,
-proofs, retry counts and finishes are not reset or migrated. No live data cleanup
-is performed; existing player/host-authored messages and uploaded media stay as
-submitted. Do not reset an in-progress game just to apply this content update.
+### Twelve-stop route and mixed photo/video dares
 
-Content regression: `node tests/goblet-content.cjs` checks all first-party copy
-and puzzle mappings. `node tests/goblet-browser.cjs` exercises the new clue,
-Arabic/English finale answers (with either apostrophe), all 18 slots, unchanged
-finish bonuses, and all six views at 320/390px with a fully intercepted backend.
+- Act I: Grand Fountain, Ladurée, Cima Arkan, Garnell, Crowne Plaza and Starbucks.
+- Workshop after these six stops; Act II: Gigi, Al Beiruti, Specialty Būn on Market
+  Street, Caracas, Miss Li Lee’s and Koffee Kulture. Finale back at the fountain.
+- Canonical venue IDs remain **1, 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18** to preserve
+  historical proof/score identity. Player clue positions and puzzle slots are 1–12.
+  Retired venues 3, 6, 7, 10, 11, 12 are not required; their earned points and
+  pending host reviews remain available. They never add extra active letters.
+- Each stop has three choices, with both photo and video options: 36 tasks total,
+  18 photo tableaux and 18 timed videos. Every Cheeky task is a photo; Ridiculous
+  tasks are 20-second videos; six Shameless tasks are elaborate photos and six
+  are 30-second videos. The selected task clearly labels the proof needed.
+- Photos show every checklist item together in one clear frame. No minimum
+  duration applies. Videos retain their stated minimum. Capture controls,
+  submission checks and server validation agree; choosing again before first
+  submission clears the old captured proof. Choice stays locked across retries.
+- Apply `migrations/20261124_twelve_stop_mixed_proofs.sql` after the existing
+  difficulty and broadcast migrations, **before** deploying the matching client.
+  It adds `dare_format_version` and updates the media guard only. Previously
+  locked tasks keep their original video checklist via `data/dare-options-archive.json`;
+  pre-difficulty legacy tasks retain photo/video allowance. No score reset, proof
+  deletion or retroactive award. Never re-run an older guard migration afterward.
+- Refresh every player, host and scoreboard tab together. Unsubmitted choices
+  use the new tasks; old pending/denied proofs keep their task, level and attempts.
+  Existing finishes and reserved Double tokens are not reset or reassigned.
+  This is best rolled out between rounds, not halfway through an event.
+
+Regression checks: `node tests/goblet-content.cjs`, `node tests/goblet-browser.cjs`,
+`node tests/mixed-proofs-database.cjs` and `node tests/mixed-proofs-browser.cjs`.
+All use local/mock backends; no live test participants or uploads are created.
 
 ## Christmas crews
 
@@ -54,10 +72,10 @@ Names, mascots, festive guides and chants have changed. **Internal team IDs have
 
 1. Players join a crew on `join.html`. Hosts review/move players and lock the roster before release.
 2. Host opens `/host`, chooses a crew if prompted, unlocks the Host panel and taps **Start the hunt**. Joined players on the join page enter automatically; all five crews start together on different clue paths.
-3. Players follow their crew’s fixed venue order, solve each riddle, choose one of three dare difficulties, and upload video proof showing every requirement. Existing submitted proofs keep their original task/media rules.
+3. Players follow their crew’s fixed venue order, solve each riddle, choose one of three dare difficulties, and upload the selected photo or video proof showing every requirement. Existing submitted proofs keep their original task/media rules.
 4. Pending proofs wait for host review. Each dare has **one original attempt + two retries**. Approval awards dare points. Rejections require feedback. After the third rejection, that dare closes for **zero dare points** (no extra deduction), riddle points remain earned, its letter releases, and the team continues with other dares. Retakes and failed uploads do not consume chances. Uploaded media and review comments remain available.
-5. After all 12 Act I clues, crews complete one of six Elf Workshop cards at the courtyard by Cima Arkan. The host witnesses physical tasks; accessible alternatives count equally.
-6. After all 18 stops in their own route order, return to the Grand Fountain & Main Courtyard and enter **santas golden goblet**. The host brings the trophy/prizes.
+5. After all 6 Act I clues, crews complete one of six Elf Workshop cards at the courtyard by Cima Arkan. The host witnesses physical tasks; accessible alternatives count equally.
+6. After all 12 stops in their own route order, return to the Grand Fountain & Main Courtyard and enter **golden goblet**. The host brings the trophy/prizes.
 
 Scoring: Act I riddle +5 / chosen dare +5, +10 or +15; Act II riddle +8 / chosen dare +8, +13 or +18; workshop +10 (under-two-minute bonus +3), finish bonuses +10/+6/+3. Extra hints cost −2. ★ bonuses, optional Christmas twists and side quests are manually awarded by the host. Realtime updates have six-second polling as a fallback.
 
@@ -104,13 +122,13 @@ This remains a casual game for a trusted group, not a hardened authentication sy
 
 ## Simultaneous start and five routes
 
-`ROUTES` in `game.html` defines a fixed 18-venue permutation per crew. All five crews start at T+0; at every matching clue position they receive different venue riddles. The first twelve clues cover all Act I venues, followed by the shared Elf Workshop, then six Act II venues in different orders. The finale is shared at the fountain. Teams moving at different speeds may cross paths; the routes reduce bunching, not guarantee isolation.
+`ROUTES` in `game.html` defines a fixed 12-venue permutation per crew. All five crews start at T+0; at every matching clue position they receive different venue riddles. The first six clues cover all Act I venues, followed by the shared Elf Workshop, then six Act II venues in different orders. The finale is shared at the fountain. Teams moving at different speeds may cross paths; the routes reduce bunching, not guarantee isolation.
 
-Progress remains keyed by team and venue ID, not clue position. Existing approved venues are skipped, pending/denied proofs remain attached to the right venue, and collected letters fill their original puzzle slots so SANTAS GOLDEN GOBLET still reads correctly. The host panel and generated guide show all five venue orders. No reset or database migration is needed.
+Progress remains keyed by team and venue ID, not clue position. Existing approved venues are skipped, pending/denied proofs remain attached to the right venue, and collected letters fill their original puzzle slots so GOLDEN GOBLET still reads correctly. The host panel and generated guide show all five venue orders. Apply the mixed-proof guard migration; no reset is needed.
 
 ## Venue corrections
 
-See [VENUE-AUDIT.md](VENUE-AUDIT.md) for the full source-backed 18-stop review. Venue #9 is now Starbucks, #10 is Gourmet Egypt (replacing the removed arcade), and #15 is Specialty Būn on Market Street, not its cinema counter. Christmas riddles, dares, accepted answers and the generated host guide have been updated together. All five route permutations, letter slots and scores remain unchanged. Existing records are retained and no live game data was reset. The host should verify public access on the event day.
+See [VENUE-AUDIT.md](VENUE-AUDIT.md) for the full source-backed historical venue review. Venue #9 is now Starbucks, #10 is Gourmet Egypt (replacing the removed arcade), and #15 is Specialty Būn on Market Street, not its cinema counter. Christmas riddles, dares, accepted answers and the generated host guide have been updated together. Canonical venue IDs and earned scores are retained; the current active subset is listed above. Existing records are retained and no live game data was reset. The host should verify public access on the event day.
 
 ## Simplified Elf Workshop cards
 
@@ -136,7 +154,7 @@ node tests/points-database.cjs
 
 ## Three dare difficulties at every venue
 
-Every new stop offers **Cheeky / Ridiculous / Absolutely Shameless**: Act I +5/+10/+15, Act II +8/+13/+18. Riddles stay +5/+8. Teams choose **one scored dare per venue**; the first submitted proof locks that choice for the original attempt and both retries. No switching or stacking difficulty rewards. All 54 authored challenges use prop-free, consent-based acting and a video checklist: at least 10/20/30 seconds, respectively. The host sees the chosen task, exact points, minimum duration and requirements next to Accept/Reject.
+Every new stop offers **Cheeky / Ridiculous / Absolutely Shameless**: Act I +5/+10/+15, Act II +8/+13/+18. Riddles stay +5/+8. Teams choose **one scored dare per venue**; the first submitted proof locks that choice for the original attempt and both retries. No switching or stacking difficulty rewards. All 36 active challenges use prop-free, consent-based photo tableaux or timed video checklists. The host sees the chosen task, exact points, minimum duration and requirements next to Accept/Reject.
 
 Santa’s Double doubles the chosen difficulty’s base dare points only (e.g. 18 → 36); Nice List, missions, riddle and ★ extras are not doubled. Final failure still earns zero dare points and releases the letter so other venues remain playable. Existing submitted/denied/approved/failed proofs keep their original task/value and media allowance; the upgrade never converts their task or awards retroactive bonuses.
 
@@ -168,13 +186,13 @@ In `/host`, unlock mission control and scroll to **Reset the whole game**. Leave
 
 Use **العربية | English** at the top of the home, join, game, host, scoreboard or host-guide page. The browser remembers the choice on that device, including across pages and refreshes. With no saved preference, Arabic-language browsers start in Arabic; other browsers keep English. Different teammates may use different languages on the same shared crew.
 
-Arabic uses clear Egyptian phrasing and right-to-left layout. All 18 clues, 54 dare titles/checklists, safety rules, hints, workshop cards/questions, secret missions, review states and built-in host/broadcast controls have authored translations. English remains the source and is unchanged. Switching updates text and layout **without reloading/rerendering the game**, so typed answers, captured media, file inputs, selected dare, workshop clock and progress stay intact. It never writes to Supabase.
+Arabic uses clear Egyptian phrasing and right-to-left layout. All 12 active clues, 36 active dare titles/checklists, safety rules, hints, workshop cards/questions, secret missions, review states and built-in host/broadcast controls have authored translations. English remains the source and is unchanged. Switching updates text and layout **without reloading/rerendering the game**, so typed answers, captured media, file inputs, selected dare, workshop clock and progress stay intact. It never writes to Supabase.
 
 - Venue/workshop answers accept English or the Arabic aliases in `locales/answers.json`, regardless of the selected language. Arabic diacritics, tatweel, alef/yaa/taa-marbuta variants and Arabic/Persian digits are normalized. Short/blank inputs do not automatically match.
 - Arabic hints use the first letter and letter count of the primary Arabic venue spelling; English hints retain the original English spelling. Hint charges/free allowances are unchanged.
-- Puzzle slots and **SANTAS GOLDEN GOBLET** remain English and left-to-right. The Arabic finale explains the meaning and accepts **كاس سانتا الذهبي** and its listed full spelling variants. Scores, IDs, routes, letter-slot count, retry counts and database contracts are unchanged.
+- Puzzle slots and **GOLDEN GOBLET** remain English and left-to-right. The Arabic finale explains the meaning and accepts **الكاس الذهبي** and its listed full spelling variants. Earned scores, canonical venue IDs and retry counts are retained; the active route and letter-slot count are now 12.
 - Player names and custom host instructions, feedback and videos are not machine-translated. Hosts should write/record requests in the language(s) their group understands. Unrecognized infrastructure/network errors may still come from the service in English.
-- No database migration or game reset is needed. Deploy all language assets with the HTML and refresh existing tabs once to load the update. Keep `PIN`/`RESET` values literal; language switching does not change them.
+- Language-only edits need no migration. The mixed-proof update requires its migration above but no reset. Deploy all language assets with the HTML and refresh existing tabs once to load the update. Keep `PIN`/`RESET` values literal; language switching does not change them.
 
 ### Maintaining translations
 

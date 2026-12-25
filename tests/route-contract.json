@@ -2,7 +2,7 @@
   {
     "n": 1,
     "loc": "The Grand Fountain & Main Courtyard",
-    "letter": "S",
+    "letter": "G",
     "tier": 1,
     "ans": [
       "fountain",
@@ -15,7 +15,7 @@
   {
     "n": 2,
     "loc": "Ladurée — French Patisserie",
-    "letter": "A",
+    "letter": "O",
     "tier": 1,
     "ans": [
       "laduree",
@@ -27,7 +27,7 @@
   {
     "n": 3,
     "loc": "Stavolta — Arkan Plaza",
-    "letter": "N",
+    "letter": "",
     "tier": 1,
     "ans": [
       "stavolta"
@@ -36,7 +36,7 @@
   {
     "n": 4,
     "loc": "Cima Arkan — The Cinema",
-    "letter": "T",
+    "letter": "L",
     "tier": 1,
     "ans": [
       "cima",
@@ -49,7 +49,7 @@
   {
     "n": 5,
     "loc": "Garnell — Sushi & Poke",
-    "letter": "A",
+    "letter": "D",
     "tier": 1,
     "ans": [
       "garnell",
@@ -60,7 +60,7 @@
   {
     "n": 6,
     "loc": "McDonald's — The Golden Arches",
-    "letter": "S",
+    "letter": "",
     "tier": 1,
     "ans": [
       "mcdonald",
@@ -71,7 +71,7 @@
   {
     "n": 7,
     "loc": "Coco — The Everything Menu",
-    "letter": "G",
+    "letter": "",
     "tier": 1,
     "ans": [
       "coco",
@@ -81,7 +81,7 @@
   {
     "n": 8,
     "loc": "Crowne Plaza West Cairo Arkan — IHG Hotel",
-    "letter": "O",
+    "letter": "E",
     "tier": 1,
     "ans": [
       "crowne plaza",
@@ -94,7 +94,7 @@
   {
     "n": 9,
     "loc": "Starbucks — Arkan Plaza",
-    "letter": "L",
+    "letter": "N",
     "tier": 1,
     "ans": [
       "starbucks",
@@ -104,7 +104,7 @@
   {
     "n": 10,
     "loc": "Gourmet Egypt — Arkan Plaza",
-    "letter": "D",
+    "letter": "",
     "tier": 1,
     "ans": [
       "gourmet egypt",
@@ -115,7 +115,7 @@
   {
     "n": 11,
     "loc": "Coffee Berry",
-    "letter": "E",
+    "letter": "",
     "tier": 1,
     "ans": [
       "coffee berry",
@@ -125,7 +125,7 @@
   {
     "n": 12,
     "loc": "Willow's — All-Day Breakfast",
-    "letter": "N",
+    "letter": "",
     "tier": 1,
     "ans": [
       "willows",
