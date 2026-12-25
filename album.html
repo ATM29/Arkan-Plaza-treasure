@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#083f43" />
+<title>Christmas at Arkan · Christmas memory album</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="christmas.css" />
+<link rel="stylesheet" href="album.css" />
+<script src="i18n-data.js"></script><script src="i18n.js" defer></script><link rel="stylesheet" href="i18n.css" />
+<link rel="stylesheet" href="vivid.css" /><script src="vivid.js" defer></script><script src="sounds.js" defer></script>
+<script src="album.js" defer></script>
+</head>
+<body class="holiday-album">
+<main class="album-wrap">
+<nav class="album-nav" aria-label="Album navigation"><a href="/play">🎄 Player game</a><a href="scoreboard.html">🏆 Scoreboard</a><a href="/host">🔐 Host</a></nav>
+<header class="album-cover"><span class="eyebrow">CHRISTMAS AT ARKAN · THE KEEPSAKE EDITION</span><div class="christmas-lights" aria-hidden="true"></div><div class="album-star" aria-hidden="true">✦</div><h1>Our very merry memories</h1><p>The poses. The performances. The wonderfully ridiculous moments.</p><span class="album-ribbon">🎁 Christmas memory album</span></header>
+<section class="album-intro"><h2>A little Christmas magic, kept forever.</h2><p>Every submitted photo and video in one place: venue dares, secret missions and Santa’s broadcasts. Submitted retries are included, even if they did not earn points.</p><p class="album-note">Shared with anyone who has the album link. Only submit media your crew agrees to share. Keep the fun within your consenting crew.</p></section>
+<div class="album-tools">
+<label for="albumSelect">Choose an album</label><select id="albumSelect"></select>
+<div class="album-filters"><div><label for="crewFilter">Christmas crew</label><select id="crewFilter"><option value="">All crews</option></select></div><div><label for="typeFilter">Media type</label><select id="typeFilter"><option value="">Photos &amp; videos</option><option value="image">Photos only</option><option value="video">Videos only</option></select></div></div>
+<button id="refreshAlbum" class="album-btn secondary" type="button">↻ Refresh album</button><button id="shareAlbum" class="album-btn secondary" type="button">🔗 Share album link</button>
+</div>
+<p id="albumStatus" role="status" aria-live="polite">Unwrapping your memories…</p>
+<section id="albumGrid" class="album-grid" aria-label="Christmas memories"></section>
+<button id="loadMore" class="album-btn" type="button" hidden>Unwrap more memories</button>
+<details class="album-host" id="hostControls"><summary>🔐 Host album controls</summary><p>The album opens automatically when all five crews finish. If you wrap up early, publish it here after declaring the game over. Publishing does not stop gameplay or change points.</p><p>Preview includes all submitted attempts. Check everyone’s permission before sharing. Published albums remain available after a reset; unpublished ones can still be previewed here.</p><form id="hostForm"><label for="albumPin">Host PIN</label><input id="albumPin" type="password" autocomplete="off" required /><button class="album-btn" type="submit">Preview album</button></form><button id="publishAlbum" class="album-btn" type="button" hidden>🎁 Publish this Christmas album</button><p id="hostStatus" role="status"></p></details>
+<footer class="album-footer">Made of Christmas mischief &amp; Golden Goblet glory. ✦ <a href="/">Back to Christmas at Arkan</a></footer>
+</main>
+<dialog id="memoryViewer" aria-labelledby="viewerCaption"><div class="viewer-bar"><button id="closeViewer" type="button" class="album-btn secondary">✕ Close memory</button><a id="openOriginal" class="album-btn secondary" target="_blank" rel="noopener noreferrer">Open original / save</a></div><div id="viewerMedia"></div><p id="viewerCaption"></p><div class="viewer-bar"><button id="previousMemory" class="album-btn" type="button">← Previous memory</button><button id="nextMemory" class="album-btn" type="button">Next memory →</button></div></dialog>
+</body>
+</html>

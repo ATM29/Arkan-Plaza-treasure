@@ -131,6 +131,7 @@
 
 <section class="christmas-banner" aria-label="Christmas at Arkan"><span class="eyebrow">12 stops · one very merry mission</span><strong>Christmas at Arkan</strong><p>Santa’s missing goblet · a festive adventure through the plaza</p><div class="christmas-lights" aria-hidden="true"></div></section>
 <div class="wrap" id="gameContent">
+  <p class="tiny center">Submitted photos and videos go into the shared Christmas album after the game. Get your crew’s permission before uploading.</p>
   <div id="msg" class="msg"></div>
   <div id="screen"><div class="card center">Unpacking the Christmas hunt…</div></div>
   <div id="pointsExtras"></div>
@@ -2284,6 +2285,8 @@ function renderFinished(){
     <p>Finish order <b>#${rank}</b> (not score rank) · final letter count <b>${lettersCount()}/${TOTAL_STOPS}</b></p>
     <p class="tiny">Christmas is saved! Find the host for Santa’s goblet, the host’s chosen prizes, and a team Christmas photo. 🎅🎁</p>
     ${progressNote()}
+    <a class="btn main" href="album.html">📸 Open the Christmas memory album</a>
+    <p class="tiny">Opens when all five crews finish, or when the host publishes it after the game.</p>
     <button class="btn ghost small" onclick="changeTeam()">Switch crew</button>
   </div>`;
 }
@@ -2434,6 +2437,9 @@ function renderHost(){
     <p class="tiny">12 active venues only. Gaps in venue IDs preserve earlier proof and score history; player clues are numbered 1–12. <a href="VENUE-AUDIT.md" target="_blank" rel="noopener">Venue evidence &amp; event-day checks →</a></p>
     <p class="tiny">All start together. Numbers are venue IDs, not clue positions. The workshop follows each crew’s first 6 clues; the fountain finale is shared.</p>
     ${S.teams.map(t=>`<p class="tiny" dir="ltr"><b>${esc(t.name)}</b><br/>${routeFor(t.id).slice(0,ACT_ONE_COUNT).join(' → ')} → 🎁 Workshop → ${routeFor(t.id).slice(ACT_ONE_COUNT).join(' → ')} → Fountain</p>`).join('')}
+    <h2>📸 Christmas memory album</h2>
+    <p class="tiny">Submitted photos, videos and retries are saved automatically. Albums stay available after a reset.</p>
+    <a class="btn gold" href="album.html?host=1">🎁 Preview or publish the Christmas album</a>
     <h2>📸 Christmas dare proof review</h2>
     <p class="tiny">Each stop offers Cheeky / Ridiculous / Absolutely Shameless: +5/+10/+15 in Act I; +8/+13/+18 in Act II. One choice locks on first submission; original attempt + two retries. Third rejection closes only that dare, earns no dare/Double/creativity points, and releases its letter. Retakes and upload failures do not use a chance. Base dare/Double/Nice List awards are automatic on approval; do not add them again in Quick points.</p>
     <div id="reviewList"><div class="loading">Loading…</div></div>

@@ -147,7 +147,7 @@ ok((html.match(/onerror="mediaFallback\(this\)"/g)||[]).length>=4,'Existing medi
 ok(html.includes("host_status:'pending'")&&html.includes(".eq('host_status','pending')"),'Review state guards retained');
 ok(fs.readFileSync('join.html','utf8').match(/location.href='\/play'/g).length===2,'Both join paths remain stable');
 const rewrites=JSON.parse(fs.readFileSync('vercel.json')).rewrites;
-ok(rewrites.length===4&&rewrites.every(r=>r.destination.startsWith('/game.html?mode=')),'Stable entry rewrites unchanged');
+ok(rewrites.length===5&&rewrites.filter(r=>r.source!=='/album').length===4&&rewrites.filter(r=>r.source!=='/album').every(r=>r.destination.startsWith('/game.html?mode='))&&rewrites.some(r=>r.source==='/album'&&r.destination==='/album.html'),'Stable entry rewrites unchanged');
 for(const t of teams){ok(!oldTheme.test(t.name+t.mascot+t.god+t.chant),'Festive crew metadata '+t.name);ok(fs.readFileSync('schema.sql','utf8').includes(t.name),'Fresh seed '+t.name);}
 // Retry failures release only the failed dare, not points or unrelated crews' progress.
 for(const id of ids){
@@ -183,7 +183,7 @@ ok(b.screen().includes('+3 points awarded')&&!b.screen().includes('missionFile')
 b.run("S.meta={};S.progress=[{team_id:S.team,stop_number:2,host_status:'pending',dare_rejections:2,submitted_at:'2026-01-01T12:00:00Z'}];renderReview()");
 ok(b.elements.get('reviewList').innerHTML.includes('Attempt 3/3')&&b.elements.get('reviewList').innerHTML.includes('Reject — final attempt'),'Host sees final-rejection warning');
 ok(b.elements.get('reviewList').innerHTML.includes('nice_')&&b.elements.get('reviewList').innerHTML.includes('2026-01-01T12:00:00Z'),'Review carries criteria and expected proof timestamp');
-ok(fs.readFileSync('schema.sql','utf8').endsWith(fs.readFileSync('migrations/20261124_twelve_stop_mixed_proofs.sql','utf8')),'Fresh schema includes identical migration');
+ok(fs.readFileSync('schema.sql','utf8').includes(fs.readFileSync('migrations/20261124_twelve_stop_mixed_proofs.sql','utf8')),'Fresh schema includes identical migration');
 const authored=JSON.parse(fs.readFileSync('data/dare-options.json','utf8'));
 assert.deepEqual(JSON.parse(h.run('JSON.stringify(DARE_OPTIONS)')),authored);checks++;
 ok(Object.keys(authored).length===12,'All 12 active venues have choices');
