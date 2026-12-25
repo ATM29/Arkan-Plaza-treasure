@@ -2,7 +2,7 @@
   {
     "n": 1,
     "loc": "The Grand Fountain & Main Courtyard",
-    "letter": "G",
+    "letter": "S",
     "tier": 1,
     "ans": [
       "fountain",
@@ -15,7 +15,7 @@
   {
     "n": 2,
     "loc": "Ladurée — French Patisserie",
-    "letter": "O",
+    "letter": "A",
     "tier": 1,
     "ans": [
       "laduree",
@@ -26,20 +26,17 @@
   },
   {
     "n": 3,
-    "loc": "Stavolta Gelato — Artisan Gelato",
-    "letter": "L",
+    "loc": "Stavolta — Arkan Plaza",
+    "letter": "N",
     "tier": 1,
     "ans": [
-      "stavolta",
-      "gelato",
-      "gelateria",
-      "ice cream"
+      "stavolta"
     ]
   },
   {
     "n": 4,
     "loc": "Cima Arkan — The Cinema",
-    "letter": "D",
+    "letter": "T",
     "tier": 1,
     "ans": [
       "cima",
@@ -52,7 +49,7 @@
   {
     "n": 5,
     "loc": "Garnell — Sushi & Poke",
-    "letter": "E",
+    "letter": "A",
     "tier": 1,
     "ans": [
       "garnell",
@@ -63,7 +60,7 @@
   {
     "n": 6,
     "loc": "McDonald's — The Golden Arches",
-    "letter": "N",
+    "letter": "S",
     "tier": 1,
     "ans": [
       "mcdonald",
@@ -84,7 +81,7 @@
   {
     "n": 8,
     "loc": "Crowne Plaza West Cairo Arkan — IHG Hotel",
-    "letter": "E",
+    "letter": "O",
     "tier": 1,
     "ans": [
       "crowne plaza",
@@ -107,7 +104,7 @@
   {
     "n": 10,
     "loc": "Gourmet Egypt — Arkan Plaza",
-    "letter": "A",
+    "letter": "D",
     "tier": 1,
     "ans": [
       "gourmet egypt",
@@ -118,7 +115,7 @@
   {
     "n": 11,
     "loc": "Coffee Berry",
-    "letter": "T",
+    "letter": "E",
     "tier": 1,
     "ans": [
       "coffee berry",
@@ -128,7 +125,7 @@
   {
     "n": 12,
     "loc": "Willow's — All-Day Breakfast",
-    "letter": "O",
+    "letter": "N",
     "tier": 1,
     "ans": [
       "willows",

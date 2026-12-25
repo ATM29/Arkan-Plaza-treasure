@@ -14,9 +14,29 @@ A phone-first Christmas treasure hunt at **Arkan Plaza**: 18 venue riddles, tier
 
 ## The Christmas story
 
-A mischievous elf has hidden Santa’s Golden Gelato Goblet during a gelato stop at Arkan. Recover eighteen letters from the plaza, pass the Head Elf’s workshop test, and return to the fountain to save Christmas dessert.
+A mischievous elf has hidden Santa’s Golden Goblet during a Christmas visit to Arkan. Recover eighteen letters from the plaza, pass the Head Elf’s workshop test, and return to the fountain to save the Christmas celebration.
 
 The Christmas story, illustrated scenery, imaginary props and festive foods are make-believe; they do not claim that the real venues have Christmas menus or decorations. No purchases or shop participation are required.
+
+### Goblet-only finale and prizes
+
+The collected phrase is now **SANTAS GOLDEN GOBLET** (6 + 6 + 6 letters).
+Act I fills **SANTAS GOLDEN**; Act II fills **GOBLET**. The finale accepts
+`santas golden goblet`, `Santa's Golden Goblet`, `Santa’s Golden Goblet`, and
+the full Arabic aliases such as **كاس سانتا الذهبي**. No food is implied by the
+story or promised as a prize; the host will choose the replacement prize later.
+Stavolta stays at venue ID 3, with a name-based clue and snowman performances.
+
+Refresh every player/host/scoreboard tab after deployment: the existing numbered
+slots now show the revised letters. Previously earned points, completed venues,
+proofs, retry counts and finishes are not reset or migrated. No live data cleanup
+is performed; existing player/host-authored messages and uploaded media stay as
+submitted. Do not reset an in-progress game just to apply this content update.
+
+Content regression: `node tests/goblet-content.cjs` checks all first-party copy
+and puzzle mappings. `node tests/goblet-browser.cjs` exercises the new clue,
+Arabic/English finale answers (with either apostrophe), all 18 slots, unchanged
+finish bonuses, and all six views at 320/390px with a fully intercepted backend.
 
 ## Christmas crews
 
@@ -37,7 +57,7 @@ Names, mascots, festive guides and chants have changed. **Internal team IDs have
 3. Players follow their crew’s fixed venue order, solve each riddle, choose one of three dare difficulties, and upload video proof showing every requirement. Existing submitted proofs keep their original task/media rules.
 4. Pending proofs wait for host review. Each dare has **one original attempt + two retries**. Approval awards dare points. Rejections require feedback. After the third rejection, that dare closes for **zero dare points** (no extra deduction), riddle points remain earned, its letter releases, and the team continues with other dares. Retakes and failed uploads do not consume chances. Uploaded media and review comments remain available.
 5. After all 12 Act I clues, crews complete one of six Elf Workshop cards at the courtyard by Cima Arkan. The host witnesses physical tasks; accessible alternatives count equally.
-6. After all 18 stops in their own route order, return to the Grand Fountain & Main Courtyard and enter **golden gelato goblet**. The host brings the trophy/prizes.
+6. After all 18 stops in their own route order, return to the Grand Fountain & Main Courtyard and enter **santas golden goblet**. The host brings the trophy/prizes.
 
 Scoring: Act I riddle +5 / chosen dare +5, +10 or +15; Act II riddle +8 / chosen dare +8, +13 or +18; workshop +10 (under-two-minute bonus +3), finish bonuses +10/+6/+3. Extra hints cost −2. ★ bonuses, optional Christmas twists and side quests are manually awarded by the host. Realtime updates have six-second polling as a fallback.
 
@@ -86,7 +106,7 @@ This remains a casual game for a trusted group, not a hardened authentication sy
 
 `ROUTES` in `game.html` defines a fixed 18-venue permutation per crew. All five crews start at T+0; at every matching clue position they receive different venue riddles. The first twelve clues cover all Act I venues, followed by the shared Elf Workshop, then six Act II venues in different orders. The finale is shared at the fountain. Teams moving at different speeds may cross paths; the routes reduce bunching, not guarantee isolation.
 
-Progress remains keyed by team and venue ID, not clue position. Existing approved venues are skipped, pending/denied proofs remain attached to the right venue, and collected letters fill their original puzzle slots so GOLDEN GELATO GOBLET still reads correctly. The host panel and generated guide show all five venue orders. No reset or database migration is needed.
+Progress remains keyed by team and venue ID, not clue position. Existing approved venues are skipped, pending/denied proofs remain attached to the right venue, and collected letters fill their original puzzle slots so SANTAS GOLDEN GOBLET still reads correctly. The host panel and generated guide show all five venue orders. No reset or database migration is needed.
 
 ## Venue corrections
 
@@ -152,7 +172,7 @@ Arabic uses clear Egyptian phrasing and right-to-left layout. All 18 clues, 54 d
 
 - Venue/workshop answers accept English or the Arabic aliases in `locales/answers.json`, regardless of the selected language. Arabic diacritics, tatweel, alef/yaa/taa-marbuta variants and Arabic/Persian digits are normalized. Short/blank inputs do not automatically match.
 - Arabic hints use the first letter and letter count of the primary Arabic venue spelling; English hints retain the original English spelling. Hint charges/free allowances are unchanged.
-- Puzzle slots and **GOLDEN GELATO GOBLET** remain English and left-to-right. The Arabic finale explains the meaning and accepts **كاس الجيلاتو الذهبي** and its listed full spelling variants. Scores, IDs, routes, letters, retry counts and database contracts are unchanged.
+- Puzzle slots and **SANTAS GOLDEN GOBLET** remain English and left-to-right. The Arabic finale explains the meaning and accepts **كاس سانتا الذهبي** and its listed full spelling variants. Scores, IDs, routes, letter-slot count, retry counts and database contracts are unchanged.
 - Player names and custom host instructions, feedback and videos are not machine-translated. Hosts should write/record requests in the language(s) their group understands. Unrecognized infrastructure/network errors may still come from the service in English.
 - No database migration or game reset is needed. Deploy all language assets with the HTML and refresh existing tabs once to load the update. Keep `PIN`/`RESET` values literal; language switching does not change them.
 

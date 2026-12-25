@@ -64,7 +64,7 @@ grant execute on function public.hunt_review(bigint,text,text) to service_role;
 
 -- ============================================================================
 -- LIVE SCOREBOARD (scoreboard.html / tiny-app.js)
--- Tables for the 5-team Golden Gelato Goblet hunt: a guild roster and a
+-- Tables for the 5-team Santa’s Golden Goblet hunt: a guild roster and a
 -- stream of score events. The scoreboard reads these from the browser with
 -- the PUBLIC anon key, so RLS allows anon to read teams and to read/insert/
 -- update/delete score events. That is intentional for a trusted, small

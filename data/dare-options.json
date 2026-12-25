@@ -78,11 +78,11 @@
   "3": [
     {
       "level": 1,
-      "title": "Gelato Heartbreak",
+      "title": "Snowman Heartbreak",
       "seconds": 10,
       "requirements": [
-        "Show an imaginary gelato cone",
-        "Explain in character why its melting has ruined Christmas",
+        "Introduce an imaginary snowman friend",
+        "Explain in character why your snowman friend missed the Christmas party",
         "Finish with an exaggerated frozen expression"
       ],
       "proof": "video"
@@ -92,7 +92,7 @@
       "title": "Snowman Job Interview",
       "seconds": 20,
       "requirements": [
-        "Interview a snowman applying to sell Christmas gelato",
+        "Interview a snowman applying to guard Santa’s goblet",
         "Give an absurd qualification",
         "Have the interviewer discover the melting problem",
         "End with a ridiculous job offer"
@@ -101,13 +101,13 @@
     },
     {
       "level": 3,
-      "title": "Gelato Opera",
+      "title": "Snowman Opera",
       "seconds": 30,
       "requirements": [
-        "Introduce a tragic Christmas gelato story",
-        "Act as the melting scoop and its devastated owner",
+        "Introduce a tragic Christmas snowman story",
+        "Act as the melting snowman and its devastated best friend",
         "Deliver two melodramatic spoken opera-style lines",
-        "Have Santa rescue dessert with an absurd invention",
+        "Have Santa rescue the snowman with an absurd invention",
         "End with a synchronized silent curtain call"
       ],
       "proof": "video"

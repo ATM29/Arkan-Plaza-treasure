@@ -33,8 +33,8 @@ for(const q of questions){
  ctx.q=q.q;
  for(const a of answers.questions[q.q]){ctx.a=a;check(run('matchesArabicQuestion(q,norm(a))'),'Arabic workshop answer '+a);}
 }
-for(const a of answers.finale.concat('golden gelato goblet','GOLDEN GELATO GOBLET')){ctx.a=a;check(run('matchesFinale(norm(a))'),'Full finale answer '+a);}
-for(const a of ['','!!!','golden','gelato goblet','كاس','كاس الجيلاتو','الكاس الذهبي']){ctx.a=a;check(!run('matchesFinale(norm(a))'),'Reject incomplete finale '+a);}
+for(const a of answers.finale.concat('santas golden goblet','SANTAS GOLDEN GOBLET',"Santa's Golden Goblet",'Santa’s Golden Goblet')){ctx.a=a;check(run('matchesFinale(norm(a))'),'Full finale answer '+a);}
+for(const a of ['','!!!','golden','santas goblet','golden goblet','كاس','كاس سانتا','الكاس الذهبي','golden gelato goblet','كاس الجيلاتو الذهبي']){ctx.a=a;check(!run('matchesFinale(norm(a))'),'Reject incomplete finale '+a);}
 check(!run('matchesArabicVenue(1,"")'),'Blank venue rejected');
 check(!run('matchesArabicQuestion(SPHINX[0].q,"")'),'Blank workshop rejected');
 ctx.messages=messages;

@@ -168,35 +168,35 @@ const ROUTES={
  golden_jackals:[8,9,10,11,12,1,2,3,4,5,6,7,16,17,18,13,14,15],
  violet_vultures:[10,11,12,1,2,3,4,5,6,7,8,9,17,18,13,14,15,16]
 };
-const LETTERS='GOLDENGELATOGOBLET'.split('');
+const LETTERS='SANTASGOLDENGOBLET'.split('');
 
 const STOPS=[
-{n:1,loc:'The Grand Fountain & Main Courtyard',letter:'G',tier:1,
+{n:1,loc:'The Grand Fountain & Main Courtyard',letter:'S',tier:1,
  riddle:"Santa's sleigh has lost its way,\nwhere Arkan gathers night and day.\nFind the courtyard's splashing heart —\nwhere dancing water gives this quest its start.",
  dare:"Make a team Christmas-card photo at the fountain: form a star with your hands. Stay on dry public ground.",
  bonus:"★ Give your imaginary sleigh a ridiculous name and whisper it together. (+1)",
  ans:['fountain','grand fountain','main fountain','courtyard','main courtyard']},
-{n:2,loc:'Ladurée — French Patisserie',letter:'O',tier:1,
+{n:2,loc:'Ladurée — French Patisserie',letter:'A',tier:1,
  riddle:"Christmas jewels in pastel rows,\na little French delight that glows.\nTwo crisp shells with cream between —\nwhich Paris-born patisserie serves this scene?",
  dare:"Pose with imaginary macarons as Christmas baubles — no touching the shop display.",
  bonus:"★ Say Merry Christmas in French: Joyeux Noël! (+1)",
  ans:['laduree','macaron','patisserie','french pastry']},
-{n:3,loc:'Stavolta Gelato — Artisan Gelato',letter:'L',tier:1,
- riddle:"Not North Pole snow, but scoops of cheer,\nan artisan frozen treat is here.\nFind the gelato name that starts with S —\nSanta would stop here, take a guess!",
- dare:"Become a frozen snowman team for 10 seconds, holding imaginary gelato cones.",
- bonus:"★ Invent a Christmas gelato flavor and introduce it to camera. (+1)",
- ans:['stavolta','gelato','gelateria','ice cream']},
-{n:4,loc:'Cima Arkan — The Cinema',letter:'D',tier:1,
+{n:3,loc:'Stavolta — Arkan Plaza',letter:'N',tier:1,
+ riddle:"Santa’s next stop hides in plain sight,\neight letters on a sign spell it right.\nIt starts with ST and ends in OLTA —\nname this Arkan stop for Santa!",
+ dare:"Become a frozen snowman team for 10 seconds, holding imaginary Christmas lanterns.",
+ bonus:"★ Invent a ridiculous Christmas snowman name and introduce it to camera. (+1)",
+ ans:['stavolta']},
+{n:4,loc:'Cima Arkan — The Cinema',letter:'T',tier:1,
  riddle:"An elf wants Christmas on the screen,\nwith popcorn for a festive scene.\nFind Arkan's cinema, Cima by name —\nthe silver screen is part of our game.",
  dare:"Make a Christmas-movie poster pose outside the cinema. One teammate narrates the trailer quietly.",
  bonus:"★ Give your imaginary Christmas movie a title. (+1)",
  ans:['cima','cima arkan','cinema','premiere','premiere cinemas']},
-{n:5,loc:'Garnell — Sushi & Poke',letter:'E',tier:1,
+{n:5,loc:'Garnell — Sushi & Poke',letter:'A',tier:1,
  riddle:"No Christmas pudding on this plate,\nwith sushi rolls the elves celebrate.\nFind the sushi-and-poke place to eat —\nits name begins with G: a fishy festive treat.",
  dare:"Form an imaginary Christmas sushi platter: everyone poses as a different festive roll.",
  bonus:"★ Name your festive sushi roll. (+1)",
  ans:['garnell','sushi','poke']},
-{n:6,loc:'McDonald\'s — The Golden Arches',letter:'N',tier:1,
+{n:6,loc:'McDonald\'s — The Golden Arches',letter:'S',tier:1,
  riddle:"Two golden arches, not reindeer horns,\na yellow M this stop adorns.\nSanta wants fries before his flight —\nwhich famous burger stop is right?",
  dare:"Make reindeer antlers with your hands beneath the golden arches — photograph from a safe public spot.",
  bonus:"★ Deliver a very quiet Ho ho ho in a movie-trailer voice. (+1)",
@@ -206,7 +206,7 @@ const STOPS=[
  dare:"Mime a Christmas dinner: each teammate holds a different imaginary dish from the menu.",
  bonus:"★ Describe the most extravagant pretend order for Santa. (+2)",
  ans:['coco','coco restaurant']},
-{n:8,loc:'Crowne Plaza West Cairo Arkan — IHG Hotel',letter:'E',tier:1,
+{n:8,loc:'Crowne Plaza West Cairo Arkan — IHG Hotel',letter:'O',tier:1,
  riddle:"Santa needs a room tonight,\na royal crown will point you right.\nFind the IHG hotel that bears\nArkan's plaza name and welcomes travelers there.",
  dare:"Pose as Santa checking in with a suitcase of gifts, outside the hotel. Keep voices low and entrances clear.",
  bonus:"★ Give a 10-second Christmas guest-of-honor speech. (+2)",
@@ -216,17 +216,17 @@ const STOPS=[
  dare:"Pose as Santa and the elves toasting imaginary Christmas coffees outside the Arkan branch. Keep the entrance clear; no purchase needed.",
  bonus:"★ Invent a Christmas coffee name for your whole crew. (+1)",
  ans:["starbucks", "star bucks"]},
-{n:10,loc:"Gourmet Egypt — Arkan Plaza",letter:'A',tier:1,
+{n:10,loc:"Gourmet Egypt — Arkan Plaza",letter:'D',tier:1,
  riddle:"The elves need treats for Christmas night,\nwith pantry shelves and food delights.\nA hamper-ready food-store name,\nGourmet Egypt is this festive stop in our game.",
  dare:"Outside the Arkan Gourmet store, mime packing a Christmas hamper: each teammate adds one imaginary treat. No entering or handling products required.",
  bonus:"★ Name three imaginary Christmas hamper treats in five seconds. (+1)",
  ans:["gourmet egypt", "gourmet", "gourmet food stores"]},
-{n:11,loc:'Coffee Berry',letter:'T',tier:1,
+{n:11,loc:'Coffee Berry',letter:'E',tier:1,
  riddle:"Christmas wrapping needs a brew,\na coffee bean will pull you through.\nPair coffee with a little berry —\nwhich café keeps the helpers merry?",
  dare:"Toast the wrapping crew with invisible mugs of Christmas coffee.",
  bonus:"★ Each member invents a festive coffee order. (+1)",
  ans:['coffee berry','coffeeberry']},
-{n:12,loc:'Willow\'s — All-Day Breakfast',letter:'O',tier:1,
+{n:12,loc:'Willow\'s — All-Day Breakfast',letter:'N',tier:1,
  riddle:"Christmas morning, syrup bright,\npancakes make the season right.\nA breakfast name like a bending tree —\nwhich all-day spot could this one be?",
  dare:"Stage Christmas breakfast: mime passing an invisible pancake stack around the team.",
  bonus:"★ Describe the perfect Christmas breakfast in five words. (+1)",
@@ -259,7 +259,7 @@ const STOPS=[
 {n:18,loc:'Koffee Kulture — Coffee & Breakfast',letter:'T',tier:2,
  riddle:"Christmas breakfast, a warming brew,\nspell coffee with a K for this clue.\nKulture follows: find the name,\nand keep Christmas cheer within the game.",
  dare:"CHRISTMAS CHEER — Sleigh Send-Off: pose as a stationary sleigh crew with one imaginary driver and waving helpers.",
- bonus:"★ Say GOLDEN GELATO GOBLET together in your best Santa voices. (+2)",
+ bonus:"★ Say SANTAS GOLDEN GOBLET together in your best Santa voices. (+2)",
  ans:['koffee kulture','kulture','koffee','coffee kulture']}
 ];
 
@@ -344,11 +344,11 @@ const DARE_OPTIONS={
   "3": [
     {
       "level": 1,
-      "title": "Gelato Heartbreak",
+      "title": "Snowman Heartbreak",
       "seconds": 10,
       "requirements": [
-        "Show an imaginary gelato cone",
-        "Explain in character why its melting has ruined Christmas",
+        "Introduce an imaginary snowman friend",
+        "Explain in character why your snowman friend missed the Christmas party",
         "Finish with an exaggerated frozen expression"
       ],
       "proof": "video"
@@ -358,7 +358,7 @@ const DARE_OPTIONS={
       "title": "Snowman Job Interview",
       "seconds": 20,
       "requirements": [
-        "Interview a snowman applying to sell Christmas gelato",
+        "Interview a snowman applying to guard Santa’s goblet",
         "Give an absurd qualification",
         "Have the interviewer discover the melting problem",
         "End with a ridiculous job offer"
@@ -367,13 +367,13 @@ const DARE_OPTIONS={
     },
     {
       "level": 3,
-      "title": "Gelato Opera",
+      "title": "Snowman Opera",
       "seconds": 30,
       "requirements": [
-        "Introduce a tragic Christmas gelato story",
-        "Act as the melting scoop and its devastated owner",
+        "Introduce a tragic Christmas snowman story",
+        "Act as the melting snowman and its devastated best friend",
         "Deliver two melodramatic spoken opera-style lines",
-        "Have Santa rescue dessert with an absurd invention",
+        "Have Santa rescue the snowman with an absurd invention",
         "End with a synchronized silent curtain call"
       ],
       "proof": "video"
@@ -1136,7 +1136,7 @@ const QUIZ=[
     ]
   }
 ];
-const FINAL_WORDS='golden gelato goblet';
+const FINAL_WORDS='santas golden goblet';
 const MISSIONS=[
  {id:1,title:'🎸 Christmas Album Cover',body:'Create a Christmas band album-cover photo. Give every willing teammate a role; seated poses count equally. No strangers or purchases needed.'},
  {id:2,title:'🎅 Santa’s Sales Pitch',body:'Record a 15-second advert selling Santa a completely imaginary invention. Say its name and explain one festive use. No props needed.'},
@@ -1171,7 +1171,7 @@ function norm(s){return String(s||'').toLowerCase().normalize('NFD')
 function arabicAnswers(){return typeof ArkanLocales==='undefined'?{}:ArkanLocales.answers;}
 function matchesArabicVenue(n,answer){return !!answer&&(arabicAnswers().venues?.[n-1]||[]).some(a=>norm(a)===answer);}
 function matchesArabicQuestion(q,answer){return !!answer&&(arabicAnswers().questions?.[q]||[]).some(a=>norm(a)===answer);}
-function matchesFinale(answer){return answer===FINAL_WORDS||!!answer&&(arabicAnswers().finale||[]).some(a=>norm(a)===answer);}
+function matchesFinale(answer){return answer.replace(/^santa s /,'santas ')===FINAL_WORDS||!!answer&&(arabicAnswers().finale||[]).some(a=>norm(a)===answer);}
 function team(){return S.teams.find(t=>t.id===S.team);}
 function releaseTime(){const st=S.settings.hunt_started_at;if(!st)return null;
   return new Date(st).getTime();}
@@ -1295,7 +1295,7 @@ function renderGate(){
   $('screen').innerHTML=`
   <div class="card center">
     <img class="festive-scene" src="christmas-scene.svg" alt="An illustrated Christmas courtyard with a fountain, gifts and a golden goblet" />
-    <h1>Santa’s Missing Goblet</h1><p class="holiday-story"><b>Christmas at Arkan Plaza.</b> A mischievous elf has hidden Santa’s Golden Gelato Goblet! Follow 18 festive clues through the plaza, collect the letters, and bring the Christmas treat back to the fountain.</p>
+    <h1>Santa’s Missing Goblet</h1><p class="holiday-story"><b>Christmas at Arkan Plaza.</b> A mischievous elf has hidden Santa’s Golden Goblet! Follow 18 festive clues through the plaza, collect the letters, and bring the missing goblet back to the fountain.</p>
     <p class="tiny">No purchases needed. Walk safely, ask before filming others, and ask the host for a seated or no-contact alternative to any task.</p>
     <p class="tiny">Pick your Christmas crew to play. Everyone on the team can use the same crew on their own phones — progress syncs live.</p>
     <div class="teamgrid" id="tg"></div>
@@ -1778,9 +1778,9 @@ function renderFinale(){
   <div class="card">
     <span class="act-badge">🎁 CHRISTMAS FINALE · STOP 1</span>
     <h1>Bring Santa’s goblet home</h1>
-    <div class="riddle">Eighteen Christmas clues, from G to T —
-Santa’s missing treat is yours to see.
-Golden… Gelato… Goblet.
+    <div class="riddle">Eighteen Christmas clues, from S to T —
+Santa’s missing goblet is yours to see.
+Santa’s… Golden… Goblet.
 Bring Christmas cheer where the fountain waters flow.
 WALK BACK TO STOP 1! 🎅🎁</div>
     <p class="tiny">You're at the Grand Fountain & Main Courtyard. Type the three words to claim your finish:</p>
@@ -1821,7 +1821,7 @@ function renderFinished(){
     <div style="font-size:56px">🏆</div>
     <h1>You saved Christmas at Arkan!</h1>
     <p>Finish order <b>#${rank}</b> (not score rank) · final letter count <b>${lettersCount()}/18</b></p>
-    <p class="tiny">Christmas is saved! Find the host for Santa’s chilled goblet, festive prizes, and a team Christmas photo. 🎅🎁</p>
+    <p class="tiny">Christmas is saved! Find the host for Santa’s goblet, the host’s chosen prizes, and a team Christmas photo. 🎅🎁</p>
     ${progressNote()}
     <button class="btn ghost small" onclick="changeTeam()">Switch crew</button>
   </div>`;
@@ -1841,8 +1841,8 @@ function renderLetters(){
     <h2>🔤 Letters in your gift sack</h2>
     ${S.progress.filter(p=>p.team_id===S.team&&p.host_status==='failed').map(p=>`<p class="tiny">❌ ${esc(routeLabel(p.stop_number))}: dare closed after three rejected attempts, 0 dare points. Letter released so you can continue.${p.host_comment?` Host: ${verbatim(p.host_comment)}`:''}</p>`).join('')}
     <div class="letters">${boxes}</div>
-    ${done>=12?`<div class="words"><span class="gapw">GOLDEN</span><span class="gapw">GELATO</span>${done>=18?'<span class="gapw">GOBLET</span>':''}</div>`:
-      `<p class="tiny">Collect all 18 to spell Santa’s missing Christmas treat…</p>`}
+    ${done>=12?`<div class="words"><span class="gapw">SANTAS</span><span class="gapw">GOLDEN</span>${done>=18?'<span class="gapw">GOBLET</span>':''}</div>`:
+      `<p class="tiny">Collect all 18 to spell the name of Santa’s missing goblet…</p>`}
     ${done===18?`<p style="font-weight:800;color:var(--teal-dark);margin-top:10px">Now walk to Stop 1 and type the three words! 🏃</p>`:''}
     ${progressNote()}
     <p class="tiny">Letters fill their numbered puzzle slots, not the order you visit. Every letter = riddle solved + dare resolved (approved or out of attempts). Failed dares earn no dare points. Points are already in your score.</p>
