@@ -121,6 +121,8 @@
 <link rel="stylesheet" href="vivid.css" />
 <script src="vivid.js" defer></script>
 <script src="sounds.js" defer></script>
+<link rel="stylesheet" href="opening-story.css" />
+<script src="opening-story.js" defer></script>
 </head>
 <body>
 
@@ -130,6 +132,26 @@
 </header>
 
 <section class="christmas-banner" aria-label="Christmas at Arkan"><span class="eyebrow">12 stops · one very merry mission</span><strong>Christmas at Arkan</strong><p>Santa’s missing goblet · a festive adventure through the plaza</p><div class="christmas-lights" aria-hidden="true"></div></section>
+<section id="openingStory" class="opening-story" aria-label="Opening story" hidden>
+  <button id="storyReplay" type="button" class="btn ghost small opening-story-replay" hidden>🎙️ Replay opening story</button>
+  <div id="storyPanel" class="opening-story-card" hidden>
+    <span class="eyebrow">THE CHRISTMAS STORY</span>
+    <h2>Santa’s Missing Goblet</h2>
+    <p>The hunt has begun. Listen to the opening story, or read it below.</p>
+    <audio id="storyAudio" controls preload="none" aria-label="Opening story narration in English"></audio>
+    <p id="storyStatus" role="status" aria-live="polite">Tap Play opening story to listen.</p>
+    <div class="opening-story-actions">
+      <button id="storyPlay" type="button" class="btn main">▶ Play opening story</button>
+      <button id="storySkip" type="button" class="btn ghost">Continue to the hunt</button>
+    </div>
+    <p class="opening-story-note">English narration · Use the audio controls to pause or change volume. Optional tap sounds are separate.</p>
+    <details id="storyTranscript"><summary>Read the opening story</summary>
+      <p>Santa stopped at Arkan Plaza for a Christmas visit. While he was checking his list, a mischievous elf hid his <b>Golden Goblet</b> and scattered twelve letters around the plaza!</p>
+      <p>All Christmas teams must follow the festive clues, complete the performance dares, and recover the letters.</p>
+      <p>After the first six stops, the Head Elf will test you at the <b>Elf Workshop Challenge</b>. Six final stops lead to the last word. Return to the fountain, name Santa’s missing goblet, and save the Christmas celebration!</p>
+    </details>
+  </div>
+</section>
 <div class="wrap" id="gameContent">
   <p class="tiny center">Submitted photos and videos go into the shared Christmas album after the game. Get your crew’s permission before uploading.</p>
   <div id="msg" class="msg"></div>
@@ -1704,7 +1726,7 @@ async function loadAll(){
   if(S.team&&S.settings.hunt_started_at&&!S.pausedInputs&&MODE!=='host'){try{const draft=JSON.parse(localStorage.getItem('ght_broadcast_pause_draft_'+S.team)||'null');if(draft&&draft.team===S.team){S.pausedInputs=draft;if(['play','letters','board','missions','broadcasts'].includes(draft.tab))S.tab=draft.tab;S.missionPick=draft.missionPick||null;}}catch(e){}}
   const sig=JSON.stringify([S.progress,S.events,S.settings,S.finishes,S.meta,S.players,S.teams,S.missions,S.broadcasts,S.broadcastResponses]);
   if(sig!==lastData){lastData=sig;render();}
-  syncBroadcastOverlay();
+  syncBroadcastOverlay();syncOpeningStory();
   if(feedbackBaseline&&MODE!=='host'&&!S.hostMode){
     for(const p of S.progress)if(p.team_id===S.team&&p.dare_done&&p.host_status==='approved'&&!approvedBefore.has(p.stop_number))
       uiFeedback('complete',S.team+':dare:'+p.stop_number);
@@ -1726,7 +1748,14 @@ function go(tab){if(MODE==='play'&&tab==='host')tab='play';
   S.tab=tab;
   ['Play','Letters','Board','Host'].forEach(x=>{const b=$('tab'+x);if(b)b.classList.toggle('on',x.toLowerCase()===tab);});
   render();}
+function syncOpeningStory(){
+  if(!S._loaded)return;
+  globalThis.ArkanOpeningStory?.sync({startedAt:S.settings.hunt_started_at,team:S.team,host:MODE==='host',
+    finished:!!S.meta?.finished,inProgress:S.progress.some(p=>p.team_id===S.team&&p.riddle_solved)||!!S.meta?.gauntlet_done,
+    broadcast:!!currentBroadcast()});
+}
 function render(){
+  syncOpeningStory();
   const inputDraft=captureCurrentInputs();
   persistWorkshopRuntime();
   if(syncBroadcastOverlay())return;
@@ -2785,6 +2814,7 @@ try{
 }catch(e){console.warn('realtime off',e);}
 if(MODE==='play'){const th=$('tabHost');if(th)th.style.display='none';}
 if(MODE==='host'){S.tab='host';}
+document.addEventListener('arkan:story-ready',syncOpeningStory);
 loadAll();
 setInterval(()=>{if(S.team)loadAll();},6000);
 setInterval(broadcastTick,1000);

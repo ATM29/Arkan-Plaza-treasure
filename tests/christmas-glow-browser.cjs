@@ -24,12 +24,7 @@ const mock=`window.supabase={createClient:()=>({from(table){const api={select(){
   await p.addInitScript(({lang,team})=>{localStorage.setItem('arkan_language',lang);localStorage.setItem('ght_team',team);sessionStorage.setItem('ght_jumped','1');},{lang,team:teams[0].id});
   await p.goto('https://game.test/index.html');await p.waitForFunction(()=>document.documentElement.dataset.motion==='ready');
   await p.waitForTimeout(800);
-  const snow=await p.evaluate(()=>{document.querySelector('.festive-magic').click();return {layers:document.querySelectorAll('.snow-shower').length,flakes:document.querySelectorAll('.snow-shower i').length,animated:document.querySelector('.snow-shower')?.getAnimations({subtree:true}).length,pointer:getComputedStyle(document.querySelector('.snow-shower')).pointerEvents};});
-  assert.deepEqual(snow,{layers:1,flakes:22,animated:22,pointer:'none'});
-  await p.evaluate(()=>{document.querySelector('.festive-magic').click();document.querySelector('.festive-magic').click();});
-  assert.equal(await p.locator('.snow-shower').count(),1,'Repeated taps never stack snow layers');
-  await p.waitForFunction(()=>document.querySelectorAll('.snow-shower').length===0);
-  await p.waitForFunction(()=>!document.querySelector('.magic-lit'));
+  assert.equal(await p.locator('.festive-magic,.snow-shower').count(),0,'Snow interaction removed');
   if(width===1440){
    const box=await p.locator('.festive-scene').boundingBox();await p.mouse.move(box.x+box.width*.8,box.y+box.height*.3);
    await p.waitForFunction(()=>document.querySelector('.festive-scene').style.getPropertyValue('--scene-ry')!=='');
@@ -37,18 +32,13 @@ const mock=`window.supabase={createClient:()=>({from(table){const api={select(){
   }else{
    await p.locator('.festive-scene').tap();assert.equal(await p.locator('.festive-scene').evaluate(e=>e.style.getPropertyValue('--scene-ry')),'','No touch tilt/scroll capture');
   }
-  // Keyboard users get the same finite effect; all reduced-motion changes cancel it.
-  await p.locator('.festive-magic').focus();await p.keyboard.press('Enter');assert.equal(await p.locator('.snow-shower').count(),1);
-  await p.emulateMedia({reducedMotion:'reduce'});await p.waitForFunction(()=>!document.querySelector('.snow-shower'));
-  await p.locator('.festive-magic').click();assert.equal(await p.locator('.snow-shower').count(),0);
-  assert.ok(await p.locator('.magic-lit').count());
+  await p.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await p.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length),0);
-  assert.ok((await p.locator('.magic-announcement').textContent()).includes(lang==='ar'?'الكريسماس':'Christmas'));
   await p.emulateMedia({reducedMotion:'no-preference'});
   await p.goto('https://game.test/play');await p.waitForFunction(()=>typeof S!=='undefined'&&S._loaded);await p.waitForTimeout(700);
   await p.fill('#ansIn','Do not lose my answer');
   const snapshot=await p.evaluate(()=>({team:S.team,progress:JSON.stringify(S.progress),score:myScore()}));
-  await p.evaluate(()=>{document.querySelector('.festive-magic').click();render();});
+  await p.evaluate(()=>{render();});
   assert.equal(await p.locator('#ansIn').inputValue(),'Do not lose my answer');
   assert.deepEqual(await p.evaluate(()=>({team:S.team,progress:JSON.stringify(S.progress),score:myScore()})),snapshot);
   await p.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
@@ -72,12 +62,11 @@ const mock=`window.supabase={createClient:()=>({from(table){const api={select(){
   if(width===1440&&lang==='ar'){
    await p.addInitScript(()=>{Element.prototype.animate=undefined;Element.prototype.getAnimations=undefined;window.IntersectionObserver=undefined;});
    await p.goto('https://game.test/index.html');await p.waitForFunction(()=>document.documentElement.dataset.motion==='ready');
-   await p.evaluate(()=>{document.querySelector('.festive-magic').click();document.querySelector('.festive-magic').click();});
-   await p.waitForFunction(()=>!document.querySelector('.snow-shower'));
+   assert.equal(await p.locator('.festive-magic,.snow-shower').count(),0);
    assert.ok(await p.locator('h1').isVisible(),'Unsupported motion APIs keep the page usable');
   }
   assert.deepEqual(errors,[]);
-  console.log(`PASS Christmas glow ${width}px ${lang}: finite/touch/keyboard snow, cleanup, reduced motion, mouse-only depth, scroll progress, retained answer/points, stable gallery IDs and uninterrupted native video.`);
+  console.log(`PASS Christmas glow ${width}px ${lang}: no snow button, reduced motion, mouse-only depth, scroll progress, retained answer/points, stable gallery IDs and uninterrupted native video.`);
   await context.close();
  }
  await browser.close();

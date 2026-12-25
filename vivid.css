@@ -242,14 +242,6 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,select
 .video-gift{background:radial-gradient(ellipse at 20% 10%,#239d76,#0f544b 70%);color:#ffe196}
 .video-gift b{transition:transform .35s var(--ease-spring)}
 #memoryViewer[open]{box-shadow:0 30px 90px #021a1670}
-.festive-magic{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;max-width:100%;padding:8px 16px;margin:8px auto 4px;border-radius:30px;border:1px solid #a4d8bf;background:#e1f9ed;color:#155a47;font:700 12px/1.4 "Segoe UI",Tahoma,sans-serif;cursor:pointer;box-shadow:0 4px 14px #087f7210;transition:transform .3s var(--ease-spring),box-shadow .3s,background-color .3s}
-header .festive-magic,.christmas-banner .festive-magic{border-color:#ffe09b88;background:#ffffff10;color:#fff0c4;box-shadow:0 3px 12px #0001}
-.festive-magic:focus-visible{outline:3px solid #e7ae4e;outline-offset:4px}
-.magic-lit{box-shadow:0 0 0 3px #ffce6580,0 10px 38px #11a67b35!important}
-.snow-shower{position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:none}
-.snow-shower i{position:absolute;color:#fff4c9;font-style:normal;font-weight:800;text-shadow:0 1px 4px #08654f60;font-size:18px;line-height:1;pointer-events:none}
-.snow-shower i:nth-child(3n){color:#25b894}.snow-shower i:nth-child(3n+1){color:#f5b735}
-.magic-announcement{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .scroll-magic{position:fixed;inset:0 0 auto;height:4px;z-index:10004;pointer-events:none;overflow:hidden;background:#083f4333}
 .scroll-magic i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#23c69c,#ffcf62,#f4759c);box-shadow:0 1px 6px #ffd36c80}
 html[dir="rtl"] .scroll-magic i{transform-origin:right}
@@ -259,8 +251,7 @@ html[dir="rtl"] .scroll-magic i{transform-origin:right}
  .memory-card:hover{transform:translateY(-5px) rotate(0);box-shadow:0 15px 32px #124f3b28}
  .memory-open:hover img{transform:scale(1.045)}
  .memory-open:hover .video-gift b{transform:scale(1.16)}
- .festive-magic:hover{transform:translateY(-2px);box-shadow:0 6px 18px #087f7228}
 }
-@media(max-width:650px){.christmas-banner{margin-inline:12px;padding:18px 16px 12px}.festive-magic{min-height:42px}}
-@media(prefers-reduced-motion:reduce){.snow-shower{display:none}.festive-scene{transform:none!important}.memory-open img,.video-gift b{transform:none!important}}
-@media print{.scroll-magic,.festive-magic,.snow-shower,.magic-announcement{display:none!important}.christmas-banner{background:none!important;color:#000;box-shadow:none}.card{box-shadow:none}}
+@media(max-width:650px){.christmas-banner{margin-inline:12px;padding:18px 16px 12px}}
+@media(prefers-reduced-motion:reduce){.festive-scene{transform:none!important}.memory-open img,.video-gift b{transform:none!important}}
+@media print{.scroll-magic{display:none!important}.christmas-banner{background:none!important;color:#000;box-shadow:none}.card{box-shadow:none}}

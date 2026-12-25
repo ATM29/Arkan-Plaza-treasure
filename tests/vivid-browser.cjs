@@ -31,8 +31,7 @@ const mock=`window.supabase={createClient:()=>({from(table){const q={table};cons
    assert.equal(await p.locator('html').getAttribute('dir'),lang==='ar'?'rtl':'ltr',page);
    assert.ok(await p.locator('link[href="vivid.css"]').count(),page+' shared style');
    assert.equal(await p.locator('body').evaluate(e=>getComputedStyle(e).getPropertyValue('--berry').trim()),'#c42957');
-   assert.equal(await p.locator('.festive-magic').count(),1,page+' has one localized snow interaction');
-   assert.ok((await p.locator('.festive-magic').textContent()).includes(lang==='ar'?'التلج':'snow'));
+   assert.equal(await p.locator('.festive-magic,.snow-shower').count(),0,page+' has no snow button or particles');
    if(page==='scoreboard.html'){
     const overlaps=await p.locator('.team').evaluateAll(els=>els.some(el=>{
      const rank=el.querySelector('.rank').getBoundingClientRect(),points=el.querySelector('.pts').getBoundingClientRect();

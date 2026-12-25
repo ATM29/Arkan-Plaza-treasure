@@ -337,28 +337,43 @@ English/Arabic RTL, 320/390/1440px screens, safe URLs/labels and network recover
 
 ## Christmas glow & interactive motion
 
-The shared `vivid.css` / `vivid.js` layer adds richer emerald, cranberry and gold
+The shared `vivid.css` / `vivid.js` layer retains richer emerald, cranberry and gold
 surfaces, softer depth and finite, touch-first interaction across the site. The
-**Make it snow** button in each page's introduction produces one short decorative
-snow shower; repeated taps replace it instead of stacking effects. In Arabic it
-uses the authored dictionary. Keyboard activation works too. The home illustration
-has gentle depth for a precise mouse only—touch scrolling is never captured.
+snow button/particle feature has been removed. The home illustration keeps gentle
+mouse-only depth, and scrolling is never captured or hijacked. Guide/album reveals,
+touch feedback, native media playback and reduced-motion support are preserved.
 
-The reading indicator follows normal scrolling using one scheduled animation
-frame, without scroll hijacking. Guide cards and album memories enter softly as
-they become visible. Album entries use stable media IDs, so translated/filter
-rerenders do not repeatedly animate the same memories. The native album viewer
-gets a short entrance without replacing its video element. Existing tap ripples,
-sliding tabs and opt-in sounds are retained; sound remains off by default.
+## Spoken opening story
 
-All motion is presentation-only: no gameplay, scoring, upload, database or route
-changes. Reduced-motion preference cancels active effects and replaces snow with a
-static accent. Effects clean up when leaving/hiding the page; none run forever.
-Snow is suppressed during a host broadcast or playing media. No animation assets,
-remote requests or new runtime dependencies are required. Content stays visible
-without JavaScript, IntersectionObserver or Web Animations support.
+On `/play`, players receive the revised opening story after the host starts the
+hunt. It says **“All Christmas teams”**, and does not include “A little Christmas
+trouble.” The selected storyteller recording is slowed to 85% tempo without
+lowering pitch (about 39 seconds). Narration is in **English**, with an authored
+Arabic transcript and bilingual controls; changing language does not replace audio.
 
-Additional intercepted browser checks (320/390px touch, 1440px mouse, English and
-Arabic) live in `tests/christmas-glow-browser.cjs`. They test snow cleanup/repeated
-activation, keyboard input, reduced motion, pointer-only depth, scroll progress,
-retained answers/points, stable gallery identity and uninterrupted WebM playback.
+- A live start on a waiting player's phone, or the handoff from Join, attempts to
+  start the narration. Browsers may require a tap; a clear **Play opening story**
+  button and native audio controls are always available. An explicitly saved sound-
+  off preference prevents automatic narration; manual play still works like any
+  other media. Optional tap/game sound effects keep their existing separate control.
+- Existing started hunts opened directly show a tap prompt, not surprise autoplay.
+  Crews already mid-hunt/finished aren't interrupted. The host page never narrates.
+- The story is non-blocking: use **Continue to the hunt** at any time. Replay is
+  available without touching route, points, workshop timing or uploads. No device
+  is forced to finish the recording before playing, and phones do not synchronize
+  narration playback with one another.
+- Successful playback or skipping is remembered per hunt start timestamp on this
+  browser. Polling, reloads and crew switching don't repeatedly launch it. A reset
+  and new start offers the story again. Unavailable browser storage degrades to an
+  in-memory flag. Clearing browser storage clears this preference.
+- Narration pauses on a host broadcast, hidden tab/page exit or other playing media.
+  It does not automatically resume after interruption. Audio failures reveal the
+  transcript and offer retry, never blocking the game.
+- `opening-story.js` / `opening-story.css` live outside the rerendered game screen;
+  `audio/christmas-opening-en.mp3` is a lazy-loaded, same-origin static asset. No
+  extra runtime libraries, synthesis API or database/migration/reset is needed.
+
+Tests: `tests/opening-story-browser.cjs` covers real MP3 playback, start/handoff,
+autoplay denial, replay/skip, per-hunt persistence, bilingual transcript, broadcast/
+media interruptions, errors and no game writes. Existing visual/glow tests check
+that the snow control is absent and the remaining smooth movement is intact.
