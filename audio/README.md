@@ -22,6 +22,14 @@ After the first six stops, the Head Elf will test you at the Elf Workshop
 Challenge. Six final stops lead to the last word. Return to the fountain, name
 Santa’s missing goblet, and save the Christmas celebration!
 
-The player includes an English/Arabic text transcript and ordinary Play/Pause,
-volume, skip and replay controls. The narration is a media recording, separate
-from the site's optional tap/game sound effects.
+The visible presentation is a seven-chapter animated SVG storybook. The native
+audio element is hidden; its `currentTime` drives the scenes, captions and progress.
+Chapter cues (seconds): 0, 4.709, 10.168, 13.624, 22.264, 28.428, 32.252. Boundaries
+are aligned to phrase pauses in this exact recording. Keep the timing map in
+`storybook.js` aligned if the recording is ever replaced.
+
+English/Arabic captions and a full transcript remain available, with custom
+Play/Pause, Mute/Unmute, post-start Continue and replay controls. Reduced-motion
+mode shows still scenes. Narration remains separate from optional tap/game sound
+effects. Only the existing host audio-ended flow can release the shared hunt;
+finishing a CSS animation or muting the story cannot release it early.

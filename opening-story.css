@@ -6,7 +6,7 @@
 .opening-story-card h2{font-family:Georgia,serif;font-size:23px;line-height:1.3;margin:8px 0;color:#075747}
 .opening-story-card .eyebrow{color:#85540e;letter-spacing:1px}
 .opening-story-card p{font-size:14px;line-height:1.7;margin:10px 0}
-.opening-story audio{display:block;width:100%;max-width:100%;height:48px;direction:ltr;margin:14px 0}
+.opening-story audio[hidden]{display:none!important}
 .opening-story-actions{display:flex;gap:8px;flex-wrap:wrap}
 .opening-story-actions .btn{margin:3px 0;font-size:13px;flex:1 1 150px}
 .opening-story #storyStatus{font-size:13px;color:#4b685b;min-height:22px}
@@ -16,3 +16,31 @@
 .opening-story-note{font-size:12px!important;color:#536b5e}
 @media(max-width:650px){.opening-story{margin-inline:0;max-width:none}.opening-story-card{padding:16px}}
 @media print{.opening-story{display:none!important}}
+
+/* A little illustrated book, with a media-clock-driven page turn. All artwork
+   is local SVG; no video download, remote images, canvas or animation library. */
+.storybook-stage{isolation:isolate;overflow:hidden;position:relative;margin:18px 0;border:1px solid #b98e49;border-radius:14px 14px 8px 8px;background:#fff4d7;box-shadow:0 3px 0 #dfc699,0 6px 0 #f6e5bd,0 8px 0 #c4a671,0 14px 25px #113c3620}
+.storybook-topline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;background:#133f3e;color:#ffe0a0;font-size:9px;letter-spacing:1.4px;line-height:1.5}
+.storybook-topline #storyChapter{letter-spacing:0;white-space:nowrap;font-size:11px;color:#f8edce}
+.story-illustration{display:block;width:100%;height:auto;aspect-ratio:600/380;direction:ltr}
+.storybook-caption{position:relative;z-index:1;padding:16px 20px 18px;text-align:center;min-height:140px;background:radial-gradient(ellipse at top,#fffbee,#fff0cd);border-top:1px solid #e7ca8b}
+.storybook-caption::before{content:'✦';display:block;font-size:14px;color:#a77a37;margin:-9px auto 4px}
+.storybook-scene-title{font:700 23px/1.25 Georgia,serif;color:#194c43}
+.opening-story .storybook-caption p{font-size:14px;line-height:1.65;color:#73573e;margin:8px auto 0;max-width:420px;text-wrap:pretty}
+.storybook-progress{height:4px;background:#ead7ad;direction:ltr}
+.storybook-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#c69345,#f3d78f,#b88e44)}
+.sb-scene{opacity:0;visibility:hidden;transform:translateY(5px);transition:opacity .45s ease,transform .45s ease,visibility .45s}
+.sb-scene.is-current{opacity:1;visibility:visible;transform:translateY(0)}
+.sb-bob{animation:sb-float 3s ease-in-out 14;animation-play-state:paused;transform-box:fill-box;transform-origin:center}
+.sb-sneak{animation:sb-sneak 4s ease-in-out 10;animation-play-state:paused}
+.sb-letter{animation:sb-letter 3.5s ease-in-out 12;animation-delay:var(--sb-delay,0s);animation-play-state:paused;transform-box:fill-box;transform-origin:center}
+.sb-twinkle{animation:sb-twinkle 3s ease-in-out 14;animation-play-state:paused}
+.sb-route{animation:sb-route 4s linear 10;animation-play-state:paused}
+.storybook-stage.is-playing .sb-scene.is-current :is(.sb-bob,.sb-sneak,.sb-letter,.sb-twinkle,.sb-route),.storybook-stage.is-playing>.story-illustration>.sb-twinkle{animation-play-state:running}
+@keyframes sb-float{50%{transform:translateY(-5px) rotate(-1deg)}}
+@keyframes sb-sneak{50%{transform:translateX(12px) rotate(1deg)}}
+@keyframes sb-letter{50%{transform:translateY(-8px) rotate(7deg)}}
+@keyframes sb-twinkle{50%{opacity:.5}}
+@keyframes sb-route{to{stroke-dashoffset:-56}}
+@media(max-width:380px){.storybook-topline{padding:10px;letter-spacing:.7px;font-size:8px}.storybook-caption{padding:15px 14px;min-height:157px}.storybook-scene-title{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.story-illustration *{animation:none!important;transition:none!important}.sb-scene{transform:none}}

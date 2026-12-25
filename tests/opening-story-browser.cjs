@@ -89,6 +89,37 @@ const scriptText='Santa stopped at Arkan Plaza for a Christmas visit. While he w
   await p.click('#storyPlay');await p.waitForFunction(()=>document.getElementById('storyAudio').currentTime>.08);
   const duration=await p.locator('#storyAudio').evaluate(e=>e.duration);assert.ok(duration>38&&duration<41);
   await p.click('#storyPlay');await loaded(p);assert.ok(await p.locator('#storyAudio').evaluate(e=>e.paused));
+  // The visible experience is an illustrated book, never a native audio player.
+  assert.ok(await p.locator('#storyAudio').isHidden());assert.equal(await p.locator('#storyAudio').getAttribute('controls'),null);
+  assert.equal(await p.locator('[data-story-scene]').count(),7);assert.equal(await p.locator('[data-story-scene="letters"] text').count(),12);
+  assert.equal(await p.locator('[data-story-scene="crews"] use').count(),5);
+  assert.ok(!(await p.locator('#storyStage').getAttribute('class')).includes('is-playing'));
+  const chapters=[[0,'arrival','زيارة'],[5,'elf','المشاغب'],[10.5,'letters','حرف'],[14,'crews','مهمة'],[23,'workshop','مستنيكم'],[29,'trail','أماكن'],[33,'finale','سحر']];
+  for(const [time,id,arabicTitle] of chapters){
+   await p.locator('#storyAudio').evaluate((e,t)=>e.currentTime=t,time);
+   await p.waitForFunction(id=>document.getElementById('storyStage').dataset.scene===id,id);
+   assert.equal(await p.locator('.sb-scene.is-current').count(),1);
+   assert.ok(await p.locator(`#storyStage [data-story-scene="${id}"]`).evaluate(e=>e.classList.contains('is-current')));
+   if(lang==='ar')await p.waitForFunction(text=>document.getElementById('storySceneTitle').textContent.includes(text),arabicTitle);
+   assert.equal(await p.locator('#ansIn').count(),0,'Chapter changes never release clues');
+   await p.waitForFunction(()=>[...document.querySelectorAll('[data-story-scene]')].every(e=>getComputedStyle(e).opacity===(e.classList.contains('is-current')?'1':'0')));
+   if(width===390){fs.mkdirSync('.cache/story-visual',{recursive:true});await p.locator('#storyStage').screenshot({path:`.cache/story-visual/storybook-${lang}-${id}.png`});}
+  }
+  assert.ok(Number(await p.locator('#storyProgress').getAttribute('aria-valuenow'))>80);
+  await p.evaluate(()=>{window.keptBook=document.getElementById('storyStage');window.keptAudio=document.getElementById('storyAudio');ArkanI18n.setLanguage(ArkanI18n.language==='ar'?'en':'ar');render();});
+  assert.ok(await p.evaluate(()=>keptBook===document.getElementById('storyStage')&&keptAudio===document.getElementById('storyAudio')&&keptAudio.currentTime>=33));
+  await p.evaluate(lang=>ArkanI18n.setLanguage(lang),lang);
+  await p.locator('#storyAudio').evaluate(e=>e.currentTime=0);await p.waitForFunction(()=>document.getElementById('storyStage').dataset.scene==='arrival');
+  await p.emulateMedia({reducedMotion:'reduce'});await p.click('#storyPlay');await p.waitForFunction(()=>!document.getElementById('storyAudio').paused);
+  assert.ok(!(await p.locator('#storyStage').getAttribute('class')).includes('is-playing'));
+  assert.equal(await p.locator('.sb-scene.is-current .sb-bob').evaluate(e=>getComputedStyle(e).animationName),'none');
+  await p.click('#storySound');await p.waitForFunction(()=>document.getElementById('storyAudio').muted&&document.getElementById('storySound').getAttribute('aria-pressed')==='true');
+  assert.equal(await p.locator('#storySound').getAttribute('aria-pressed'),'true');assert.ok(await p.locator('#storyAudio').evaluate(e=>!e.paused),'Mute does not stop the story');
+  await p.click('#storySound');await p.waitForFunction(()=>!document.getElementById('storyAudio').muted);
+  await p.emulateMedia({reducedMotion:'no-preference'});await p.waitForFunction(()=>document.getElementById('storyStage').classList.contains('is-playing'));
+  await p.locator('#storyAudio').evaluate(e=>e.dispatchEvent(new Event('waiting')));assert.ok(!(await p.locator('#storyStage').getAttribute('class')).includes('is-playing'),'Buffering freezes decorative animation');
+  await p.locator('#storyAudio').evaluate(e=>e.dispatchEvent(new Event('playing')));await p.waitForFunction(()=>document.getElementById('storyStage').classList.contains('is-playing'));
+  await p.click('#storyPlay');await p.waitForFunction(()=>document.getElementById('storyAudio').paused);
   // A PLAYER finishing cannot release the group.
   await p.click('#storyPlay');await p.locator('#storyAudio').evaluate(e=>e.currentTime=e.duration-.15);await p.waitForFunction(()=>document.getElementById('storyAudio').ended);
   assert.equal(get('hunt_started_at'),'');assert.equal(writes.filter(q=>q.rpc==='complete_hunt_story').length,0);
@@ -124,11 +155,22 @@ const scriptText='Santa stopped at Arkan Plaza for a Christmas visit. While he w
   brokenAudio=false;await p.click('#storyPlay');await p.waitForFunction(()=>!document.getElementById('storyAudio').paused);
   broadcasts=[{id:'broadcast',state:'active',title:'Host request',instructions:'Pause',started_at:new Date(Date.now()-1000).toISOString(),points:5}];await loaded(p);assert.ok(await p.locator('#storyAudio').evaluate(e=>e.paused));assert.ok(await p.locator('#openingStory').isHidden());broadcasts=[];
   await loaded(p);assert.ok(await p.locator('#storyAudio').evaluate(e=>e.paused),'No silent auto-resume after broadcast');assert.ok(await p.locator('#storyPanel').isVisible(),'Narration can be resumed after the broadcast');
+  // Successful native end is the only normal release: NO second Start click.
+  const completedBefore=writes.filter(q=>q.rpc==='complete_hunt_story').length;
+  await loaded(h);await h.waitForFunction(()=>!document.getElementById('storyAudio').paused&&document.getElementById('storyAudio').readyState>=3);
+  assert.equal(get('hunt_started_at'),'','Shared clock is still stopped during the story');
+  await h.locator('#storyAudio').evaluate(e=>e.currentTime=e.duration-.15);
+  await h.waitForFunction(()=>!!S.settings.hunt_started_at);
+  await loaded(p);await p.waitForSelector('#ansIn');
+  assert.ok(await p.locator('#storyPanel').isHidden(),'Player automatically leaves the story for the first clue');
+  assert.equal(await p.evaluate(()=>S.settings.hunt_started_at),get('hunt_started_at'),'Player receives the shared start, not a local-only clock');
+  await loaded(h);await loaded(h);
+  assert.equal(writes.filter(q=>q.rpc==='complete_hunt_story').length,completedBefore+1,'Native story end starts everyone once without another button press');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   assert.deepEqual(errors,[]);assert.ok(writes.every(q=>['join_christmas_team','begin_hunt_story','complete_hunt_story'].includes(q.rpc)));
   if(width===390){fs.mkdirSync('.cache/story-visual',{recursive:true});await p.screenshot({path:`.cache/story-visual/prelude-${lang}.png`,fullPage:true});}
   for(const ctx of contexts)await ctx.close();
-  console.log(`PASS ${width}px ${lang}: optional names, host roster, real MP3 before shared start, blocked autoplay, player cannot start, retries, late entry, mute, broadcast, failed audio and untouched answers.`);
+  console.log(`PASS ${width}px ${lang}: seven illustrated chapters/captions, real MP3 sync, reduced motion, mute, optional names, host roster, narration before shared start, blocked autoplay, player cannot start, retries, late entry, mute, broadcast, failed audio and untouched answers.`);
  }
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});
