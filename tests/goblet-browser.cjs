@@ -1,4 +1,4 @@
-// New goblet narrative, 18 slots and real answer/finish handlers.
+// New goblet narrative, 12 slots and real answer/finish handlers.
 // All network traffic is intercepted; fixtures never touch the live game.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {chromium}=require('../.cache/node_modules/playwright-core');
@@ -8,7 +8,7 @@ const teams=JSON.parse(fs.readFileSync('data/christmas-teams.json')).map(([id,na
  const chrome=(await import('../.cache/node_modules/@sparticuz/chromium/build/index.js')).default;
  const browser=await chromium.launch({executablePath:await chrome.executablePath(),args:chrome.args,headless:true});
  for(const width of [320,390])for(const lang of ['en','ar']){
-  const team='crimson_cobras',errors=[],writes=[];
+  const team='sapphire_scarabs',errors=[],writes=[];
   const state={teams,players:[],settings:[{key:'hunt_started_at',value:new Date().toISOString()}],stops_progress:[],game_meta:teams.map(t=>({team_id:t.id,gauntlet_done:false,finished:false,free_hints_left:1})),score_events:[],finishes:[],christmas_missions:[]};
   let rank=1;
   const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true});
@@ -47,26 +47,26 @@ const teams=JSON.parse(fs.readFileSync('data/christmas-teams.json')).map(([id,na
   await p.goto('https://game.test/play');await p.waitForFunction(()=>S._loaded);
   assert.equal(writes.length,0,'Content update never resets/migrates progress');
   await clean();
-  assert.ok((await p.locator('.riddle').textContent()).includes('OLTA'));
-  await p.locator('#ansIn').fill(lang==='ar'?'ستافولتا':'stavolta');
-  await p.locator('[onclick="submitAnswer(3)"]').tap();await p.locator('#revealOv').waitFor();
-  assert.equal(await p.locator('#revealOv .big').textContent(),'N','Stop 3 reveals its revised fixed-slot letter');
+  assert.ok((await p.locator('.riddle').textContent()).includes(lang==='ar'?'زلاجة':'sleigh'));
+  await p.locator('#ansIn').fill(lang==='ar'?'النافورة':'fountain');
+  await p.locator('[onclick="submitAnswer(1)"]').tap();await p.locator('#revealOv').waitFor();
+  assert.equal(await p.locator('#revealOv .big').textContent(),'G','Stop 1 reveals its revised fixed-slot letter');
   assert.equal(state.score_events[0].points,5,'Same riddle points');
   await p.evaluate(()=>closeReveal());await clean();
   // Existing completed venue IDs fill the revised phrase without a reset.
   state.stops_progress=Array.from({length:18},(_,i)=>({team_id:team,stop_number:i+1,riddle_solved:true,dare_done:true,host_status:'approved'}));
   const meta=state.game_meta.find(m=>m.team_id===team);meta.gauntlet_done=true;
   await p.evaluate(async()=>{await loadAll();go('letters');});
-  assert.equal((await p.locator('.lbox').allTextContents()).map(s=>s.replace(/^\d+/,'' )).join(''),'SANTASGOLDENGOBLET');
-  assert.equal(await p.locator('.words').textContent(),'SANTASGOLDENGOBLET');
+  assert.equal((await p.locator('.lbox').allTextContents()).map(s=>s.replace(/^\d+/,'' )).join(''),'GOLDENGOBLET');
+  assert.equal(await p.locator('.words').textContent(),'GOLDENGOBLET');
   assert.equal(await p.locator('.letters').evaluate(e=>getComputedStyle(e).direction),'ltr');await clean();
   await p.locator('[data-language="en"]').tap();await p.locator('[data-language="ar"]').tap();
-  assert.equal(await p.locator('.words').textContent(),'SANTASGOLDENGOBLET','Puzzle survives live language switch');
+  assert.equal(await p.locator('.words').textContent(),'GOLDENGOBLET','Puzzle survives live language switch');
   // Type complete answers in either language, regardless of UI language.
-  const candidates=['santas golden goblet',"Santa's Golden Goblet",'Santa’s Golden Goblet','كأس سانتا الذهبي'];
+  const candidates=['golden goblet','GOLDEN GOBLET','The Golden Goblet','الكأس الذهبي'];
   for(let i=0;i<candidates.length;i++){
    rank=i+1;meta.finished=false;state.finishes=[];
-   state.score_events=state.score_events.filter(e=>e.stop_number===3);
+   state.score_events=state.score_events.filter(e=>e.stop_number===1);
    await p.evaluate(async()=>{await loadAll();go('play');});
    const before=writes.length;
    await p.locator('#finIn').fill('golden gelato goblet');
@@ -82,8 +82,9 @@ const teams=JSON.parse(fs.readFileSync('data/christmas-teams.json')).map(([id,na
   for(const file of ['index.html','join.html','scoreboard.html','host','arkan-treasure-hunt.html']){
    await p.goto('https://game.test/'+file);await p.waitForFunction(()=>globalThis.ArkanI18n&&document.documentElement.dir);
    if(file==='scoreboard.html'){
-    await p.waitForFunction(()=>document.querySelectorAll('.ltr.got').length===18);
-    assert.equal((await p.locator('.ltr.got').allTextContents()).join(''),'SANTASGOLDENGOBLET');
+    await p.waitForFunction(()=>document.querySelectorAll('.ltr.got').length===12);
+    assert.equal((await p.locator('.ltr.got').allTextContents()).join(''),'GOLDENGOBLET');
+    assert.deepEqual(await p.locator('#stop option').evaluateAll(es=>es.map(e=>e.value)),['','1','2','4','5','8','9','13','14','15','16','17','18']);
    }
    await clean();
    await p.locator('[data-language="en"]').tap();await clean();
@@ -91,7 +92,7 @@ const teams=JSON.parse(fs.readFileSync('data/christmas-teams.json')).map(([id,na
    if(file==='arkan-treasure-hunt.html')assert.ok((await p.locator('#finale').textContent()).includes('كاس'));
   }
   assert.deepEqual(errors,[]);await context.close();
-  console.log(`PASS goblet ${width}px ${lang}: new stop-3 clue/reveal, 18 fixed slots, bilingual/apostrophe finale answers, unchanged finish points, no reset or retired copy across six views.`);
+  console.log(`PASS goblet ${width}px ${lang}: new stop-1 clue/reveal, 12 fixed slots, bilingual finale answers, unchanged finish points, no reset or retired copy across six views.`);
  }
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

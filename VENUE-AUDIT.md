@@ -56,3 +56,7 @@ Some evidence was available through search-indexed pages rather than a successfu
 3. If anything has closed, moved or is inaccessible, pause that clue and arrange a safe host-approved equivalent. Update both game content and generated guide rather than silently telling only one crew.
 4. Refresh every player phone after a route-content deployment. Existing completed venue IDs remain completed, so a venue replacement is not a reset; hosts should explain any changed clue to teams already playing.
 5. Re-run `node scripts/generate-guide.cjs` and `node tests/christmas.cjs` after future venue edits. Update only the intentionally changed entries in `tests/route-contract.json` and retain all route/letter/tier invariants.
+
+## Current shortened hunt
+
+Only venue IDs **1, 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18** are active in the 12-stop hunt. Other rows above are retained as historical audit evidence, not current destinations. Canonical IDs are not renumbered, so saved proofs and scores stay attached to the correct venue.

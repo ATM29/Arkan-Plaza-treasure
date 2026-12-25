@@ -129,7 +129,7 @@
   <span class="score" id="scoreBox"><span id="scoreVal">0</span><small>POINTS</small></span>
 </header>
 
-<section class="christmas-banner" aria-label="Christmas at Arkan"><span class="eyebrow">18 stops · one very merry mission</span><strong>Christmas at Arkan</strong><p>Santa’s missing goblet · a festive adventure through the plaza</p><div class="christmas-lights" aria-hidden="true"></div></section>
+<section class="christmas-banner" aria-label="Christmas at Arkan"><span class="eyebrow">12 stops · one very merry mission</span><strong>Christmas at Arkan</strong><p>Santa’s missing goblet · a festive adventure through the plaza</p><div class="christmas-lights" aria-hidden="true"></div></section>
 <div class="wrap" id="gameContent">
   <div id="msg" class="msg"></div>
   <div id="screen"><div class="card center">Unpacking the Christmas hunt…</div></div>
@@ -160,73 +160,70 @@ const MODE=(()=>{const p=location.pathname.toLowerCase();
   if(p.indexOf('play')>=0)return 'play';
   return (new URLSearchParams(location.search).get('mode')||'').toLowerCase();})();
 // Fixed per-crew orders: all start together, with distinct clues at every route position.
-// Keep venue IDs and letter slots stable for saved progress and host proof review.
-const ROUTES={
- sapphire_scarabs:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],
- crimson_cobras:[3,4,5,6,7,8,9,10,11,12,1,2,14,15,16,17,18,13],
- emerald_ibises:[5,6,7,8,9,10,11,12,1,2,3,4,15,16,17,18,13,14],
- golden_jackals:[8,9,10,11,12,1,2,3,4,5,6,7,16,17,18,13,14,15],
- violet_vultures:[10,11,12,1,2,3,4,5,6,7,8,9,17,18,13,14,15,16]
-};
-const LETTERS='SANTASGOLDENGOBLET'.split('');
+// Preserve canonical venue IDs for history; explicitly map the 12 active puzzle slots.
+const ROUTES={"sapphire_scarabs":[1,2,4,5,8,9,14,15,16,17,18,13],"crimson_cobras":[2,4,5,8,9,1,15,16,17,18,13,14],"emerald_ibises":[4,5,8,9,1,2,16,17,18,13,14,15],"golden_jackals":[5,8,9,1,2,4,17,18,13,14,15,16],"violet_vultures":[8,9,1,2,4,5,18,13,14,15,16,17]};
+const TRAIL=[1,2,4,5,8,9,13,14,15,16,17,18];
+const ACT_ONE_COUNT=6,TOTAL_STOPS=TRAIL.length;
+const LETTERS='GOLDENGOBLET'.split('');
+const puzzleSlot=n=>TRAIL.indexOf(n)+1;
 
 const STOPS=[
-{n:1,loc:'The Grand Fountain & Main Courtyard',letter:'S',tier:1,
+{n:1,loc:'The Grand Fountain & Main Courtyard',letter:'G',tier:1,
  riddle:"Santa's sleigh has lost its way,\nwhere Arkan gathers night and day.\nFind the courtyard's splashing heart —\nwhere dancing water gives this quest its start.",
  dare:"Make a team Christmas-card photo at the fountain: form a star with your hands. Stay on dry public ground.",
  bonus:"★ Give your imaginary sleigh a ridiculous name and whisper it together. (+1)",
  ans:['fountain','grand fountain','main fountain','courtyard','main courtyard']},
-{n:2,loc:'Ladurée — French Patisserie',letter:'A',tier:1,
+{n:2,loc:'Ladurée — French Patisserie',letter:'O',tier:1,
  riddle:"Christmas jewels in pastel rows,\na little French delight that glows.\nTwo crisp shells with cream between —\nwhich Paris-born patisserie serves this scene?",
  dare:"Pose with imaginary macarons as Christmas baubles — no touching the shop display.",
  bonus:"★ Say Merry Christmas in French: Joyeux Noël! (+1)",
  ans:['laduree','macaron','patisserie','french pastry']},
-{n:3,loc:'Stavolta — Arkan Plaza',letter:'N',tier:1,
+{n:3,loc:'Stavolta — Arkan Plaza',letter:'',tier:1,
  riddle:"Santa’s next stop hides in plain sight,\neight letters on a sign spell it right.\nIt starts with ST and ends in OLTA —\nname this Arkan stop for Santa!",
  dare:"Become a frozen snowman team for 10 seconds, holding imaginary Christmas lanterns.",
  bonus:"★ Invent a ridiculous Christmas snowman name and introduce it to camera. (+1)",
  ans:['stavolta']},
-{n:4,loc:'Cima Arkan — The Cinema',letter:'T',tier:1,
+{n:4,loc:'Cima Arkan — The Cinema',letter:'L',tier:1,
  riddle:"An elf wants Christmas on the screen,\nwith popcorn for a festive scene.\nFind Arkan's cinema, Cima by name —\nthe silver screen is part of our game.",
  dare:"Make a Christmas-movie poster pose outside the cinema. One teammate narrates the trailer quietly.",
  bonus:"★ Give your imaginary Christmas movie a title. (+1)",
  ans:['cima','cima arkan','cinema','premiere','premiere cinemas']},
-{n:5,loc:'Garnell — Sushi & Poke',letter:'A',tier:1,
+{n:5,loc:'Garnell — Sushi & Poke',letter:'D',tier:1,
  riddle:"No Christmas pudding on this plate,\nwith sushi rolls the elves celebrate.\nFind the sushi-and-poke place to eat —\nits name begins with G: a fishy festive treat.",
  dare:"Form an imaginary Christmas sushi platter: everyone poses as a different festive roll.",
  bonus:"★ Name your festive sushi roll. (+1)",
  ans:['garnell','sushi','poke']},
-{n:6,loc:'McDonald\'s — The Golden Arches',letter:'S',tier:1,
+{n:6,loc:'McDonald\'s — The Golden Arches',letter:'',tier:1,
  riddle:"Two golden arches, not reindeer horns,\na yellow M this stop adorns.\nSanta wants fries before his flight —\nwhich famous burger stop is right?",
  dare:"Make reindeer antlers with your hands beneath the golden arches — photograph from a safe public spot.",
  bonus:"★ Deliver a very quiet Ho ho ho in a movie-trailer voice. (+1)",
  ans:['mcdonald','golden arches','mac']},
-{n:7,loc:'Coco — The Everything Menu',letter:'G',tier:1,
+{n:7,loc:'Coco — The Everything Menu',letter:'',tier:1,
  riddle:"Cocoa keeps the elves all merry,\nbut drop one letter — don't get wary.\nPizza, pasta, steak here too —\nwhich four-letter restaurant calls to you?",
  dare:"Mime a Christmas dinner: each teammate holds a different imaginary dish from the menu.",
  bonus:"★ Describe the most extravagant pretend order for Santa. (+2)",
  ans:['coco','coco restaurant']},
-{n:8,loc:'Crowne Plaza West Cairo Arkan — IHG Hotel',letter:'O',tier:1,
+{n:8,loc:'Crowne Plaza West Cairo Arkan — IHG Hotel',letter:'E',tier:1,
  riddle:"Santa needs a room tonight,\na royal crown will point you right.\nFind the IHG hotel that bears\nArkan's plaza name and welcomes travelers there.",
  dare:"Pose as Santa checking in with a suitcase of gifts, outside the hotel. Keep voices low and entrances clear.",
  bonus:"★ Give a 10-second Christmas guest-of-honor speech. (+2)",
  ans:['crowne plaza','crowne','ihg','west cairo','crowne plaza arkan']},
-{n:9,loc:"Starbucks — Arkan Plaza",letter:'L',tier:1,
+{n:9,loc:"Starbucks — Arkan Plaza",letter:'N',tier:1,
  riddle:"Santa needs a Christmas brew,\na green round sign will guide your crew.\nA siren watches from this coffee mark —\nwhich famous café lights our festive spark?",
  dare:"Pose as Santa and the elves toasting imaginary Christmas coffees outside the Arkan branch. Keep the entrance clear; no purchase needed.",
  bonus:"★ Invent a Christmas coffee name for your whole crew. (+1)",
  ans:["starbucks", "star bucks"]},
-{n:10,loc:"Gourmet Egypt — Arkan Plaza",letter:'D',tier:1,
+{n:10,loc:"Gourmet Egypt — Arkan Plaza",letter:'',tier:1,
  riddle:"The elves need treats for Christmas night,\nwith pantry shelves and food delights.\nA hamper-ready food-store name,\nGourmet Egypt is this festive stop in our game.",
  dare:"Outside the Arkan Gourmet store, mime packing a Christmas hamper: each teammate adds one imaginary treat. No entering or handling products required.",
  bonus:"★ Name three imaginary Christmas hamper treats in five seconds. (+1)",
  ans:["gourmet egypt", "gourmet", "gourmet food stores"]},
-{n:11,loc:'Coffee Berry',letter:'E',tier:1,
+{n:11,loc:'Coffee Berry',letter:'',tier:1,
  riddle:"Christmas wrapping needs a brew,\na coffee bean will pull you through.\nPair coffee with a little berry —\nwhich café keeps the helpers merry?",
  dare:"Toast the wrapping crew with invisible mugs of Christmas coffee.",
  bonus:"★ Each member invents a festive coffee order. (+1)",
  ans:['coffee berry','coffeeberry']},
-{n:12,loc:'Willow\'s — All-Day Breakfast',letter:'N',tier:1,
+{n:12,loc:'Willow\'s — All-Day Breakfast',letter:'',tier:1,
  riddle:"Christmas morning, syrup bright,\npancakes make the season right.\nA breakfast name like a bending tree —\nwhich all-day spot could this one be?",
  dare:"Stage Christmas breakfast: mime passing an invisible pancake stack around the team.",
  bonus:"★ Describe the perfect Christmas breakfast in five words. (+1)",
@@ -259,12 +256,472 @@ const STOPS=[
 {n:18,loc:'Koffee Kulture — Coffee & Breakfast',letter:'T',tier:2,
  riddle:"Christmas breakfast, a warming brew,\nspell coffee with a K for this clue.\nKulture follows: find the name,\nand keep Christmas cheer within the game.",
  dare:"CHRISTMAS CHEER — Sleigh Send-Off: pose as a stationary sleigh crew with one imaginary driver and waving helpers.",
- bonus:"★ Say SANTAS GOLDEN GOBLET together in your best Santa voices. (+2)",
+ bonus:"★ Say GOLDEN GOBLET together in your best Santa voices. (+2)",
  ans:['koffee kulture','kulture','koffee','coffee kulture']}
 ];
 
+const ACTIVE_STOPS=TRAIL.map(n=>STOPS[n-1]);
+
 /* DARE OPTIONS START */
 const DARE_OPTIONS={
+  "1": [
+    {
+      "level": 1,
+      "title": "Fountain Fame Freeze",
+      "seconds": 0,
+      "requirements": [
+        "Pose as an absurd Christmas celebrity with an imaginary crown",
+        "Have a teammate or your free hand form a star beside you",
+        "Show an exaggerated celebrity smile toward your own camera"
+      ],
+      "proof": "image"
+    },
+    {
+      "level": 2,
+      "title": "North Pole Forecast",
+      "seconds": 20,
+      "requirements": [
+        "Introduce a Christmas weather bulletin",
+        "Report a ridiculous forecast for Santa’s sleigh",
+        "Show the forecast through a slow-motion mime",
+        "End with a frozen festive pose"
+      ],
+      "proof": "video"
+    },
+    {
+      "level": 3,
+      "title": "The Frozen Sleigh Disaster",
+      "seconds": 0,
+      "requirements": [
+        "Frame an imaginary stationary sleigh using your consenting crew or hands",
+        "Show an overconfident driver with an absurd expression",
+        "Show a panicked mechanic pointing at an imaginary missing wheel",
+        "Include a furious imaginary passenger using a distinct pose or hand puppet",
+        "Finish the tableau with a hand-star distress signal visible in the same photo"
+      ],
+      "proof": "image"
+    }
+  ],
+  "2": [
+    {
+      "level": 1,
+      "title": "Macaron Romance Portrait",
+      "seconds": 0,
+      "requirements": [
+        "Pose offering an imaginary macaron a dramatic air-kiss",
+        "Make a heart shape with your free hand or a willing teammate",
+        "Show an exaggerated lovestruck expression"
+      ],
+      "proof": "image"
+    },
+    {
+      "level": 2,
+      "title": "Bauble Beauty Pageant",
+      "seconds": 20,
+      "requirements": [
+        "Introduce a pageant for imaginary macarons",
+        "Model two different macarons using facial expressions",
+        "Have a judge announce an absurd winning quality",
+        "Give an emotional winner’s speech"
+      ],
+      "proof": "video"
+    },
+    {
+      "level": 3,
+      "title": "The Great Christmas Bake-Off Meltdown",
+      "seconds": 30,
+      "requirements": [
+        "Introduce a Christmas macaron competition",
+        "Have a contestant present an invisible disaster",
+        "Give two contradictory judge reactions",
+        "Reveal a ridiculous Christmas-themed solution",
+        "End with everyone posing for an imaginary magazine cover"
+      ],
+      "proof": "video"
+    }
+  ],
+  "4": [
+    {
+      "level": 1,
+      "title": "Christmas Movie Poster",
+      "seconds": 0,
+      "requirements": [
+        "Freeze as the least-qualified Christmas superhero",
+        "Have a willing teammate or your free hand portray the villain",
+        "Include an exaggerated shocked face in the same frame"
+      ],
+      "proof": "image"
+    },
+    {
+      "level": 2,
+      "title": "Christmas Soap Opera",
+      "seconds": 20,
+      "requirements": [
+        "Introduce two Christmas-movie characters",
+        "Reveal a ridiculous festive betrayal",
+        "Show an exaggerated silent reaction",
+        "Finish on a spoken cliffhanger"
+      ],
+      "proof": "video"
+    },
+    {
+      "level": 3,
+      "title": "North Pole Film Awards Portrait",
+      "seconds": 0,
+      "requirements": [
+        "Create an imaginary Christmas film awards tableau",
+        "Show an absurdly proud winner holding an imaginary tiny trophy",
+        "Show a scandalized rival with an exaggerated expression",
+        "Show a presenter pretending the ceremony is completely normal",
+        "Include a dramatic red-carpet pose in the same photo"
+      ],
+      "proof": "image"
+    }
+  ],
+  "5": [
+    {
+      "level": 1,
+      "title": "Sushi Royal Portrait",
+      "seconds": 0,
+      "requirements": [
+        "Pose as the self-appointed ruler of an imaginary festive sushi kingdom",
+        "Make an imaginary crown with hands or willing teammates",
+        "Show an exaggerated royal expression toward your camera"
+      ],
+      "proof": "image"
+    },
+    {
+      "level": 2,
+      "title": "Elf Cooking Show",
+      "seconds": 20,
+      "requirements": [
+        "Introduce a Christmas sushi cooking show",
+        "Mime adding three imaginary festive ingredients",
+        "Have the chef taste it with an absurd reaction",
+        "End with a sales slogan"
+      ],
+      "proof": "video"
+    },
+    {
+      "level": 3,
+      "title": "Sushi Rescue Mission",
+      "seconds": 30,
+      "requirements": [
+        "Introduce a Christmas sushi emergency",
+        "Assign chef, detective and suspicious roll roles",
+        "Interrogate the roll with two ridiculous questions",
+        "Reveal the harmless festive mystery",
+        "Finish with a synchronized sushi-menu pose"
+      ],
+      "proof": "video"
+    }
+  ],
+  "8": [
+    {
+      "level": 1,
+      "title": "Santa Checks In",
+      "seconds": 0,
+      "requirements": [
+        "Pose as Santa with an imaginary oversized suitcase",
+        "Have a willing teammate or your free hand portray a nervous receptionist",
+        "Show an exaggerated royal arrival expression outside the hotel entrance"
+      ],
+      "proof": "image"
+    },
+    {
+      "level": 2,
+      "title": "The Elf Concierge",
+      "seconds": 20,
+      "requirements": [
+        "Introduce a fictional North Pole hotel concierge",
+        "Have Santa request an impossible room feature",
+        "Have the concierge demonstrate an absurd solution",
+        "End with an over-the-top welcome pose"
+      ],
+      "proof": "video"
+    },
+    {
+      "level": 3,
+      "title": "The Impossible Hotel Portrait",
+      "seconds": 0,
+      "requirements": [
+        "Create a fictional North Pole hotel check-in tableau outside the entrance",
+        "Show an outrageously royal Santa guest",
+        "Show a receptionist shocked by an imaginary impossible booking",
+        "Show a bodyguard protecting an imaginary tiny suitcase",
+        "Include a distinctly unimpressed reindeer using a pose or hand puppet"
+      ],
+      "proof": "image"
+    }
+  ],
+  "9": [
+    {
+      "level": 1,
+      "title": "Christmas Coffee Critic",
+      "seconds": 0,
+      "requirements": [
+        "Pose judging an imaginary festive coffee",
+        "Raise an exaggerated skeptical eyebrow or questioning hand",
+        "Have a willing teammate or your free hand give the opposite review"
+      ],
+      "proof": "image"
+    },
+    {
+      "level": 2,
+      "title": "Santa’s Stolen Coffee",
+      "seconds": 20,
+      "requirements": [
+        "Introduce Santa and a suspicious coffee-drinking elf",
+        "Reveal that Santa’s Christmas coffee has vanished",
+        "Give a melodramatic confession",
+        "End with a ridiculous reconciliation"
+      ],
+      "proof": "video"
+    },
+    {
+      "level": 3,
+      "title": "North Pole’s Got Coffee Talent",
+      "seconds": 30,
+      "requirements": [
+        "Introduce a Christmas coffee talent show",
+        "Present two competing coffee characters",
+        "Reveal an absurd festive betrayal",
+        "Have a judge deliver an emotional verdict",
+        "Finish with a synchronized contestant pose"
+      ],
+      "proof": "video"
+    }
+  ],
+  "13": [
+    {
+      "level": 1,
+      "title": "Reindeer Burger Portrait",
+      "seconds": 0,
+      "requirements": [
+        "Pose as a reindeer proudly presenting an imaginary burger",
+        "Use hands or willing teammates to make antlers",
+        "Show an exaggerated festive fast-food advertisement smile"
+      ],
+      "proof": "image"
+    },
+    {
+      "level": 2,
+      "title": "Reindeer Burger Auditions",
+      "seconds": 20,
+      "requirements": [
+        "Introduce auditions for Santa’s Christmas burger advert",
+        "Perform two contrasting ridiculous character auditions",
+        "Have a director make an absurd decision",
+        "End with the winning burger slogan"
+      ],
+      "proof": "video"
+    },
+    {
+      "level": 3,
+      "title": "The Festive Burger Court Portrait",
+      "seconds": 0,
+      "requirements": [
+        "Create an imaginary Christmas burger courtroom tableau",
+        "Show a judge with an imaginary absurd crown",
+        "Show an outraged reindeer accusing an invisible burger",
+        "Show a devastated burger owner with an exaggerated expression",
+        "Show a surprised witness using a distinct pose or hand puppet"
+      ],
+      "proof": "image"
+    }
+  ],
+  "14": [
+    {
+      "level": 1,
+      "title": "Mezze Royal Portrait",
+      "seconds": 0,
+      "requirements": [
+        "Pose as an overdramatic royal guest at an imaginary festive feast",
+        "Have a willing teammate or your free hand present an imaginary platter",
+        "Show an exaggerated delighted royal reaction"
+      ],
+      "proof": "image"
+    },
+    {
+      "level": 2,
+      "title": "Christmas Gift Diplomacy",
+      "seconds": 20,
+      "requirements": [
+        "Introduce two imaginary North Pole ambassadors",
+        "Have them exchange an invisible Christmas gift",
+        "Reveal an absurd misunderstanding",
+        "Resolve it with an overdramatic festive handshake mime without touching"
+      ],
+      "proof": "video"
+    },
+    {
+      "level": 3,
+      "title": "The Great Christmas Feast Summit",
+      "seconds": 30,
+      "requirements": [
+        "Host a fictional North Pole feast summit",
+        "Have two characters campaign for impossible festive dishes",
+        "Include a ridiculous misunderstanding over an invisible gift",
+        "Deliver an emotional peace speech",
+        "Finish with a coordinated Christmas-tree silhouette without climbing or lifting"
+      ],
+      "proof": "video"
+    }
+  ],
+  "15": [
+    {
+      "level": 1,
+      "title": "Bean Superhero Portrait",
+      "seconds": 0,
+      "requirements": [
+        "Pose as a Christmas coffee-bean superhero on the public street",
+        "Use hands or willing teammates to form an imaginary cape",
+        "Show an exaggerated heroic expression without jumping or climbing"
+      ],
+      "proof": "image"
+    },
+    {
+      "level": 2,
+      "title": "Elf Gift-Wrapping Emergency",
+      "seconds": 20,
+      "requirements": [
+        "Announce a fictional Christmas wrapping emergency",
+        "Mime wrapping an enormous invisible coffee bean",
+        "Have a commentator narrate one ridiculous setback",
+        "Finish with a triumphant oversized-bow pose"
+      ],
+      "proof": "video"
+    },
+    {
+      "level": 3,
+      "title": "North Pole Coffee Advert Portrait",
+      "seconds": 0,
+      "requirements": [
+        "Create an absurd stationary Christmas coffee advertisement tableau",
+        "Show a superhero defending an imaginary tiny coffee bean",
+        "Show a panicked elf presenting an imaginary enormous cup",
+        "Show a skeptical Santa reviewing the situation",
+        "Include a dramatic silent advertising pose in the same photo"
+      ],
+      "proof": "image"
+    }
+  ],
+  "16": [
+    {
+      "level": 1,
+      "title": "Christmas Cracker Portrait",
+      "seconds": 0,
+      "requirements": [
+        "Pose as an absurd Christmas joke champion",
+        "Give yourself an imaginary tiny crown using hands or willing teammates",
+        "Show an exaggerated silent laughing face"
+      ],
+      "proof": "image"
+    },
+    {
+      "level": 2,
+      "title": "Elf Stand-Up Night",
+      "seconds": 20,
+      "requirements": [
+        "Introduce a fictional North Pole comedy club",
+        "Tell two deliberately terrible Christmas jokes",
+        "Have crew members mime wildly contrasting critic reactions",
+        "End with a dramatic imaginary mic-drop pose without dropping anything"
+      ],
+      "proof": "video"
+    },
+    {
+      "level": 3,
+      "title": "The Christmas Comedy Trial",
+      "seconds": 30,
+      "requirements": [
+        "Put an imaginary terrible Christmas joke on trial",
+        "Act as judge, comedian and offended fictional snowman",
+        "Give an absurd prosecution line and defense line",
+        "Announce a harmless festive sentence",
+        "End with a synchronized invisible-paper-crown bow"
+      ],
+      "proof": "video"
+    }
+  ],
+  "17": [
+    {
+      "level": 1,
+      "title": "Tiny Elf Orchestra Portrait",
+      "seconds": 0,
+      "requirements": [
+        "Pose as a very serious conductor of an imaginary tiny orchestra",
+        "Have a willing teammate or your free hand mime a tiny instrument",
+        "Show an exaggerated musical concentration face"
+      ],
+      "proof": "image"
+    },
+    {
+      "level": 2,
+      "title": "Dumpling Theatre",
+      "seconds": 20,
+      "requirements": [
+        "Introduce an imaginary Christmas dumpling drama",
+        "Have two dumpling characters exchange ridiculous festive dialogue",
+        "Show a narrator’s silent overreaction",
+        "Finish with a dramatic frozen curtain-call pose"
+      ],
+      "proof": "video"
+    },
+    {
+      "level": 3,
+      "title": "The Silent Orchestra Disaster",
+      "seconds": 0,
+      "requirements": [
+        "Create a frozen fictional North Pole orchestra tableau",
+        "Show a conductor horrified by an imaginary musical mistake",
+        "Show a proud elf playing an imaginary tiny instrument",
+        "Show an unimpressed Santa with a visibly different expression",
+        "Include an overdramatic audience reaction using a pose or hand puppet"
+      ],
+      "proof": "image"
+    }
+  ],
+  "18": [
+    {
+      "level": 1,
+      "title": "Sleigh Crew Portrait",
+      "seconds": 0,
+      "requirements": [
+        "Pose as Santa’s least-qualified stationary sleigh influencer",
+        "Use hands or willing teammates to mime a ridiculously tiny steering wheel",
+        "Show an exaggerated confident ready-for-takeoff expression"
+      ],
+      "proof": "image"
+    },
+    {
+      "level": 2,
+      "title": "The Reindeer Safety Briefing",
+      "seconds": 20,
+      "requirements": [
+        "Introduce a stationary imaginary Christmas sleigh safety briefing",
+        "Mime two absurd but harmless festive features",
+        "Have a passenger ask a ridiculous question",
+        "Finish with a synchronized seated or standing ready-for-takeoff pose"
+      ],
+      "proof": "video"
+    },
+    {
+      "level": 3,
+      "title": "The Christmas Finale Newsroom",
+      "seconds": 30,
+      "requirements": [
+        "Introduce a breaking fictional North Pole news bulletin",
+        "Have a reporter interview an overdramatic retired reindeer",
+        "Reveal a ridiculous missing-coffee scandal",
+        "Have Santa deliver a melodramatic festive resolution",
+        "Finish with a synchronized stationary sleigh pose and original crew catchphrase"
+      ],
+      "proof": "video"
+    }
+  ]
+};
+const ARCHIVE_DARE_OPTIONS={
   "1": [
     {
       "level": 1,
@@ -1136,7 +1593,7 @@ const QUIZ=[
     ]
   }
 ];
-const FINAL_WORDS='santas golden goblet';
+const FINAL_WORDS='golden goblet';
 const MISSIONS=[
  {id:1,title:'🎸 Christmas Album Cover',body:'Create a Christmas band album-cover photo. Give every willing teammate a role; seated poses count equally. No strangers or purchases needed.'},
  {id:2,title:'🎅 Santa’s Sales Pitch',body:'Record a 15-second advert selling Santa a completely imaginary invention. Say its name and explain one festive use. No props needed.'},
@@ -1171,20 +1628,20 @@ function norm(s){return String(s||'').toLowerCase().normalize('NFD')
 function arabicAnswers(){return typeof ArkanLocales==='undefined'?{}:ArkanLocales.answers;}
 function matchesArabicVenue(n,answer){return !!answer&&(arabicAnswers().venues?.[n-1]||[]).some(a=>norm(a)===answer);}
 function matchesArabicQuestion(q,answer){return !!answer&&(arabicAnswers().questions?.[q]||[]).some(a=>norm(a)===answer);}
-function matchesFinale(answer){return answer.replace(/^santa s /,'santas ')===FINAL_WORDS||!!answer&&(arabicAnswers().finale||[]).some(a=>norm(a)===answer);}
+function matchesFinale(answer){return answer===FINAL_WORDS||!!answer&&(arabicAnswers().finale||[]).some(a=>norm(a)===answer);}
 function team(){return S.teams.find(t=>t.id===S.team);}
 function releaseTime(){const st=S.settings.hunt_started_at;if(!st)return null;
   return new Date(st).getTime();}
 function routeFor(id=S.team){return ROUTES[id]||ROUTES.sapphire_scarabs;}
 function routePosition(n,id=S.team){return routeFor(id).indexOf(n)+1;}
-function routeLabel(n,id=S.team){return `Clue ${routePosition(n,id)}/18 · venue #${n}`;}
+function routeLabel(n,id=S.team){const pos=routePosition(n,id);return pos?`Clue ${pos}/${TOTAL_STOPS} · venue #${n}`:`Retired venue #${n}`;}
 function dareResolved(p){return !!(p&&(p.dare_done||p.host_status==='failed'));}
 function retriesLeft(p){return Math.max(0,3-((p&&p.dare_rejections)||0));}
 function fullyDone(n){const p=S.progress.find(x=>x.team_id===S.team&&x.stop_number===n);return !!(p&&p.riddle_solved&&dareResolved(p));}
 function activeStop(){for(const n of routeFor())if(!fullyDone(n))return n;return 0;}
-function curStop(){const a=activeStop();return a||18;}
+function curStop(){const a=activeStop();return a||TRAIL[TRAIL.length-1];}
 function letterOn(n){const p=S.progress.find(x=>x.team_id===S.team&&x.stop_number===n);return !!(p&&p.riddle_solved&&dareResolved(p));}
-function lettersCount(){let k=0;for(let n=1;n<=18;n++)if(letterOn(n))k++;return k;}
+function lettersCount(){return TRAIL.filter(letterOn).length;}
 function myScore(){return S.events.filter(e=>e.team_id===S.team).reduce((a,e)=>a+e.points,0);}
 function totalFor(tid){return S.events.filter(e=>e.team_id===tid).reduce((a,e)=>a+e.points,0);}
 function gauntletDone(){return !!(S.meta&&S.meta.gauntlet_done);}
@@ -1201,11 +1658,13 @@ function chosenDareLevel(st,p){
 }
 function dareDetails(st,p,level){
   if(p&&p.dare_legacy)return {level:1,title:'Original Christmas dare (preserved)',seconds:0,requirements:[st.dare],proof:'image or video'};
-  return DARE_OPTIONS[st.n][(level||p?.dare_level||1)-1];
+  const options=p?.dare_choice_locked&&p.dare_format_version!==2?ARCHIVE_DARE_OPTIONS:DARE_OPTIONS;
+  return (options[st.n]||ARCHIVE_DARE_OPTIONS[st.n])[(level||p?.dare_level||1)-1];
 }
+function proofLabel(d){return d.proof==='image'?'📷 Photo proof — one clear tableau':d.proof==='video'?d.seconds+'+ seconds · video proof':'Photo or video proof';}
 function dareChecklist(st,p,level){
   const d=dareDetails(st,p,level);
-  return `<div class="dare"><b>${esc(d.title)}</b><p class="tiny">${p&&p.dare_legacy?'Original task and points preserved':esc(DARE_LEVELS[d.level-1])+' · '+d.seconds+'+ seconds · video proof'} · <b>+${darePoints(st,d.level)} dare points if approved</b></p><ol>${d.requirements.map(r=>`<li>${esc(r)}</li>`).join('')}</ol></div>`;
+  return `<div class="dare"><b>${esc(d.title)}</b><p class="tiny">${p&&p.dare_legacy?'Original task and points preserved':esc(DARE_LEVELS[d.level-1])+' · '+esc(proofLabel(d))} · <b>+${darePoints(st,d.level)} dare points if approved</b></p><ol>${d.requirements.map(r=>`<li>${esc(r)}</li>`).join('')}</ol></div>`;
 }
 async function chooseDare(n,level){
   if(!normalPlayAllowed())return;
@@ -1295,7 +1754,7 @@ function renderGate(){
   $('screen').innerHTML=`
   <div class="card center">
     <img class="festive-scene" src="christmas-scene.svg" alt="An illustrated Christmas courtyard with a fountain, gifts and a golden goblet" />
-    <h1>Santa’s Missing Goblet</h1><p class="holiday-story"><b>Christmas at Arkan Plaza.</b> A mischievous elf has hidden Santa’s Golden Goblet! Follow 18 festive clues through the plaza, collect the letters, and bring the missing goblet back to the fountain.</p>
+    <h1>Santa’s Missing Goblet</h1><p class="holiday-story"><b>Christmas at Arkan Plaza.</b> A mischievous elf has hidden Santa’s Golden Goblet! Follow 12 festive clues through the plaza, collect the letters, and bring the missing goblet back to the fountain.</p>
     <p class="tiny">No purchases needed. Walk safely, ask before filming others, and ask the host for a seated or no-contact alternative to any task.</p>
     <p class="tiny">Pick your Christmas crew to play. Everyone on the team can use the same crew on their own phones — progress syncs live.</p>
     <div class="teamgrid" id="tg"></div>
@@ -1353,7 +1812,7 @@ function renderPlay(){
   if(S.justDone){const j=S.justDone;renderDoneCard(STOPS[j-1],j);return;}
   let n=activeStop();
   if(n===0){renderFinale();return;}
-  if(n>=13&&!gauntletDone()){renderGauntlet();return;}
+  if(STOPS[n-1].tier===2&&!gauntletDone()){renderGauntlet();return;}
   const st=STOPS[n-1];
   const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===n);
   if(pr&&pr.riddle_solved&&!dareResolved(pr)){
@@ -1365,8 +1824,8 @@ function renderPlay(){
 }
 function progressNote(){
   const done=lettersCount();
-  return `<div class="progressbar"><i style="width:${done/18*100}%"></i></div>
-  <div class="progress-note">${done}/18 letters · ${S.teams.length} Christmas crews hunting</div>`;
+  return `<div class="progressbar"><i style="width:${done/TOTAL_STOPS*100}%"></i></div>
+  <div class="progress-note">${done}/${TOTAL_STOPS} letters · ${S.teams.length} Christmas crews hunting</div>`;
 }
 function renderRiddle(st){
   const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===st.n)||{};
@@ -1443,7 +1902,7 @@ function renderReveal(){
   const d=document.createElement('div');d.className='reveal';d.id='revealOv';
   d.innerHTML=`<div class="tiny" style="color:#cfe8e8;letter-spacing:3px">CLUE ${routePosition(r.n)} SOLVED · +${tierPts(STOPS[r.n-1].tier)}</div>
     <div class="big">${r.letter}</div>
-    <div class="rw">Puzzle slot ${r.n} revealed — complete the dare to bank it!</div>
+    <div class="rw">Puzzle slot ${puzzleSlot(r.n)} revealed — complete the dare to bank it!</div>
     <button class="btn gold" style="max-width:280px;margin-top:26px" onclick="closeReveal()">Now do the dare 📸</button>`;
   document.body.appendChild(d);
   uiFeedback('letter',S.team+':letter:'+r.n);
@@ -1455,16 +1914,17 @@ function renderDare(st){
   const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===st.n);
   if(dareResolved(pr)){renderDoneCard(st,st.n);return;}
   const level=chosenDareLevel(st,pr),locked=!!(pr&&(pr.dare_choice_locked||pr.dare_legacy));
+  const selected=level?dareDetails(st,pr,level):null;
   $('screen').innerHTML=`
   <div class="card">
     ${pr&&pr.host_status==='denied'?`<div class="msg show err" style="margin-bottom:8px">❌ Host: ${pr.host_comment?verbatim(pr.host_comment):'That proof didn\'t pass — try again.'}</div>`:''}
     <span class="act-badge ${st.tier===2?'a2':''}">${st.tier===2?'ACT II · CHRISTMAS CHEER':'ACT I · DARE'}</span>
     <div style="display:flex;align-items:center;gap:10px"><span class="stopnum">${routePosition(st.n)}</span>
     <b style="font-size:14px;color:#5a4a32">${esc(routeLabel(st.n))}<br/>${esc(st.loc)}</b></div>
-    <h2>Choose your dare · bigger performance, bigger points</h2>
+    <h2>Choose your dare · photo poses or video performances</h2>
     <p class="tiny">One scored dare per stop—not all three added together. Your choice locks on the first submitted proof and stays locked through both retries. Before submitting, you may change your choice; this clears the captured proof.</p>
-    ${locked?`<p class="tiny"><b>🔒 Dare locked: ${esc(DARE_LEVELS[level-1])}</b> · same challenge for all remaining attempts.</p>`:DARE_OPTIONS[st.n].map(d=>`<details class="card" ${level===d.level?'open':''}><summary>${esc(DARE_LEVELS[d.level-1])} · +${darePoints(st,d.level)} points${level===d.level?' · SELECTED':''}</summary>${dareChecklist(st,null,d.level)}<button class="btn ${level===d.level?'main':'ghost'}" onclick="chooseDare(${st.n},${d.level})">${level===d.level?'✓ Selected':'Choose '+esc(DARE_LEVELS[d.level-1])}</button></details>`).join('')}
-    ${level?dareChecklist(st,pr,level):'<p class="tiny"><b>Choose a difficulty above to enable video capture.</b></p>'}
+    ${locked?`<p class="tiny"><b>🔒 Dare locked: ${esc(DARE_LEVELS[level-1])}</b> · same challenge for all remaining attempts.</p>`:(DARE_OPTIONS[st.n]||ARCHIVE_DARE_OPTIONS[st.n]).map(d=>`<details class="card" ${level===d.level?'open':''}><summary>${esc(DARE_LEVELS[d.level-1])} · +${darePoints(st,d.level)} points${level===d.level?' · SELECTED':''}</summary>${dareChecklist(st,null,d.level)}<button class="btn ${level===d.level?'main':'ghost'}" onclick="chooseDare(${st.n},${d.level})">${level===d.level?'✓ Selected':'Choose '+esc(DARE_LEVELS[d.level-1])}</button></details>`).join('')}
+    ${level?dareChecklist(st,pr,level):'<p class="tiny"><b>Choose a difficulty above to enable photo or video capture.</b></p>'}
     <p class="tiny">${esc(DARE_SAFETY)}</p>
     <p class="tiny"><b>${retriesLeft(pr)} submission${retriesLeft(pr)===1?'':'s'} remaining.</b> One original attempt + two retries. Only a host rejection uses a chance; retaking media or a failed upload does not. After three rejections: zero dare points, letter released, continue to other dares.</p>
     ${S.meta&&S.meta.double_stop===st.n?'<p class="bonus">🃏 Santa’s Double active: approved base dare points ×2. Retries keep it; final failure loses it.</p>':''}
@@ -1474,12 +1934,12 @@ function renderDare(st){
       ?`<video src="${S.photo}" controls playsinline preload="metadata" style="width:100%;border-radius:12px;border:3px solid var(--gold);margin-top:8px"></video>`
       :`<img src="${S.photo}" style="width:100%;border-radius:12px;border:3px solid var(--gold);margin-top:8px" />`):''}
     ${level?`<div class="row" style="margin-top:8px">
-      ${pr&&pr.dare_legacy?`<button class="btn main" style="flex:1" onclick="$('camera').click()">📷 ${S.photo&&S.mediaType==='image'?'Retake photo':'Photo'}</button>`:''}
-      <button class="btn ghost" style="flex:1" onclick="$('videoCam').click()">🎥 ${S.photo&&S.mediaType==='video'?'Retake video':'Video'}</button>
+      ${selected.proof!=='video'?`<button class="btn main" style="flex:1" onclick="$('camera').click()">📷 ${S.photo&&S.mediaType==='image'?'Retake photo':'Photo'}</button>`:''}
+      ${selected.proof!=='image'?`<button class="btn ghost" style="flex:1" onclick="$('videoCam').click()">🎥 ${S.photo&&S.mediaType==='video'?'Retake video':'Video'}</button>`:''}
     </div>
     ${S.photo?`<button class="btn gold" id="claimBtn" onclick="acceptDare(${st.n})">📤 Submit ${S.mediaType==='video'?'video':'photo'} · +${darePoints(st,level)} if approved</button>`:''}`:''}
     <div class="msg" id="playMsg"></div>
-    <p class="tiny" style="margin-top:10px">${pr&&pr.dare_legacy?'📷 This preserved original dare still accepts photo or video proof; its original points and remaining chances are unchanged.':'🎥 Show every checklist item in one video: at least 10 seconds (Cheeky), 20 seconds (Ridiculous), or 30 seconds (Absolutely Shameless). The host checks duration and requirements. An approved dare earns its selected points once. 🎄'}</p>
+    <p class="tiny" style="margin-top:10px">${pr&&pr.dare_legacy?'📷 This preserved original dare still accepts photo or video proof; its original points and remaining chances are unchanged.':'📷 Photo dares: show every checklist item together in one clear pose. 🎥 Video dares: show the full performance for the stated duration. Choose before capturing; the host checks the selected requirements. Each approved dare scores once.'}</p>
   </div>`;
 }
 /* captured dare media survives reloads (IndexedDB) */
@@ -1571,7 +2031,8 @@ async function acceptDare(n){
 
   const st=STOPS[n-1],level=chosenDareLevel(st,pr);
   if(!level){pmsg('Choose your dare difficulty first.','err');return;}
-  if(!pr.dare_legacy&&S.mediaType!=='video'){pmsg('This performance needs video proof showing all checklist items.','err');return;}
+  const detail=dareDetails(st,pr,level);
+  if(['image','video'].includes(detail.proof)&&S.mediaType!==detail.proof){pmsg(detail.proof==='image'?'This photo dare needs one clear photo showing all checklist items.':'This performance needs video proof showing all checklist items.','err');return;}
   if(!S.photo){pmsg('Capture a photo or video first.','err');return;}
   S.dareSending=true;
   const btn=$('claimBtn');if(btn)btn.disabled=true;
@@ -1631,7 +2092,7 @@ function renderGauntlet(){
     <div class="card center">
       <div style="font-size:44px">⚔️</div>
       <h1>The Elf Workshop Challenge</h1>
-      <p><b>All 12 Act I venues are done.</b> Report to the <b>Elf Workshop Hub — the open courtyard by the cinema (Cima Arkan)</b>, then draw your challenge.</p>
+      <p><b>All 6 Act I venues are done.</b> Report to the <b>Elf Workshop Hub — the open courtyard by the cinema (Cima Arkan)</b>, then draw your challenge.</p>
       <p class="tiny">One festive card. Two minutes. +10 if you pass (+3 speed bonus if you finish under 2:00). Fail? Redraw once — 0 points, maximum dignity lost.</p>
       ${progressNote()}
       <button class="btn gold" onclick="drawCard()">🃏 Draw your card</button>
@@ -1778,13 +2239,13 @@ function renderFinale(){
   <div class="card">
     <span class="act-badge">🎁 CHRISTMAS FINALE · STOP 1</span>
     <h1>Bring Santa’s goblet home</h1>
-    <div class="riddle">Eighteen Christmas clues, from S to T —
+    <div class="riddle">Twelve Christmas clues, from G to T —
 Santa’s missing goblet is yours to see.
-Santa’s… Golden… Goblet.
+Golden… Goblet.
 Bring Christmas cheer where the fountain waters flow.
 WALK BACK TO STOP 1! 🎅🎁</div>
-    <p class="tiny">You're at the Grand Fountain & Main Courtyard. Type the three words to claim your finish:</p>
-    <input type="text" id="finIn" placeholder="The three words…" autocapitalize="none" />
+    <p class="tiny">You're at the Grand Fountain & Main Courtyard. Type the two words to claim your finish:</p>
+    <input type="text" id="finIn" placeholder="The two words…" autocapitalize="none" />
     <button class="btn gold" onclick="claimFinish()">Claim the goblet 🏆</button>
     <div class="msg" id="playMsg"></div>
     ${fin?`<p class="tiny" style="margin-top:10px">Finished at place <b>#${fin.finish_order}</b>.</p>`:''}
@@ -1820,7 +2281,7 @@ function renderFinished(){
   <div class="card center">
     <div style="font-size:56px">🏆</div>
     <h1>You saved Christmas at Arkan!</h1>
-    <p>Finish order <b>#${rank}</b> (not score rank) · final letter count <b>${lettersCount()}/18</b></p>
+    <p>Finish order <b>#${rank}</b> (not score rank) · final letter count <b>${lettersCount()}/${TOTAL_STOPS}</b></p>
     <p class="tiny">Christmas is saved! Find the host for Santa’s goblet, the host’s chosen prizes, and a team Christmas photo. 🎅🎁</p>
     ${progressNote()}
     <button class="btn ghost small" onclick="changeTeam()">Switch crew</button>
@@ -1831,9 +2292,9 @@ function renderFinished(){
 function renderLetters(){
   const t=team();
   let boxes='';
-  for(let n=1;n<=18;n++){
-    const on=letterOn(n);
-    boxes+=`<div class="lbox ${on?'on':''} ${(n===6||n===12)?'gap':''}"><span class="n">${n}</span>${on?LETTERS[n-1]:'?'}</div>`;
+  for(const n of TRAIL){
+    const slot=puzzleSlot(n),on=letterOn(n);
+    boxes+=`<div class="lbox ${on?'on':''} ${slot===6?'gap':''}"><span class="n">${slot}</span>${on?LETTERS[slot-1]:'?'}</div>`;
   }
   const done=lettersCount();
   $('screen').innerHTML=`
@@ -1841,9 +2302,9 @@ function renderLetters(){
     <h2>🔤 Letters in your gift sack</h2>
     ${S.progress.filter(p=>p.team_id===S.team&&p.host_status==='failed').map(p=>`<p class="tiny">❌ ${esc(routeLabel(p.stop_number))}: dare closed after three rejected attempts, 0 dare points. Letter released so you can continue.${p.host_comment?` Host: ${verbatim(p.host_comment)}`:''}</p>`).join('')}
     <div class="letters">${boxes}</div>
-    ${done>=12?`<div class="words"><span class="gapw">SANTAS</span><span class="gapw">GOLDEN</span>${done>=18?'<span class="gapw">GOBLET</span>':''}</div>`:
-      `<p class="tiny">Collect all 18 to spell the name of Santa’s missing goblet…</p>`}
-    ${done===18?`<p style="font-weight:800;color:var(--teal-dark);margin-top:10px">Now walk to Stop 1 and type the three words! 🏃</p>`:''}
+    ${done>=6?`<div class="words"><span class="gapw">GOLDEN</span>${done>=TOTAL_STOPS?'<span class="gapw">GOBLET</span>':''}</div>`:
+      `<p class="tiny">Collect all 12 to spell the name of Santa’s missing goblet…</p>`}
+    ${done===TOTAL_STOPS?`<p style="font-weight:800;color:var(--teal-dark);margin-top:10px">Now walk to Stop 1 and type the two words! 🏃</p>`:''}
     ${progressNote()}
     <p class="tiny">Letters fill their numbered puzzle slots, not the order you visit. Every letter = riddle solved + dare resolved (approved or out of attempts). Failed dares earn no dare points. Points are already in your score.</p>
   </div>`;
@@ -1852,7 +2313,7 @@ function renderLetters(){
 /* ============ BOARD ============ */
 function renderBoard(){
   const rows=S.teams.map(t=>{
-    const letters=S.progress.filter(p=>p.team_id===t.id&&p.riddle_solved&&dareResolved(p)).length;
+    const letters=TRAIL.filter(n=>S.progress.some(p=>p.team_id===t.id&&p.stop_number===n&&p.riddle_solved&&dareResolved(p))).length;
     const fin=S.finishes.find(f=>f.team_id===t.id);
     return {t,pts:totalFor(t.id),letters,fin};
   }).sort((a,b)=>b.pts-a.pts);
@@ -1862,7 +2323,7 @@ function renderBoard(){
     ${rows.map((r,i)=>`<div class="lbrow ${r.t.id===S.team?'me':''}">
       <span class="rk">${i+1}</span>
       <span class="nm">${r.t.mascot.split(' ')[0]} ${esc(r.t.name)}
-        <small>${r.letters}/18 letters${r.fin?` · 🏁 #${r.fin.finish_order}`:''}</small></span>
+        <small>${r.letters}/${TOTAL_STOPS} letters${r.fin?` · 🏁 #${r.fin.finish_order}`:''}</small></span>
       <span class="pts">${r.pts}</span></div>`).join('')}
     <p class="tiny" style="margin-top:10px">Highest points wins. Finishing first is a bonus, not an automatic win. Updates live, including host awards.</p>
     <a class="btn ghost small" href="scoreboard.html">Open the big scoreboard →</a>
@@ -1970,9 +2431,9 @@ function renderHost(){
     <button class="btn gold" onclick="quickAward()">Award points</button>
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
     <h2>🗺️ Christmas crew paths</h2>
-    <p class="tiny">Venue update: #9 Starbucks · #10 Gourmet Egypt · #15 Specialty Būn (Market Street). <a href="VENUE-AUDIT.md" target="_blank" rel="noopener">Venue evidence &amp; event-day checks →</a></p>
-    <p class="tiny">All start together. Numbers are venue IDs, not clue positions. The workshop follows each crew’s first 12 clues; the fountain finale is shared.</p>
-    ${S.teams.map(t=>`<p class="tiny" dir="ltr"><b>${esc(t.name)}</b><br/>${routeFor(t.id).slice(0,12).join(' → ')} → 🎁 Workshop → ${routeFor(t.id).slice(12).join(' → ')} → Fountain</p>`).join('')}
+    <p class="tiny">12 active venues only. Gaps in venue IDs preserve earlier proof and score history; player clues are numbered 1–12. <a href="VENUE-AUDIT.md" target="_blank" rel="noopener">Venue evidence &amp; event-day checks →</a></p>
+    <p class="tiny">All start together. Numbers are venue IDs, not clue positions. The workshop follows each crew’s first 6 clues; the fountain finale is shared.</p>
+    ${S.teams.map(t=>`<p class="tiny" dir="ltr"><b>${esc(t.name)}</b><br/>${routeFor(t.id).slice(0,ACT_ONE_COUNT).join(' → ')} → 🎁 Workshop → ${routeFor(t.id).slice(ACT_ONE_COUNT).join(' → ')} → Fountain</p>`).join('')}
     <h2>📸 Christmas dare proof review</h2>
     <p class="tiny">Each stop offers Cheeky / Ridiculous / Absolutely Shameless: +5/+10/+15 in Act I; +8/+13/+18 in Act II. One choice locks on first submission; original attempt + two retries. Third rejection closes only that dare, earns no dare/Double/creativity points, and releases its letter. Retakes and upload failures do not use a chance. Base dare/Double/Nice List awards are automatic on approval; do not add them again in Quick points.</p>
     <div id="reviewList"><div class="loading">Loading…</div></div>
@@ -2002,7 +2463,7 @@ function renderReview(){
     html+=`<div class="card" style="border:2px solid var(--gold);margin-top:10px">
       <b>${esc(tname(p.team_id))}</b> · ${esc(routeLabel(p.stop_number,p.team_id))} · ${esc(st?st.loc:'')}<br/>
       ${dareChecklist(st,p,p.dare_level||1)}
-      <p class="tiny">Check the full checklist and ${p.dare_legacy?'original proof requirements':dareDetails(st,p,p.dare_level||1).seconds+'-second minimum video duration'} before accepting. Do not demand stranger participation or unsafe behavior.</p>
+      <p class="tiny">Check the full checklist and ${p.dare_legacy?'original proof requirements':esc(proofLabel(dareDetails(st,p,p.dare_level||1)))} before accepting. Do not demand stranger participation or unsafe behavior.</p>
       <p class="tiny"><b>Attempt ${(p.dare_rejections||0)+1}/3</b> · Reject ${(p.dare_rejections||0)>=2?'closes this dare (0 points); team continues':'leaves '+(2-(p.dare_rejections||0))+' retries'}</p>
       <span class="tiny">🕒 ${p.submitted_at?new Date(p.submitted_at).toLocaleTimeString():''} · ${p.media_type==='video'?'🎥 video':'📷 photo'}</span>
       ${p.media_url?(p.media_type==='video'

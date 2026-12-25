@@ -81,7 +81,7 @@ const mockScript=`window.supabase={createClient:()=>({from(table){const q={table
   const positions=await p.locator('.lbox').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().left));
   assert.ok(positions[0]<positions[1],'Puzzle slot 1 precedes slot 2 visually');
   assert.equal(await p.locator('.words').evaluate(e=>getComputedStyle(e).direction),'ltr');
-  assert.equal(await p.locator('.words').textContent(),'SANTASGOLDENGOBLET');await noOverflow();
+  assert.equal(await p.locator('.words').textContent(),'GOLDENGOBLET');await noOverflow();
   // Contextual Arabic hints are reversible and don't expose the venue name.
   await p.evaluate(()=>{const h=document.createElement('div');h.id='hintTest';h.dataset.hintStop='14';h.textContent='❄️ Clue: starts with "A" · 9 letters (free Snowflake used)';document.body.appendChild(h)});
   await p.waitForFunction(()=>document.getElementById('hintTest').textContent.includes('الاسم بالعربي'));

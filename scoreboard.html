@@ -87,7 +87,7 @@
   <header>
     <div>
       <h1>🎄 Christmas at Arkan — Live Scoreboard</h1>
-      <div class="sub">Christmas at Arkan · Santa’s Missing Goblet · 5 teams · 18 stops · real-time</div>
+      <div class="sub">Christmas at Arkan · Santa’s Missing Goblet · 5 teams · 12 stops · real-time</div>
     </div>
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">connecting…</span></div>
   </header>
@@ -97,7 +97,7 @@
     <div class="card">
       <h2>🎁 Christmas crew leaderboard</h2>
       <div class="lb" id="leaderboard"><div class="loading">Loading teams…</div></div>
-      <p class="hint">Letters fill in as crews clear venues in their own route order; letters fill fixed puzzle slots. The three words they spell: <b>SANTAS GOLDEN GOBLET</b>.</p>
+      <p class="hint">Letters fill in as crews clear venues in their own route order; letters fill fixed puzzle slots. The two words they spell: <b>GOLDEN GOBLET</b>.</p>
     </div>
 
     <!-- SIDEBAR: submit + feed -->
@@ -109,9 +109,9 @@
         <label for="stop">Stop (optional)</label>
         <select id="stop">
           <option value="">— none / twist —</option>
-          <option>1</option><option>2</option><option>3</option><option>4</option>
-          <option>5</option><option>6</option><option>7</option><option>8</option>
-          <option>9</option><option>10</option><option>11</option><option>12</option>
+          <option>1</option><option>2</option><option>4</option>
+          <option>5</option><option>8</option>
+          <option>9</option>
           <option>13</option><option>14</option><option>15</option><option>16</option>
           <option>17</option><option>18</option>
         </select>
@@ -145,8 +145,9 @@
 const SUPABASE_URL = 'https://wmpksflzlyamjuiqmgle.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndtcGtzZmx6bHlhbWp1aXFtZ2xlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NzQyODksImV4cCI6MjExMTA1MDI4OX0.lxkCKG9tdg_zCgGy29LGPAlkTQZCioy2fF3WQG-nosg';
 
-const LETTERS = {1:'S',2:'A',3:'N',4:'T',5:'A',6:'S',7:'G',8:'O',9:'L',10:'D',11:'E',12:'N',13:'G',14:'O',15:'B',16:'L',17:'E',18:'T'};
-const TOTAL_STOPS = 18;
+const LETTERS = {1:'G',2:'O',4:'L',5:'D',8:'E',9:'N',13:'G',14:'O',15:'B',16:'L',17:'E',18:'T'};
+const TRAIL=Object.keys(LETTERS).map(Number);
+const TOTAL_STOPS = TRAIL.length;
 
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
@@ -195,7 +196,7 @@ function compute(){
     const ts = new Date(ev.created_at).getTime();
     if(ts > r.lastAt) r.lastAt = ts;
   });
-  PROGRESS.forEach(p=>{if(m[p.team_id]&&p.riddle_solved&&(p.dare_done||p.host_status==='failed'))m[p.team_id].stops.add(p.stop_number);});
+  PROGRESS.forEach(p=>{if(TRAIL.includes(p.stop_number)&&m[p.team_id]&&p.riddle_solved&&(p.dare_done||p.host_status==='failed'))m[p.team_id].stops.add(p.stop_number);});
   return m;
 }
 
@@ -222,7 +223,7 @@ function renderLeaderboard(){
     const stops = [...r.stops].sort((a,b)=>a-b);
     const pct = Math.round((stops.length/TOTAL_STOPS)*100);
     const lettersHtml = Array.from({length:TOTAL_STOPS}, (_,k)=>{
-      const n = k+1; const got = r.stops.has(n);
+      const n = TRAIL[k]; const got = r.stops.has(n);
       return `<div class="ltr ${got?'got':''}">${got?LETTERS[n]:''}</div>`;
     }).join('');
     const div = document.createElement('div');
