@@ -144,7 +144,80 @@
    if(['letter','complete','finish'].includes(type))celebrate(type);
    if(type==='correct')animate(document.querySelector('#screen .qtext'),[{transform:'scale(1)'},{transform:'scale(1.025)'},{transform:'scale(1)'}],{duration:300});
   });
-  const stop=()=>{active.forEach(animation=>animation.cancel());celebrations.forEach(el=>el.remove());celebrations.clear();};
+  // Delight is opt-in and finite. No game writes, synthetic navigation,
+  // autoplay, perpetual particles, or touchmove handlers.
+  const stage=document.querySelector('.holiday-home .card,.album-cover,.christmas-banner,.wrap > header');
+  let magicTimer=0,scrollFrame=0,tiltFrame=0;
+  const scene=document.querySelector('.festive-scene');
+  const resetTilt=()=>{cancelAnimationFrame(tiltFrame);tiltFrame=0;if(scene){scene.style.removeProperty('--scene-rx');scene.style.removeProperty('--scene-ry');}};
+  if(stage){
+   const magic=document.createElement('button');magic.type='button';magic.className='festive-magic';magic.textContent='✦ Make it snow';
+   const announcement=document.createElement('span');announcement.className='magic-announcement';announcement.setAttribute('role','status');announcement.setAttribute('aria-live','polite');
+   const host=stage.querySelector('h1')?.parentElement;
+   if(scene&&stage.contains(scene))scene.after(magic);
+   else if(host&&host!==stage)host.appendChild(magic);
+   else stage.appendChild(magic);
+   stage.appendChild(announcement);
+   magic.addEventListener('click',()=>{
+    if(document.hidden||document.querySelector('#broadcastLayer:not([hidden])'))return;
+    clearTimeout(magicTimer);stage.classList.add('magic-lit');announcement.textContent='A little Christmas magic!';
+    magicTimer=setTimeout(()=>{stage.classList.remove('magic-lit');announcement.textContent='';},1400);
+    if(preference.matches||[...document.querySelectorAll('video,audio')].some(el=>!el.paused))return;
+    // Only one snow shower at a time, even on a rapid double tap.
+    document.querySelectorAll('.snow-shower').forEach(el=>{(el.getAnimations?.({subtree:true})||[]).forEach(a=>a.cancel());el.remove();celebrations.delete(el);});
+    const rect=magic.getBoundingClientRect(),originX=rect.left+rect.width/2,originY=rect.top;
+    const layer=document.createElement('div');layer.className='snow-shower';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);celebrations.add(layer);
+    const animations=[];
+    for(let i=0;i<22;i++){
+     const flake=document.createElement('i');flake.textContent=i%3?'✦':'❄';
+     const x=Math.max(8,Math.min(innerWidth-24,originX+(i-10.5)*Math.min(innerWidth/23,25))),y=Math.max(8,originY-110-(i%4)*30);
+     flake.style.left=x+'px';flake.style.top=y+'px';layer.appendChild(flake);
+     const a=animate(flake,[{opacity:0,transform:'translate3d(0,-12px,0) scale(.5)'},{opacity:1,offset:.15},{opacity:0,transform:`translate3d(${i%2?20:-20}px,${135+(i%4)*20}px,0) rotate(${i%2?110:-110}deg) scale(1)`}],{duration:950+(i%4)*90,delay:(i%5)*32,easing:'cubic-bezier(.2,.5,.45,1)'});
+     if(a)animations.push(a.finished.catch(()=>{}));
+    }
+    Promise.all(animations).then(()=>{layer.remove();celebrations.delete(layer);});
+   });
+  }
+  // Subtle depth only on a precise mouse; scrolling/touch is never captured.
+  const finePointer=matchMedia('(hover: hover) and (pointer: fine)');
+  if(scene){
+   scene.addEventListener('pointermove',event=>{
+    if(preference.matches||!finePointer.matches||event.pointerType!=='mouse')return;
+    const rect=scene.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width-.5,y=(event.clientY-rect.top)/rect.height-.5;
+    cancelAnimationFrame(tiltFrame);tiltFrame=requestAnimationFrame(()=>{tiltFrame=0;scene.style.setProperty('--scene-rx',(-y*5).toFixed(2)+'deg');scene.style.setProperty('--scene-ry',(x*6).toFixed(2)+'deg');});
+   },{passive:true});
+   scene.addEventListener('pointerleave',resetTilt,{passive:true});
+  }
+  // A compositor-only reading indicator, with no scroll hijacking or parallax.
+  const meter=document.createElement('div');meter.className='scroll-magic';meter.setAttribute('aria-hidden','true');meter.appendChild(document.createElement('i'));document.body.appendChild(meter);
+  const updateScroll=()=>{scrollFrame=0;const max=document.documentElement.scrollHeight-innerHeight;meter.hidden=max<40;meter.firstChild.style.transform=`scaleX(${max>0?Math.max(0,Math.min(1,scrollY/max)):0})`;};
+  const queueScroll=()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScroll);};
+  addEventListener('scroll',queueScroll,{passive:true});addEventListener('resize',queueScroll,{passive:true});
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(queueScroll).observe(document.body);
+  document.addEventListener('arkan:language',queueScroll);queueScroll();
+  // The scrapbook and long guide now share the same soft entrance language.
+  // IDs, not translated text/indexes, prevent polling/filter toggles replaying it.
+  const revealed=new Set();
+  if(typeof IntersectionObserver!=='undefined'){
+   const observer=new IntersectionObserver(entries=>{
+    entries.filter(e=>e.isIntersecting).forEach((entry,i)=>{
+     const el=entry.target;observer.unobserve(el);const id=el.dataset.memoryId;
+     if(id&&revealed.has(id))return;if(id)revealed.add(id);
+     const base=getComputedStyle(el).transform;
+     animate(el,[{opacity:.25,transform:`translate3d(0,22px,0) ${base==='none'?'':base}`},{opacity:1,transform:base==='none'?'translate3d(0,0,0)':base}],{duration:480,delay:Math.min(i*45,180)});
+    });
+   },{threshold:.07});
+   document.querySelectorAll('.album-cover,.album-intro,.album-tools,#route > .card').forEach(el=>observer.observe(el));
+   const gallery=document.getElementById('albumGrid');
+   if(gallery){
+    const watch=()=>gallery.querySelectorAll('.memory-card').forEach(el=>{if(!revealed.has(el.dataset.memoryId))observer.observe(el);});
+    new MutationObserver(records=>{records.forEach(r=>r.removedNodes.forEach(el=>{if(el.nodeType===1)observer.unobserve(el);}));watch();}).observe(gallery,{childList:true});watch();
+   }
+  }
+  // Native dialogs keep focus, controls and the actual playing media intact.
+  const viewer=document.getElementById('memoryViewer');
+  if(viewer)new MutationObserver(()=>{if(viewer.open)animate(viewer,[{opacity:.3,transform:'translate3d(0,20px,0) scale(.97)'},{opacity:1,transform:'translate3d(0,0,0) scale(1)'}],{duration:340});}).observe(viewer,{attributes:true,attributeFilter:['open']});
+  const stop=()=>{active.forEach(animation=>animation.cancel());celebrations.forEach(el=>el.remove());celebrations.clear();clearTimeout(magicTimer);stage?.classList.remove('magic-lit');const announcement=stage?.querySelector('.magic-announcement');if(announcement)announcement.textContent='';resetTilt();cancelAnimationFrame(scrollFrame);scrollFrame=0;};
   const changed=event=>{if(event.matches)stop();};
   if(preference.addEventListener)preference.addEventListener('change',changed);else preference.addListener?.(changed);
   addEventListener('pagehide',stop);

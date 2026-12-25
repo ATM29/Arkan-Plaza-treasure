@@ -201,3 +201,66 @@ nav.bot.motion-nav button.on{background:transparent;box-shadow:none}
   @view-transition{navigation:none}
 }
 @media print{.touch-ring,.celebration,.sound-toggle{display:none!important}}
+
+/* Christmas glow — a brighter second pass, with movement on interaction rather
+   than perpetual particles. Decorative layers never intercept a tap. */
+:root{--shadow-soft:0 10px 30px #075d4d12,0 2px 4px #075d4d08;--shadow-raised:0 20px 42px #075d4d24,0 4px 12px #075d4d10}
+body{background-color:#effbf5;background-image:radial-gradient(ellipse at 0 0,#65e3c29c,transparent 48%),radial-gradient(ellipse at 100% 12%,#ffd16e85,transparent 43%),radial-gradient(ellipse at 100% 75%,#ef8fb658,transparent 48%);background-size:100% 1100px,100% 1200px,100% 1600px}
+.holiday-home .card{border-color:#fff;background:radial-gradient(ellipse at 100% 0,#ffecb65e,transparent 45%),linear-gradient(155deg,#fffefa,#fff);box-shadow:0 26px 76px #075f4c24,0 0 0 6px #ffffff45}
+.holiday-home h1{color:#076050;text-shadow:0 3px 0 #cef3de80}
+.holiday-home .eyebrow{background:#d5f7e7;color:#146650;border-color:#8edcbb;box-shadow:0 3px 10px #087f7209}
+.festive-scene{border:2px solid #fff;box-shadow:0 12px 30px #07644f27;transition:transform .55s var(--ease-out),box-shadow .4s;transform:perspective(900px) rotateX(var(--scene-rx,0deg)) rotateY(var(--scene-ry,0deg))}
+.btn.main,.btn.score,.submit{background:linear-gradient(115deg,#087d63,#09686f);border-color:#08715d;box-shadow:0 5px 0 #064f4415,0 8px 18px #087f7225}
+.btn.play{background:linear-gradient(115deg,#d52b57,#ad205d)!important;box-shadow:0 5px 0 #7c1e3c13,0 9px 24px #cb285e38!important}
+.btn.gold,.btn.plan{background:linear-gradient(115deg,#ffe49a,#ffc44d);box-shadow:0 5px 0 #a36a0910,0 9px 20px #e2a53024}
+.holiday-home .btn.join{background:linear-gradient(115deg,#8650c5,#6243af);box-shadow:0 7px 18px #7846b333}
+.btn,.album-btn{position:relative;overflow:hidden}
+.btn::after,.album-btn::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,#ffffff35 50%,transparent 80%);transform:translateX(-130%);transition:transform .65s var(--ease-out)}
+.btn:focus-visible::after,.album-btn:focus-visible::after{transform:translateX(130%)}
+header:not(.top){background:radial-gradient(ellipse at 95% 0,#36c99e88,transparent 62%),linear-gradient(120deg,#06474b,#087966)!important;box-shadow:0 14px 34px #08664e25}
+.christmas-banner{position:relative;max-width:616px;margin:20px auto 10px;padding:20px 22px 15px;border:1px solid #15a886;border-bottom:3px solid #ffc955;border-radius:22px;background:radial-gradient(ellipse at 100% 0,#25b59175,transparent 65%),linear-gradient(125deg,#07484c,#08745e);box-shadow:0 10px 30px #075f4c24;color:#fff9e9}
+.christmas-banner strong{color:#fff9e9;text-shadow:0 2px 14px #0001}
+.christmas-banner .eyebrow{color:#ffe09b}
+.christmas-banner p{color:#e2f9ee;margin-bottom:12px}
+.christmas-banner .christmas-lights{border-top-color:#ffe19465;margin-bottom:6px}
+.christmas-lights{background:radial-gradient(ellipse at 9px 3px,#ff7299 0 3px,transparent 5px),radial-gradient(ellipse at 33px 3px,#ffdb6b 0 3px,transparent 5px),radial-gradient(ellipse at 57px 3px,#62e7bd 0 3px,transparent 5px);background-size:72px 14px}
+.card{border-color:#c8e6d6;background:linear-gradient(145deg,#fff,#fffef8)}
+.card h2{border-image:linear-gradient(90deg,#f8c653,#f3a8bf55,#4dccab55) 1}
+.riddle{background:radial-gradient(ellipse at top right,#ffe8a469,transparent 65%),linear-gradient(125deg,#fffced,#fff3d2);border-color:#eabe57;box-shadow:0 4px 14px #c7911a0a,inset 0 1px #fff}
+.dare{background:linear-gradient(115deg,#dcf9e9,#edfcf5);border-color:#13aa7c}
+.gcard{background:radial-gradient(ellipse at top right,#ffdc6f75,transparent 65%),linear-gradient(120deg,#fff9df,#fff0c3)}
+.teamcard{border-color:#c2dfce;background:linear-gradient(135deg,#fff,#e9f9f1);box-shadow:0 5px 17px #08634e13}
+.teamcard:focus-visible{outline:3px solid #b32c6b;outline-offset:3px}
+.progressbar i,.prog>i{background:linear-gradient(90deg,#0b9e7e,#31c6a0,#ffd057);box-shadow:0 0 10px #34b99030}
+.lbox.on,.ltr.got{background:linear-gradient(135deg,#ffe9a2,#ffc64b);box-shadow:0 4px 12px #e3a32828,inset 0 1px #fff4ca}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,select:focus,textarea:focus{background-color:#fcfff9;box-shadow:0 0 0 4px #12ab8520,0 5px 16px #087f720c}
+.album-cover{background:radial-gradient(ellipse at 100% 0,#2bba9270,transparent 65%),linear-gradient(120deg,#06484c,#086e59)!important}
+.album-tools,.album-host{border-color:#c6dfce;box-shadow:0 8px 28px #0b514514;background:linear-gradient(145deg,#fffdf6,#f9fff8)}
+.album-btn{transition:transform .28s var(--ease-out),box-shadow .28s,background-color .25s;box-shadow:0 4px 12px #075d4d12}
+.memory-card{border-color:#e3d3aa;box-shadow:0 8px 24px #124f3b1a;transition:transform .35s var(--ease-out),box-shadow .35s}
+.memory-open img{transition:transform .6s var(--ease-out)}
+.video-gift{background:radial-gradient(ellipse at 20% 10%,#239d76,#0f544b 70%);color:#ffe196}
+.video-gift b{transition:transform .35s var(--ease-spring)}
+#memoryViewer[open]{box-shadow:0 30px 90px #021a1670}
+.festive-magic{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;max-width:100%;padding:8px 16px;margin:8px auto 4px;border-radius:30px;border:1px solid #a4d8bf;background:#e1f9ed;color:#155a47;font:700 12px/1.4 "Segoe UI",Tahoma,sans-serif;cursor:pointer;box-shadow:0 4px 14px #087f7210;transition:transform .3s var(--ease-spring),box-shadow .3s,background-color .3s}
+header .festive-magic,.christmas-banner .festive-magic{border-color:#ffe09b88;background:#ffffff10;color:#fff0c4;box-shadow:0 3px 12px #0001}
+.festive-magic:focus-visible{outline:3px solid #e7ae4e;outline-offset:4px}
+.magic-lit{box-shadow:0 0 0 3px #ffce6580,0 10px 38px #11a67b35!important}
+.snow-shower{position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:none}
+.snow-shower i{position:absolute;color:#fff4c9;font-style:normal;font-weight:800;text-shadow:0 1px 4px #08654f60;font-size:18px;line-height:1;pointer-events:none}
+.snow-shower i:nth-child(3n){color:#25b894}.snow-shower i:nth-child(3n+1){color:#f5b735}
+.magic-announcement{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.scroll-magic{position:fixed;inset:0 0 auto;height:4px;z-index:10004;pointer-events:none;overflow:hidden;background:#083f4333}
+.scroll-magic i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#23c69c,#ffcf62,#f4759c);box-shadow:0 1px 6px #ffd36c80}
+html[dir="rtl"] .scroll-magic i{transform-origin:right}
+@media(hover:hover) and (pointer:fine){
+ .btn:not(:disabled):hover::after,.album-btn:not(:disabled):hover::after{transform:translateX(130%)}
+ .album-btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 7px 18px #075d4d25}
+ .memory-card:hover{transform:translateY(-5px) rotate(0);box-shadow:0 15px 32px #124f3b28}
+ .memory-open:hover img{transform:scale(1.045)}
+ .memory-open:hover .video-gift b{transform:scale(1.16)}
+ .festive-magic:hover{transform:translateY(-2px);box-shadow:0 6px 18px #087f7228}
+}
+@media(max-width:650px){.christmas-banner{margin-inline:12px;padding:18px 16px 12px}.festive-magic{min-height:42px}}
+@media(prefers-reduced-motion:reduce){.snow-shower{display:none}.festive-scene{transform:none!important}.memory-open img,.video-gift b{transform:none!important}}
+@media print{.scroll-magic,.festive-magic,.snow-shower,.magic-announcement{display:none!important}.christmas-banner{background:none!important;color:#000;box-shadow:none}.card{box-shadow:none}}

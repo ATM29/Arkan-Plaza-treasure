@@ -1418,7 +1418,9 @@ globalThis.ArkanLocales={
     "Submitted photos, videos and retries are saved automatically. Albums stay available after a reset.": "الصور والفيديوهات والمحاولات المعادة اللي اتبعتت بتتحفظ تلقائي. الألبومات بتفضل موجودة بعد تصفير اللعبة.",
     "🎁 Preview or publish the Christmas album": "🎁 عاين أو انشر ألبوم الكريسماس",
     "Submitted photos and videos go into the shared Christmas album after the game. Get your crew’s permission before uploading.": "الصور والفيديوهات اللي بتتبعت هتدخل ألبوم الكريسماس المشترك بعد اللعبة. خد موافقة فريقك قبل الرفع.",
-    "Secret Christmas mission {0}": "مهمة الكريسماس السرية {0}"
+    "Secret Christmas mission {0}": "مهمة الكريسماس السرية {0}",
+    "✦ Make it snow": "✦ خلّي التلج ينزل",
+    "A little Christmas magic!": "شوية سحر من الكريسماس!"
   },
   "answers": {
     "venues": [
