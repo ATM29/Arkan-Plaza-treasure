@@ -1419,8 +1419,26 @@ globalThis.ArkanLocales={
     "🎁 Preview or publish the Christmas album": "🎁 عاين أو انشر ألبوم الكريسماس",
     "Submitted photos and videos go into the shared Christmas album after the game. Get your crew’s permission before uploading.": "الصور والفيديوهات اللي بتتبعت هتدخل ألبوم الكريسماس المشترك بعد اللعبة. خد موافقة فريقك قبل الرفع.",
     "Secret Christmas mission {0}": "مهمة الكريسماس السرية {0}",
-    "✦ Make it snow": "✦ خلّي التلج ينزل",
-    "A little Christmas magic!": "شوية سحر من الكريسماس!"
+    "Opening story": "قصة البداية",
+    "🎙️ Replay opening story": "🎙️ اسمع قصة البداية تاني",
+    "THE CHRISTMAS STORY": "قصة الكريسماس",
+    "The hunt has begun. Listen to the opening story, or read it below.": "اللعبة بدأت. اسمع قصة البداية أو اقراها تحت.",
+    "Opening story narration in English": "رواية قصة البداية بالإنجليزي",
+    "Tap Play opening story to listen.": "اضغط تشغيل قصة البداية عشان تسمع.",
+    "▶ Play opening story": "▶ تشغيل قصة البداية",
+    "Continue to the hunt": "كمّل اللعبة",
+    "English narration · Use the audio controls to pause or change volume. Optional tap sounds are separate.": "الرواية بالإنجليزي · استخدم مشغّل الصوت عشان توقف مؤقتًا أو تغيّر مستوى الصوت. أصوات الضغط الاختيارية منفصلة.",
+    "Read the opening story": "اقرأ قصة البداية",
+    "All Christmas teams must follow the festive clues, complete the performance dares, and recover the letters.": "كل فرق الكريسماس لازم تحل الألغاز الاحتفالية وتعمل التحديات التمثيلية وترجّع الحروف.",
+    "After the first six stops, the Head Elf will test you at the": "بعد أول 6 أماكن، كبير المساعدين هيختبركم في",
+    "Loading the opening story…": "بنحمّل قصة البداية…",
+    "Your phone needs a tap to play the story. Tap Play opening story, or continue to the hunt.": "موبايلك محتاج ضغطة عشان يشغّل القصة. اضغط تشغيل قصة البداية أو كمّل اللعبة.",
+    "The voice could not load. Read the story below or tap Play to retry.": "الصوت ماتحمّلش. اقرأ القصة تحت أو اضغط تشغيل عشان تحاول تاني.",
+    "Pause narration": "وقّف الرواية مؤقتًا",
+    "Resume narration": "كمّل الرواية",
+    "The opening story is playing.": "قصة البداية شغّالة.",
+    "Narration paused. Tap play to continue.": "الرواية واقفة مؤقتًا. اضغط تشغيل عشان تكمّل.",
+    "Players see the opening story on their phones when the hunt starts. If audio does not start automatically, tap Play opening story. Use Continue to the hunt to skip, or Replay opening story to listen again.": "اللاعبين بيشوفوا قصة البداية على موبايلاتهم لما اللعبة تبدأ. لو الصوت ماشتغلش تلقائي، اضغط تشغيل قصة البداية. اضغط كمّل اللعبة عشان تتخطى، أو اسمع قصة البداية تاني عشان تعيدها."
   },
   "answers": {
     "venues": [

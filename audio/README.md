@@ -1,0 +1,27 @@
+# Opening story narration
+
+`christmas-opening-en.mp3` is the generated storyteller recording used by the
+player game. English, approximately 39.2 seconds, mono MP3 at 128 kbit/s. The
+approved wording is below. The initial heading is not spoken.
+
+The recording was slowed with a pitch-preserving 0.85-tempo filter before being
+saved. Playback uses normal native audio speed (`1`); no client-side processing,
+API keys, external voice service or runtime library is required. Keep the recording
+with the static site; it is served from the same origin as the game.
+
+## Spoken script
+
+Santa stopped at Arkan Plaza for a Christmas visit. While he was checking his
+list, a mischievous elf hid his Golden Goblet and scattered twelve letters around
+the plaza!
+
+All Christmas teams must follow the festive clues, complete the performance
+dares, and recover the letters.
+
+After the first six stops, the Head Elf will test you at the Elf Workshop
+Challenge. Six final stops lead to the last word. Return to the fountain, name
+Santa’s missing goblet, and save the Christmas celebration!
+
+The player includes an English/Arabic text transcript and ordinary Play/Pause,
+volume, skip and replay controls. The narration is a media recording, separate
+from the site's optional tap/game sound effects.

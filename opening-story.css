@@ -1,0 +1,18 @@
+/* Non-blocking narration: outside the live game screen so polling never replaces
+   the audio element, transcript state or playback position. */
+.opening-story{max-width:616px;margin:14px auto;padding:0 12px;color:var(--ink)}
+.opening-story[hidden],.opening-story [hidden]{display:none!important}
+.opening-story-card{border:1px solid #9fd3bd;border-top:3px solid #efbd54;border-radius:18px;background:linear-gradient(135deg,#fffbed,#f5fff8);box-shadow:0 8px 24px #075f4c14;padding:18px}
+.opening-story-card h2{font-family:Georgia,serif;font-size:23px;line-height:1.3;margin:8px 0;color:#075747}
+.opening-story-card .eyebrow{color:#85540e;letter-spacing:1px}
+.opening-story-card p{font-size:14px;line-height:1.7;margin:10px 0}
+.opening-story audio{display:block;width:100%;max-width:100%;height:48px;direction:ltr;margin:14px 0}
+.opening-story-actions{display:flex;gap:8px;flex-wrap:wrap}
+.opening-story-actions .btn{margin:3px 0;font-size:13px;flex:1 1 150px}
+.opening-story #storyStatus{font-size:13px;color:#4b685b;min-height:22px}
+.opening-story details{font-size:14px;margin:14px 0 4px;overflow-wrap:anywhere}
+.opening-story details summary{font-weight:700;color:#115e4d;padding:6px 0}
+.opening-story-replay{display:block;margin:0 auto!important;font-size:12px}
+.opening-story-note{font-size:12px!important;color:#536b5e}
+@media(max-width:650px){.opening-story{margin-inline:0;max-width:none}.opening-story-card{padding:16px}}
+@media print{.opening-story{display:none!important}}

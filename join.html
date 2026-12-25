@@ -214,12 +214,13 @@ function maybeEnterHunt(auto){
   if(auto&&sessionStorage.getItem('ght_jumped')!=='1'){
     sessionStorage.setItem('ght_jumped','1');
     showMsg('🎄 The hunt has started! Entering the game…','ok');
+    try{sessionStorage.setItem('arkan_story_start_pending',HUNT);}catch{}
     setTimeout(()=>{location.href='/play';},1800);
     return;
   }
   b.style.display='block';
 }
-function enterGame(){location.href='/play';}
+function enterGame(){try{sessionStorage.setItem('arkan_story_start_pending',HUNT);}catch{}location.href='/play';}
 
 async function joinTeam(){
   if(LOCKED){showMsg('The roster is locked — talk to the host at the briefing.','err');return;}
