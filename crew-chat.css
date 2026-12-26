@@ -1,0 +1,35 @@
+/* Persistent chat outside gameContent: opening it never rebuilds proof inputs. */
+#crewChat [hidden]{display:none!important}
+#chatLaunch{position:fixed;inset-inline-end:14px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:11000;border:2px solid #e6c46d;border-radius:30px;background:#153f30;color:#fff9e8;box-shadow:0 5px 22px #082d3255;padding:11px 16px;min-height:44px;font:800 14px "Segoe UI",Tahoma,sans-serif;cursor:pointer}
+#chatUnread,.chat-dot{color:#ffd36b}
+#chatOverlay{position:fixed;inset:0;background:#062c35b8;z-index:12000;display:flex;justify-content:flex-end;align-items:flex-end;padding:18px;overscroll-behavior:contain}
+#chatDialog{width:min(100%,470px);height:min(760px,calc(100dvh - 36px));background:#fffdf7;border:2px solid #d7b45e;border-radius:20px;box-shadow:0 15px 60px #062c3580;display:flex;flex-direction:column;overflow:hidden;color:#2b2118;font-family:"Segoe UI",Tahoma,sans-serif;text-align:start}
+#chatDialog:focus{outline:2px solid #d4a017}
+.chat-head{display:flex;align-items:flex-start;gap:10px;padding:14px 16px;background:#153f30;color:#fff8dd;flex-shrink:0}
+.chat-head h2{color:#ffdf94;font-size:18px;margin:0 0 4px;border:0;padding:0}
+.chat-head p{font-size:12px;line-height:1.4;margin:0;color:#ecf0d9}
+#chatClose{margin-inline-start:auto;flex-shrink:0;font-size:28px;line-height:1;background:transparent;border:1px solid #e6c46d;color:white;border-radius:10px;width:44px;height:44px;cursor:pointer}
+#chatRooms{display:flex;gap:7px;padding:10px 12px 0;flex-shrink:0}
+#chatRooms button{flex:1;min-width:0;overflow-wrap:anywhere;padding:9px;border:1px solid #bba66c;border-radius:10px;background:#fff;color:#153f30;min-height:44px;font:700 12px "Segoe UI",Tahoma,sans-serif;cursor:pointer}
+#chatRooms button[aria-pressed=true]{background:#246550;color:#fff}
+#chatRoomName{font-size:13px;font-weight:800;margin:8px 14px 0}
+#chatStatus{font-size:12px;line-height:1.4;margin:6px 14px;min-height:17px;color:#6f4b25;flex-shrink:0}
+#chatMessages{min-height:60px;overflow:auto;overscroll-behavior:contain;flex:1;padding:12px;background:linear-gradient(150deg,#f4f0e1,#edf5ef);scrollbar-width:thin}
+.chat-message{border:1px solid #d8dacb;border-radius:13px 13px 13px 3px;background:#fff;max-width:95%;padding:9px 11px;margin-block-end:10px;box-shadow:0 2px 5px #082d3208;overflow-wrap:anywhere}
+.chat-from-host{border-color:#a2c5af;background:#e7f3e9;margin-inline-start:auto;border-radius:13px 13px 3px 13px}
+.chat-message p{font-size:15px;line-height:1.5;white-space:pre-wrap;margin:5px 0 0;unicode-bidi:plaintext}
+.chat-meta{display:flex;gap:8px;align-items:baseline;justify-content:space-between;font-size:11px;color:#315c48}
+.chat-meta b{min-width:0;overflow-wrap:anywhere}.chat-meta time{font-size:10px;flex-shrink:0}
+.chat-empty{text-align:center;font-size:14px;color:#635c4e;padding:25px 8px}
+#chatOlder,#chatNew{background:#fff7dc;color:#50401b;border:0;min-height:34px;font:700 12px "Segoe UI",Tahoma,sans-serif;cursor:pointer;flex-shrink:0;padding:8px}
+#chatForm{padding:10px 12px max(10px,env(safe-area-inset-bottom,0px));border-top:1px solid #e6ddc4;flex-shrink:0}
+#chatForm label{display:block;font-weight:700;font-size:12px;margin-block-end:5px}
+#chatText{font:16px/1.4 "Segoe UI",Tahoma,sans-serif;width:100%;resize:vertical;min-height:58px;max-height:100px;padding:9px 11px;border:1px solid #bcad81;border-radius:10px;background:#fff;color:#2b2118}
+.chat-compose-foot{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-block-start:5px}
+#chatCount{font-size:11px;color:#6f634e;direction:ltr}
+#chatSend{background:#246550;color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font:800 14px "Segoe UI",Tahoma,sans-serif;cursor:pointer}
+#chatDialog button:disabled{opacity:.55;cursor:wait}
+#chatDialog button:focus-visible,#chatLaunch:focus-visible,#chatText:focus-visible{outline:3px solid #d4a017;outline-offset:2px}
+.chat-note{font-size:11px;color:#665f4f;margin:6px 0 0;line-height:1.3}
+@media(max-width:520px){#chatOverlay{padding:0}#chatDialog{width:100%;height:100dvh;border:0;border-radius:0}.chat-head{padding-top:max(12px,env(safe-area-inset-top,0px))}#chatLaunch{inset-inline-end:10px;padding:10px 13px}}
+@media(prefers-reduced-motion:no-preference){#chatDialog{animation:chat-appear .18s ease-out}@keyframes chat-appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}

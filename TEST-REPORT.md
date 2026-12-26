@@ -1,3 +1,63 @@
+# Crew ↔ host chat — local validation
+
+**Rollout:** production migration `20261226161257 crew_chat` applied and enabled.
+Site deployment verification is pending and will be recorded on the release pull
+request. No reset, production chat/test messages or gameplay writes.
+
+Fresh pre/post-migration checks agree: 20 album media rows, 2 active crews, empty
+hunt start, and 0 players/progress/scores/finishes/missions/broadcasts/responses.
+New chat tables are empty with RLS enabled; anonymous table access and internal
+helper execution are denied; the three client RPCs are executable.
+
+## Scope
+
+Separate crew/host conversations; hosts switch between the two crews. Text-only
+messages, roster labels, timestamps, per-browser unread indicators, English/Arabic,
+older history, drafts, bounded polling and same-ID retry across crew-page reloads.
+Chat is outside the game renderer and remains usable during a broadcast pause.
+
+Self-selected crews are **not** account-level confidentiality. UI/guide explain
+coordination-only use; START-HERE documents the trust boundary, session lifetime,
+local storage, retained messages, host grant and rollout/kill switch.
+
+## Passing validation
+
+- New content/integration suite: **81** checks for bilingual UI strings, feature/
+  role gates, safe text rendering, migration inclusion and JavaScript syntax.
+- New isolated SQL suite: **66** checks covering role-scoped messages/summaries,
+  direct-table/helper/sequence permission denial, server PIN checks, immutable
+  role/team binding, sender attribution, lengths, idempotent retries, rate limits,
+  ascending 100-message pages, inactive crews, session expiry, replay/disabled flag,
+  and unchanged roster, score, progress and start timestamp.
+- Real Chromium + actual isolated SQL chat RPCs: **320/390 px × English/Arabic**,
+  host + two crews + a teammate. All four configurations pass: send/reply and
+  room isolation, unread dots, mixed-script and markup-as-text rendering, retained
+  draft on live language change, lost-ack retry across reload without duplication,
+  offline retry, return refresh, captured proof/input retention, chat over broadcast
+  pause, host lock and disabled flag. No gameplay writes, errors or page overflow.
+- Additional 320 px English history scenario: 205 seeded local messages, newest
+  100 + older page, preserved message DOM/scrollback and unread new-message button
+  while reading history. No jump until requested; mark read only at bottom.
+- Full PostgreSQL + Chromium hunt **with the chat migration enabled** passed:
+  3 fake players, 2 crews, 24 stops, 6 missions, 2 finishes, 35 memories,
+  20 photo/15 video uploads and unchanged exact scores **277 / 234**. Real 39-second
+  opening and 20-second Act II film, all routes/retries/broadcast/album paths pass.
+  No findings, page errors or unexpected alerts. Local/simulated push only, not
+  production WebSocket/mobile OS validation. Detailed log is excluded in `.cache`.
+- Existing suites: Christmas **674**, i18n **729**, PetsOffice **42**, tab-away
+  client **40** / SQL **40**, scoring SQL **46**, mixed-proof SQL **122**,
+  broadcast-timer SQL **31**, Act II SQL **31**, roster/prelude SQL **42**.
+- Historical SQL test assertions now check exact migration inclusion rather than
+  requiring that migration to be the very last text in the continually appended
+  schema; no functional assertion was removed.
+
+The new additive migration must precede a site rollout. Chat hidden if not enabled;
+failed chat authentication never blocks the normal host login or gameplay.
+
+---
+
+## Previous release validation (historical)
+
 # PetsOffice replaces the fountain clue — local validation
 
 **Release rollout:** publishing the PetsOffice content update; final live

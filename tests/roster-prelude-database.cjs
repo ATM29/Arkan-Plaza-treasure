@@ -56,7 +56,7 @@ const {PGlite}=require('../.cache/node_modules/@electric-sql/pglite');
  const next=await begin();assert.notEqual(next.id,intro.id);checks++;await age();await no(complete(intro.id),/reset or replaced/);
  await sql("update settings set value='' where key='hunt_started_at'");await no(complete(next.id),/reset or replaced/);
  await eq('select count(*)::int as n from score_events',[{n:0}]);
- assert.ok(schema.endsWith(migration));checks++;
+ assert.ok(schema.includes(migration));checks++;
  console.log(`PASS: ${checks} roster/prelude DB checks (names, duplicate people, moves, capacity, lock, pre-game blocking, shared start, reset, retries and idempotency). No live writes.`);
  await db.close();
 })().catch(e=>{console.error(e);process.exitCode=1;});

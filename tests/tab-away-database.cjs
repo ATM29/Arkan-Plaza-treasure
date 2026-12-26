@@ -55,7 +55,7 @@ const {PGlite}=require('../.cache/node_modules/@electric-sql/pglite');
  await sql('set role anon');await assert.rejects(()=>sql("delete from tab_away_events"),/permission denied/);checks++;await sql('reset role');
  // A fresh start prevents old offline events from touching the next game's scores.
  await sql("update settings set value=(clock_timestamp()-interval '30 minutes')::text where key='hunt_started_at'");eq((await report(await make())).reason,'hunt_changed');
- assert.ok(schema.endsWith(m));checks++;
+ assert.ok(schema.includes(m));checks++;
  console.log(`PASS ${checks} tab-away SQL checks: 3-second grace, full seconds, separate teammates, atomic once-only deductions, overlap guard, permissions, disabled/start/finish/pause/break/reset safety and preserved history.`);
  }finally{await db.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
