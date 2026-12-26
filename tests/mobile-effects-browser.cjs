@@ -87,7 +87,7 @@ async function setup(browser,width=390,lang='en',mode='native'){
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Three top controls fit narrow phone');
   await p.waitForTimeout(500);
   // Exercise the actual Arabic/English answer handler and its letter feedback.
-  await p.locator('#ansIn').fill(lang==='ar'?'النافورة':'fountain');
+  await p.locator('#ansIn').fill(lang==='ar'?'بيتس أوفيس':'PetsOffice');
   const countBefore=await p.evaluate(()=>__audio.starts);
   await p.locator('[onclick="submitAnswer(1)"]').tap();
   await p.locator('#revealOv').waitFor();await p.waitForTimeout(90);

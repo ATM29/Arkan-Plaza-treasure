@@ -1670,22 +1670,27 @@ globalThis.ArkanLocales={
     "Locking your screen or switching apps may count as leaving. Phone browsers can suspend background pages; deductions may arrive only when the player returns or reconnects. No penalty runs during a host pause, the Act I break, before the start or after the crew finishes. Ask the host to correct unavoidable interruptions.": "قفل الشاشة أو تبديل التطبيقات ممكن يتحسب مغادرة. متصفّح الموبايل ممكن يوقف الصفحات في الخلفية؛ الخصم ممكن يظهر بس عند الرجوع أو رجوع الاتصال. مفيش خصم أثناء إيقاف المنظّم أو استراحة الفصل الأول أو قبل البداية أو بعد نهاية الفريق. اطلبوا من المنظّم تصحيح الانقطاعات الاضطرارية.",
     "Stay in the game: 3 seconds free, then −5 team points per full second away, per teammate. Game camera/upload buttons are exempt. App switches or screen locks may count; deductions sync on return.": "خليكوا في اللعبة: أول ٣ ثواني مجانًا، وبعدها −٥ نقط من الفريق عن كل ثانية كاملة برّه لكل لاعب. أزرار الكاميرا واختيار الإثبات جوّه اللعبة معفيين. تبديل التطبيقات أو قفل الشاشة ممكن يتحسب مغادرة؛ الخصم بيتزامن عند الرجوع.",
     "Disabled": "متوقّفة",
-    "Tab away: {0} seconds after 3-second grace": "مغادرة التبويب: {0} ثانية بعد مهلة الـ٣ ثواني"
+    "Tab away: {0} seconds after 3-second grace": "مغادرة التبويب: {0} ثانية بعد مهلة الـ٣ ثواني",
+    "PetsOffice — Arkan Plaza": "بيتس أوفيس — أركان بلازا",
+    "Santa's clients never sign a form,\nyet he keeps their little stockings warm.\nJoin who wears a collar to where clerks stay —\nwhich two-part sign gives the game away?": "عُملا سانتا عمرهم ما يمضوا استمارة،\nبس بيدفّي لهم شرابات الهدايا بمهارة.\nاجمعوا صاحب الطوق مع مكان الورق والموظفين —\nأنهي اسم من جزئين على اليافطة هو الجواب اللي بتدوروا عليه؟",
+    "Make a team Christmas-card photo outside PetsOffice: form a star with your hands. Use only your consenting crew; no animals or shop participation required.": "اتصوروا كارت كريسماس جماعي بره بيتس أوفيس واعملوا نجمة بإيديكم. شاركوا فريقكم الموافق بس؛ مش محتاجين حيوانات أو مشاركة المحل.",
+    "Think of a household companion and a place for paperwork; read their combined name on the sign.": "فكّروا في حيوان أليف ومكان للشغل والورق؛ دوروا على اسمهم مع بعض على اليافطة.",
+    "Christmas Celebrity Freeze": "بورتريه نجم الكريسماس",
+    "1. PetsOffice — Arkan Plaza": "1. بيتس أوفيس — أركان بلازا",
+    "🙂 Cheeky · +5 points · Christmas Celebrity Freeze": "🙂 جرأة خفيفة · +5 نقطة · بورتريه نجم الكريسماس",
+    "PetsOffice stop: perform outside with your own crew only. Do not touch, feed, handle or film animals. No purchase, entry or staff participation is required.": "مكان بيتس أوفيس: مثّلوا بره مع فريقكم بس. ممنوع لمس أو إطعام أو مسك أو تصوير الحيوانات. مش مطلوب شراء أو دخول أو مشاركة الموظفين."
   },
   "answers": {
     "venues": [
       [
-        "النافورة",
-        "نافورة",
-        "النافوره",
-        "الساحة الرئيسية",
-        "ساحة النافورة",
-        "النافورة الكبيرة",
-        "النافورة الكبيرة والساحة الرئيسية",
-        "نافورة اركان",
-        "نافوره اركان",
-        "الساحة",
-        "الساحه"
+        "بيتس اوفيس",
+        "بيتس أوفيس",
+        "بيتس اوفس",
+        "بتس اوفيس",
+        "بتس أوفيس",
+        "بيتسوفيس",
+        "بيتس اوفيس اركان",
+        "بيتس أوفيس أركان"
       ],
       [
         "لادوريه",

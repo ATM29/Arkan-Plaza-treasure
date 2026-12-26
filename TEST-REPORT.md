@@ -1,3 +1,44 @@
+# PetsOffice replaces the fountain clue — local validation
+
+**Release rollout:** publishing the PetsOffice content update; final live
+verification will be recorded on the release pull request. No production database calls, migration,
+reset, roster changes or gameplay writes were used for this replacement.
+
+- Canonical venue **1** now points to **PetsOffice — Arkan Plaza**, with a new
+  indirect Christmas clue and hint in English/Arabic. Complete brand-name aliases
+  accepted in both scripts; fountain/courtyard and generic guesses rejected.
+- Same **G** puzzle slot, Act I tier, two route orders, 12 venues and scoring.
+  Finale still returns to the Christmas tree. Completed ID 1 remains completed.
+- New photo title is Christmas Celebrity Freeze; all actual performance
+  requirements, proof types, durations, difficulties and scores stay unchanged.
+  Historical archived dares and original pre-difficulty fountain task preserved.
+- Player dare and generated guide explain crew-only exterior proof, no animal
+  touching/feeding/handling/filming, entry, purchases or staff participation.
+- Two fetched venue sources and access caveats recorded in VENUE-AUDIT.md.
+
+## Passing checks
+
+- `tests/petsoffice.cjs`: **42** venue, bilingual answer acceptance/rejection,
+  stable route/letter/tier, saved completion, legacy task and animal-safety checks.
+- Existing suites: Christmas content/render **674**, Arabic/i18n **729**,
+  goblet **29**, reset **39**, tab-away client **40**.
+- Real Chromium, intercepted/local backend only:
+  - Goblet/answer/reveal/finale **320/390 px × English/Arabic**, all pass.
+  - i18n pages **320/390/1440 px**, all pass, including actual Arabic PetsOffice
+    solve, +5 points once, retained inputs/media, RTL and no horizontal overflow.
+  - Mixed photo/video proofs **320/390 px × English/Arabic**, all pass, including
+    real PNG/WebM uploads, retry/review, language/reload and old-score retention.
+- All generated dare/locale/guide checks and `git diff --check` pass.
+
+The sequential browser command hit its overall 180-second tool limit after
+three mixed-proof configurations had passed. The unobserved last configuration
+(390 px Arabic) was rerun alone and passed with exit 0; no assertions were skipped.
+These browser tests do not contact production. No physical venue inspection.
+
+---
+
+## Previous release validation (historical)
+
 # Stay-in-tab penalties — current local validation
 
 **Rollout:** production migration `20261226151551 tab_away_penalties` is applied

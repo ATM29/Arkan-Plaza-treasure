@@ -265,20 +265,21 @@ const puzzleSlot=n=>TRAIL.indexOf(n)+1;
 const STOPS=[
   {
     "n": 1,
-    "loc": "The Grand Fountain & Main Courtyard",
+    "loc": "PetsOffice — Arkan Plaza",
     "letter": "G",
     "tier": 1,
-    "riddle": "Santa's crowd gathers without booking a seat,\nfor applause with no hands and a repeating beat.\nThe floor stays still while the performers rise —\nfind Arkan's open-air rhythm, not a shop that buys.",
-    "dare": "Make a team Christmas-card photo at the fountain: form a star with your hands. Stay on dry public ground.",
+    "riddle": "Santa's clients never sign a form,\nyet he keeps their little stockings warm.\nJoin who wears a collar to where clerks stay —\nwhich two-part sign gives the game away?",
+    "dare": "Make a team Christmas-card photo outside PetsOffice: form a star with your hands. Use only your consenting crew; no animals or shop participation required.",
     "bonus": "★ Give your imaginary sleigh a ridiculous name and whisper it together. (+1)",
     "ans": [
-      "fountain",
-      "grand fountain",
-      "main fountain",
-      "main courtyard",
-      "grand fountain and main courtyard"
+      "petsoffice",
+      "pets office",
+      "petsoffice arkan",
+      "pets office arkan",
+      "pet office",
+      "petoffice"
     ],
-    "hint": "Listen for a repeating sound in a shared outdoor space, not music from a shop."
+    "hint": "Think of a household companion and a place for paperwork; read their combined name on the sign."
   },
   {
     "n": 2,
@@ -531,13 +532,15 @@ const STOPS=[
 ];
 
 const ACTIVE_STOPS=TRAIL.map(n=>STOPS[n-1]);
+// Original pre-difficulty task stays available for historical proofs at venue ID 1.
+const LEGACY_STOP_DARES={1:"Make a team Christmas-card photo at the fountain: form a star with your hands. Stay on dry public ground."};
 
 /* DARE OPTIONS START */
 const DARE_OPTIONS={
   "1": [
     {
       "level": 1,
-      "title": "Fountain Fame Freeze",
+      "title": "Christmas Celebrity Freeze",
       "seconds": 0,
       "requirements": [
         "Pose as an absurd Christmas celebrity with an imaginary crown",
@@ -1919,6 +1922,7 @@ function gauntletDone(){return !!(S.meta&&S.meta.gauntlet_done);}
 function finished(){return !!(S.meta&&S.meta.finished);}
 function tierPts(t){return t===2?8:5;}
 const DARE_LEVELS=['🙂 Cheeky','🤡 Ridiculous','🎭 Absolutely Shameless'];
+const PETSOFFICE_SAFETY="PetsOffice stop: perform outside with your own crew only. Do not touch, feed, handle or film animals. No purchase, entry or staff participation is required.";
 const DARE_SAFETY='Perform only for your own consenting crew and camera, at conversation volume in a permitted public spot. No strangers or staff participation, purchases, touching displays, climbing, lifting or blocking entrances. Standing and seated versions count equally. One volunteer may play multiple roles; off-camera narration counts. Embarrassment is optional—never pressure anyone.';
 function darePoints(st,level=1){return tierPts(st.tier)+(level-1)*5;}
 function dareChoiceKey(n){return 'ght_dare_choice_'+S.team+'_'+n;}
@@ -1928,7 +1932,7 @@ function chosenDareLevel(st,p){
   return [1,2,3].includes(saved)?saved:0;
 }
 function dareDetails(st,p,level){
-  if(p&&p.dare_legacy)return {level:1,title:'Original Christmas dare (preserved)',seconds:0,requirements:[st.dare],proof:'image or video'};
+  if(p&&p.dare_legacy)return {level:1,title:'Original Christmas dare (preserved)',seconds:0,requirements:[LEGACY_STOP_DARES[st.n]||st.dare],proof:'image or video'};
   const options=p?.dare_choice_locked&&p.dare_format_version!==2?ARCHIVE_DARE_OPTIONS:DARE_OPTIONS;
   return (options[st.n]||ARCHIVE_DARE_OPTIONS[st.n])[(level||p?.dare_level||1)-1];
 }
@@ -2273,6 +2277,7 @@ function renderDare(st){
     ${locked?`<p class="tiny"><b>🔒 Dare locked: ${esc(DARE_LEVELS[level-1])}</b> · same challenge for all remaining attempts.</p>`:(DARE_OPTIONS[st.n]||ARCHIVE_DARE_OPTIONS[st.n]).map(d=>`<details class="card" ${level===d.level?'open':''}><summary>${esc(DARE_LEVELS[d.level-1])} · +${darePoints(st,d.level)} points${level===d.level?' · SELECTED':''}</summary>${dareChecklist(st,null,d.level)}<button class="btn ${level===d.level?'main':'ghost'}" onclick="chooseDare(${st.n},${d.level})">${level===d.level?'✓ Selected':'Choose '+esc(DARE_LEVELS[d.level-1])}</button></details>`).join('')}
     ${level?dareChecklist(st,pr,level):'<p class="tiny"><b>Choose a difficulty above to enable photo or video capture.</b></p>'}
     <p class="tiny">${esc(DARE_SAFETY)}</p>
+    ${st.n===1?`<p class="tiny" data-pet-safety>${esc(PETSOFFICE_SAFETY)}</p>`:''}
     <p class="tiny"><b>${retriesLeft(pr)} submission${retriesLeft(pr)===1?'':'s'} remaining.</b> One original attempt + two retries. Only a host rejection uses a chance; retaking media or a failed upload does not. After three rejections: zero dare points, letter released, continue to other dares.</p>
     ${S.meta&&S.meta.double_stop===st.n?'<p class="bonus">🃏 Santa’s Double active: approved base dare points ×2. Retries keep it; final failure loses it.</p>':''}
     ${NICE_STOPS.includes(st.n)?`<div class="card"><b>⭐ Nice List · up to +3 extra</b><p class="tiny">Host awards +1 per criterion on approved proof; never doubled.</p>${NICE_CRITERIA.map(x=>`<p class="tiny">+1 · ${esc(x)}</p>`).join('')}</div>`:''}
