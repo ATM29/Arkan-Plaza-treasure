@@ -128,6 +128,8 @@
 <script src="act-two.js" defer></script>
 <script src="roster.js"></script>
 <script src="tab-away.js"></script>
+<link rel="stylesheet" href="crew-chat.css"/>
+<script src="crew-chat.js"></script>
 </head>
 <body>
 
@@ -2061,6 +2063,7 @@ function syncOpeningStory(){
     broadcast:!!currentBroadcast()});
 }
 function render(){
+  globalThis.ArkanCrewChat?.sync();
   syncOpeningStory();
   syncActTwoFilm();
   if(MODE!=='host'&&S.team&&actTwoWaiting())S.tab='play';
@@ -2872,7 +2875,7 @@ async function sha256hex(text){
 async function hostLogin(){
   const pin=$('pinIn').value;if(!pin)return alert('Enter the PIN');
   const hex=await sha256hex(pin);
-  if(hex===S.settings.host_pin_sha256){S.hostMode=true;render();}
+  if(hex===S.settings.host_pin_sha256){S.hostMode=true;render();void globalThis.ArkanCrewChat?.authorizeHost(pin);}
   else{alert('Wrong PIN.');$('pinIn').value='';}
 }
 async function startHunt(){
@@ -3169,6 +3172,12 @@ async function reviewBroadcast(id,tid,ok,submittedAt){
 }
 
 /* ============ BOOT ============ */
+globalThis.ArkanCrewChat?.start({
+  snapshot:()=>({loaded:S._loaded,enabled:S.settings.crew_chat_enabled==='true',team:S.team,
+    teams:S.teams,host:MODE!=='play'&&S.hostMode,hostPage:MODE==='host',
+    player:localStorage.getItem('ght_player_id')||null}),
+  rpc:(name,args)=>c.rpc(name,args)
+});
 if(MODE!=='host')globalThis.ArkanTabAway?.start({
   snapshot:()=>({loaded:S._loaded,enabled:!S.hostMode&&S.settings.tab_away_penalty_enabled==='true',
     eligible:!!(S._loaded&&S.team&&S.settings.hunt_started_at&&!finished()&&!actTwoWaiting()&&!currentBroadcast()&&openingPrelude()?.state!=='narrating'),

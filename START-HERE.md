@@ -1,3 +1,57 @@
+## Crew ↔ host chat
+
+Production migration `20261226161257 crew_chat` is applied and enabled. The site
+release is being published; final verification is recorded on the release pull
+request. No reset. Refresh all player and host tabs after release.
+
+- Open **Crew chat** on `/play`. Teammates share their crew's conversation with
+  the hosts. On `/host`, unlock with the normal host PIN, open Crew chat and
+  select either crew to read/reply. No new accounts or app are required.
+- Text only, 1–1000 Unicode characters, named roster labels where available,
+  timestamps, per-browser unread dots, history pagination and English/Arabic UI.
+  Crew drafts survive closing/reloading; an unconfirmed send retries the same
+  message ID so a lost acknowledgement does not duplicate it. No automatic sends.
+- Visible-page polling every **3 seconds**. Reconnect/return refreshes the chat;
+  no push notification, background-delivery guarantee, typing status, attachment,
+  read receipt to other people, or automatic message translation. New messages
+  do not scroll away from history being read. Chat works during host pauses,
+  breaks, before the start and after finishing, without leaving the game page.
+- Existing proof inputs, captured media, story/workshop clocks, scoring, crew
+  progress, roster and routes are not modified by opening/sending chat.
+- **Privacy boundary:** this is the existing trusted-event model with self-chosen
+  crews, not authenticated accounts. A participant who chooses another crew can
+  enter that crew's conversation; roster names are not verified identities.
+  Use it only for game coordination, never confidential or sensitive information.
+  No public all-crews room. Browser roles cannot select/insert/update/delete the
+  chat tables directly: RPC reads/writes are scoped to a random browser session.
+  Host chat grants verify the entered PIN on the server rather than trusting the
+  host UI flag. The existing event PIN model is not upgraded into account security.
+- Sessions last 7 days; only hashes of random session tokens are stored in the
+  database. Crew tokens/drafts/read cursors stay on that browser; host chat tokens
+  stay in memory and are dropped when controls lock. Clear local site data when
+  reusing a shared phone. Locking the host also clears its displayed transcript.
+- Maximum 15 new messages/session/minute; retrying a saved message does not count
+  again. Host chat-session unlocks have a 20-attempt/minute shared throttle.
+  Chat history is retained across game resets; there is no new delete/reset action.
+
+### Chat rollout (no reset)
+
+1. Apply **only** `migrations/20261124_crew_chat.sql` after the current active-crew
+   migrations. It adds sessions/messages and guarded RPCs, with
+   `crew_chat_enabled=true` by default. Never replay the full schema in production.
+2. Deploy the static assets and refresh all player/host tabs. Existing deployed
+   clients are unaffected by applying the migration first. Without the migration/
+   flag, the new client hides chat and all existing game controls keep working.
+3. Verify a crew send/host reply using explicit event participants, not fabricated
+   production test players. Keep deployment verification read-only unless agreed.
+4. Set `crew_chat_enabled=false` to stop chat reads/writes. Reapplying the migration
+   preserves a deliberately disabled flag and all messages. No gameplay reset.
+
+Tests: `tests/crew-chat-content.cjs`, `tests/crew-chat-database.cjs`,
+`tests/crew-chat-browser.cjs`; all offline/local. See TEST-REPORT.md.
+
+---
+
 ## PetsOffice replaces the fountain clue
 
 Venue ID **1** now points to **PetsOffice — Arkan Plaza**, with a new English /
