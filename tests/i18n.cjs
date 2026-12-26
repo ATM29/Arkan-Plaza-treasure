@@ -40,7 +40,7 @@ check(!run('matchesArabicQuestion(SPHINX[0].q,"")'),'Blank workshop rejected');
 ctx.messages=messages;
 run("S.team='sapphire_scarabs';S.meta={gauntlet_card:4};S.quiz={i:3,correct:0};normalPlayAllowed=()=>true;render=()=>{};showMsg=m=>messages.push(m);completeGauntlet=()=>{globalThis.passed=true};");
 (async()=>{
- elements.set('quizIn',{value:'٥'});await run('answerQuiz()');check(run('S.quiz.correct')===1,'Arabic numeral accepted by real quiz handler');
+ elements.set('quizIn',{value:'٢'});await run('answerQuiz()');check(run('S.quiz.correct')===1,'Arabic numeral accepted by real quiz handler');
  run('S.meta.gauntlet_card=2');storage.set('ght_sphinx_sapphire_scarabs','0');elements.set('sqIn',{value:'شُرَّاب'});
  await run('answerSphinx()');check(ctx.passed,'Arabic accepted by real riddle handler');
  for(const file of ['index.html','join.html','scoreboard.html','game.html','arkan-treasure-hunt.html']){

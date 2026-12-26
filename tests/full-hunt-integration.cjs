@@ -20,7 +20,7 @@ const fakeClient=`(()=>{
  const schema=fs.readFileSync('schema.sql','utf8');
  await sql('create role anon;create role authenticated;grant usage on schema public to anon,authenticated;');
  for(const table of ['teams','players','settings','score_events','stops_progress','game_meta','finishes'])await sql(schema.match(new RegExp('create table if not exists public\\.'+table+' \\([\\s\\S]*?\\n\\);'))[0]);
- for(const m of ['dare_chances_and_points','dare_difficulty_choices','host_broadcasts','twelve_stop_mixed_proofs','christmas_album','roster_and_prelude'])await sql(fs.readFileSync('migrations/20261124_'+m+'.sql','utf8'));
+ for(const m of ['dare_chances_and_points','dare_difficulty_choices','host_broadcasts','twelve_stop_mixed_proofs','christmas_album','roster_and_prelude','act_two_intermission'])await sql(fs.readFileSync('migrations/20261124_'+m+'.sql','utf8'));
  await sql('create publication supabase_realtime');
  await sql('alter publication supabase_realtime add table '+[...published].map(t=>'public.'+t).join(','));
  const realtimeMigration=fs.readFileSync('migrations/20261124_realtime_missions_and_album.sql','utf8');
@@ -29,6 +29,11 @@ const fakeClient=`(()=>{
  for(const {tablename} of publication)published.add(tablename);
  assert.equal(published.size,12,'Idempotent migration publishes all three missing tables');
  for(const t of teams)await db.query('insert into teams(id,name,color,mascot,god,chant) values($1,$2,$3,$4,$5,$6)',Object.values(t));
+ await sql("insert into teams(id,name) values('emerald_ibises','Archived Elves'),('golden_jackals','Archived Gingerbread'),('violet_vultures','Archived Stars')");
+ await sql(fs.readFileSync('migrations/20261124_two_christmas_teams.sql','utf8'));
+ await sql(fs.readFileSync('migrations/20261124_sugarplum_stars.sql','utf8'));
+ assert.equal((await rows('select count(*)::int n from teams'))[0].n,5,'Archived team history remains');
+ assert.equal((await rows('select count(*)::int n from teams where active'))[0].n,2);
  await db.query("insert into settings values('hunt_started_at',''),('roster_locked','false'),('host_pin_sha256',$1)",[crypto.createHash('sha256').update('goblet').digest('hex')]);
  await sql(`create table _test_changes(tab text);create function _test_capture() returns trigger language plpgsql as $$ begin insert into _test_changes values(TG_TABLE_NAME);return null;end $$;`);
  for(const t of tables)await sql(`create trigger test_capture after insert or update or delete on ${t} for each statement execute function _test_capture()`);
@@ -48,7 +53,7 @@ const fakeClient=`(()=>{
   try{
    let data;
    if(q.rpc){
-    const signatures={join_christmas_team:['p_team','p_name','p_player'],begin_hunt_story:[],complete_hunt_story:['p_intro_id'],reserve_santa_double:['p_team','p_stop'],read_broadcast_state:[],start_host_broadcast:['p_id'],end_host_broadcast:['p_id'],read_christmas_album:['p_album','p_pin','p_offset'],publish_christmas_album:['p_album','p_pin']};
+    const signatures={join_christmas_team:['p_team','p_name','p_player'],begin_hunt_story:[],begin_act_two:[],complete_act_two:['p_phase'],complete_hunt_story:['p_intro_id'],reserve_santa_double:['p_team','p_stop'],read_broadcast_state:[],start_host_broadcast:['p_id'],end_host_broadcast:['p_id'],read_christmas_album:['p_album','p_pin','p_offset'],publish_christmas_album:['p_album','p_pin']};
     assert.ok(q.rpc in signatures,'Unknown RPC '+q.rpc);const args=signatures[q.rpc].map(k=>q.args?.[k]??null);
     const result=await rows(`select * from ${ident(q.rpc)}(${args.map((_,i)=>'$'+(i+1)).join(',')})`,args);
     data=['join_christmas_team','read_christmas_album'].includes(q.rpc)?result:result[0]?.[q.rpc]??null;
@@ -97,13 +102,13 @@ const fakeClient=`(()=>{
   for(let i=0;i<teams.length;i++){
    const p=await open('play',{lang:i%2?'ar':'en'});await p.fill('#crewName','TEST Explorer '+(i+1));await p.locator('.teamcard').nth(await p.evaluate(id=>S.teams.findIndex(t=>t.id===id),teams[i].id)).click();await p.waitForFunction(()=>!!S.team);players.push(p);
   }
-  await settle();assert.equal((await rows('select count(*)::int n from players'))[0].n,5);assert.equal(await host.evaluate(()=>S.players.length),5);coverage.push('Five named fake players join distinct teams; host roster updates via simulated push without polling.');
+  await settle();assert.equal((await rows('select count(*)::int n from players'))[0].n,teams.length);assert.equal(await host.evaluate(()=>S.players.length),teams.length);coverage.push('Two named fake players join distinct teams; host roster updates via simulated push without polling.');
   await host.locator('#startHuntButton').click();await settle();
   for(const p of players){await p.waitForSelector('#storyPanel',{state:'visible'});assert.equal(await p.locator('#ansIn').count(),0);}
   await host.waitForFunction(()=>document.getElementById('storyAudio').currentTime>.1);console.log('Full run: host is playing the entire real 39-second story; no skip/clock override.');
   await host.waitForFunction(()=>!!S.settings.hunt_started_at,{},{timeout:60000});await settle();
   for(const p of players)await p.waitForSelector('#ansIn');
-  const starts=await Promise.all(players.map(p=>p.evaluate(()=>S.settings.hunt_started_at)));assert.equal(new Set(starts).size,1);coverage.push('Real 39-second story ends naturally; all five clients unlock and receive one shared timestamp without another Start tap.');
+  const starts=await Promise.all(players.map(p=>p.evaluate(()=>S.settings.hunt_started_at)));assert.equal(new Set(starts).size,1);coverage.push('Real 39-second story ends naturally; both clients unlock and receive one shared timestamp without another Start tap.');
   const expected=new Map(teams.map(t=>[t.id,0]));const add=(id,pts)=>expected.set(id,expected.get(id)+pts);
   const first=await players[0].evaluate(()=>activeStop());
   await players[0].evaluate(n=>useHint(n),first);await settle();assert.equal(await players[0].evaluate(()=>S.meta.free_hints_left),0);
@@ -127,9 +132,24 @@ const fakeClient=`(()=>{
   for(const p of players.slice(1))await p.evaluate(id=>declineBroadcast(id),broadcast);
   await host.evaluate(id=>endBroadcast(id),broadcast);await settle();
   for(const p of players){await p.waitForSelector('#broadcastLayer',{state:'hidden'});assert.ok(!await p.locator('#gameContent').evaluate(e=>e.inert));}
-  coverage.push('Actual host video draft/launch pauses all five crews by simulated push; response photo approval scores +17, other crews decline without penalty; resume releases every client.');
-  // Full route through actual riddle/upload/review handlers: 12 stops x 5 crews.
+  coverage.push('Actual host video draft/launch pauses both crews by simulated push; response photo approval scores +17, other crews decline without penalty; resume releases every client.');
+  // Full route through actual riddle/upload/review handlers: 12 stops x 2 crews.
   for(let round=0;round<12;round++){
+   if(round===6){
+    for(const p of players){await p.waitForSelector('.is-break');assert.equal(await p.locator('[onclick="drawCard()"]').count(),0);assert.equal(await p.evaluate(()=>lettersCount()),6);}
+    const phase=await host.evaluate(()=>actTwoPhase());assert.equal(phase.state,'break');
+    const protectedPoints=await rows('select * from score_events order by id');
+    await players[0].evaluate(()=>drawCard());assert.equal(await players[0].evaluate(()=>S.meta.gauntlet_card),null,'Direct client workshop handler is blocked during break');
+    const early=await request({rpc:'complete_act_two',args:{p_phase:phase.id}});assert.ok(early.error,'Client cannot release a held break');
+    assert.deepEqual(await rows('select * from score_events order by id'),protectedPoints);
+    await host.click('#beginActTwo');await settle();
+    for(const p of players)await p.waitForSelector('.is-playing');
+    assert.equal(await host.evaluate(()=>actTwoPhase().state),'cinematic');
+    console.log('Full run: all crews hold six letters at intermission, then watch the shared 20-second Act II film.');
+    await host.waitForFunction(()=>actTwoPhase().state==='active',null,{timeout:45000});await settle();
+    for(const p of players)await p.waitForSelector('[onclick="drawCard()"]');
+    coverage.push('Both teams wait after six stops; points/letters retained, workshop blocked until host begins and completes the real 20-second shared Act II cinematic; all ready clients resume together.');
+   }
    for(let i=0;i<players.length;i++){
     const p=players[i],tid=teams[i].id;
     if(round===6){
@@ -161,9 +181,9 @@ const fakeClient=`(()=>{
     const darePts=(st.tier===2?8:5)+(level-1)*5;if(!failAll)add(tid,darePts);if(i===0&&round===0)add(tid,darePts);
     await p.evaluate(()=>{S.justDone=null;S.playView='riddle';render();});
    }
-   await settle();console.log(`Full run: round ${round+1}/12 complete for all five crews.`);
+   await settle();console.log(`Full run: round ${round+1}/12 complete for both crews.`);
   }
-  coverage.push('All five rotated 12-stop routes, actual answers, 63 dare reviews, photo/video uploads, all three difficulties, Double, Nice List, wrong answer, paid/free hints, workshop, single retry and third-rejection closure.');
+  coverage.push('Both rotated 12-stop routes, actual answers, 27 dare reviews, photo/video uploads, all three difficulties, Double, Nice List, wrong answer, paid/free hints, workshop, single retry and third-rejection closure.');
   for(let i=0;i<players.length;i++){
    const p=players[i],tid=teams[i].id;assert.equal(await p.evaluate(()=>lettersCount()),12);assert.equal(await p.evaluate(()=>activeStop()),0);
    for(let id=1;id<=3;id++){
@@ -174,21 +194,21 @@ const fakeClient=`(()=>{
    }
    await p.evaluate(()=>go('play'));await p.waitForSelector('#finIn');
   }
-  coverage.push('All fifteen secret missions reach the host by simulated push with polling disabled, and score +3 exactly once.');
+  coverage.push('All six secret missions reach the host by simulated push with polling disabled, and score +3 exactly once.');
   const scoresBefore=await rows('select team_id,sum(points)::int points from score_events group by team_id');for(const row of scoresBefore)assert.equal(row.points,expected.get(row.team_id),'Exact points before finale for '+row.team_id);
   for(let i=0;i<players.length;i++){
    const p=players[i],tid=teams[i].id;await p.fill('#finIn',i%2?'الكاس الذهبي':'Golden Goblet');await p.evaluate(()=>claimFinish());await settle();await p.waitForFunction(()=>S.meta.finished);assert.equal(await p.evaluate(()=>S.finishes.find(f=>f.team_id===S.team).finish_order),i+1);if(i<3)add(tid,[10,6,3][i]);
   }
   const final=await rows('select t.id,t.name,sum(e.points)::int points from teams t join score_events e on e.team_id=t.id group by t.id order by points desc');for(const r of final)assert.equal(r.points,expected.get(r.id),'Exact final score '+r.name);
-  await settle();assert.equal(await board.evaluate(()=>Object.values(compute()).reduce((n,r)=>n+r.stops.size,0)),60);const boardScores=await board.evaluate(()=>Object.fromEntries(Object.entries(compute()).map(([id,r])=>[id,r.points])));for(const [id,pts] of expected)assert.equal(boardScores[id],pts);
-  coverage.push('All five crews finish; English/Arabic finale accepted; +10/+6/+3 finish bonuses; 60 banked letters and exact scores agree across database, players and scoreboard.');
+  await settle();assert.equal(await board.evaluate(()=>Object.values(compute()).reduce((n,r)=>n+r.stops.size,0)),teams.length*12);const boardScores=await board.evaluate(()=>Object.fromEntries(Object.entries(compute()).map(([id,r])=>[id,r.points])));for(const [id,pts] of expected)assert.equal(boardScores[id],pts);
+  coverage.push('Both crews finish; English/Arabic finale accepted; +10/+6 finish bonuses; 24 banked letters and exact scores agree across database, players and scoreboard.');
   assert.ok((await rows('select published_at from christmas_albums where is_current'))[0].published_at);
-  await album.waitForSelector('.memory-card');assert.equal(await album.locator('.memory-card').count(),60,'Already-open album unlocks automatically without refresh/polling');
+  await album.waitForSelector('.memory-card');assert.equal(await album.locator('.memory-card').count(),Math.min(60,teams.length*15+5),'Already-open album unlocks automatically without refresh/polling');
   while(await album.locator('#loadMore').isVisible())await album.locator('#loadMore').click();
-  const memories=(await rows('select count(*)::int n from christmas_album_media'))[0].n;assert.equal(await album.locator('.memory-card').count(),memories);assert.ok(memories>=78);
-  coverage.push('Database auto-publishes after the fifth finish; the already-open album unlocks by simulated push without refresh/polling. Pagination displays every keepsake, including rejected retries.');
+  const memories=(await rows('select count(*)::int n from christmas_album_media'))[0].n;assert.equal(await album.locator('.memory-card').count(),memories);assert.equal(memories,teams.length*15+5);
+  coverage.push('Database auto-publishes after both crews finish; the already-open album unlocks by simulated push without refresh/polling. Pagination displays every keepsake, including rejected retries.');
   assert.deepEqual(errors,[]);assert.deepEqual(alerts,[]);assert.ok(await host.evaluate(()=>__pollsDisabled>0));
-  const report={status:'passed',scope:'Isolated local PostgreSQL + real Chromium. Simulated table push delivery matching the actual local publication after the additive migration; NOT a live production WebSocket test.',fakePlayers:6,crews:5,completedStops:60,finishes:5,memories,metrics,coverage,findings,scores:final.map(({name,points})=>({name,points})),pageErrors:errors,unexpectedAlerts:alerts};
+  const report={status:'passed',scope:'Isolated local PostgreSQL + real Chromium. Simulated table push delivery matching the actual local publication after the additive migration; NOT a live production WebSocket test.',fakePlayers:teams.length+1,crews:teams.length,completedStops:teams.length*12,finishes:teams.length,memories,metrics,coverage,findings,scores:final.map(({name,points})=>({name,points})),pageErrors:errors,unexpectedAlerts:alerts};
   fs.mkdirSync('.cache/full-hunt',{recursive:true});fs.writeFileSync('.cache/full-hunt/results.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
  }finally{closing=true;if(browser)await browser.close();await queue;await db.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

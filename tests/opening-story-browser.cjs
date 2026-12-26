@@ -4,7 +4,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require(
 const {chromium}=require('../.cache/node_modules/playwright-core');
 const mock=fs.readFileSync('tests/i18n-browser.cjs','utf8').match(/const mockScript=`([\s\S]*?)`;/)[1];
 const teams=JSON.parse(fs.readFileSync('data/christmas-teams.json')).map(([id,name,color,mascot,god,chant])=>({id,name,color,mascot,god,chant}));
-const scriptText='Santa stopped at Arkan Plaza for a Christmas visit. While he was checking his list, a mischievous elf hid his Golden Goblet and scattered twelve letters around the plaza! All Christmas teams must follow the festive clues, complete the performance dares, and recover the letters. After the first six stops, the Head Elf will test you at the Elf Workshop Challenge. Six final stops lead to the last word. Return to the fountain, name Santa’s missing goblet, and save the Christmas celebration!';
+const scriptText='Santa stopped at Arkan Plaza for a Christmas visit. While he was checking his list, a mischievous elf hid his Golden Goblet and scattered twelve letters around the plaza! All Christmas teams must follow the festive clues, complete the performance dares, and recover the letters. After the first six stops, the Head Elf will test you at the Elf Workshop Challenge. Six final stops lead to the last word. Return to the Christmas tree, name Santa’s missing goblet, and save the Christmas celebration!';
 (async()=>{
  const chrome=(await import('../.cache/node_modules/@sparticuz/chromium/build/index.js')).default;
  const browser=await chromium.launch({executablePath:await chrome.executablePath(),args:chrome.args,headless:true});
@@ -92,7 +92,7 @@ const scriptText='Santa stopped at Arkan Plaza for a Christmas visit. While he w
   // The visible experience is an illustrated book, never a native audio player.
   assert.ok(await p.locator('#storyAudio').isHidden());assert.equal(await p.locator('#storyAudio').getAttribute('controls'),null);
   assert.equal(await p.locator('[data-story-scene]').count(),7);assert.equal(await p.locator('[data-story-scene="letters"] text').count(),12);
-  assert.equal(await p.locator('[data-story-scene="crews"] use').count(),5);
+  assert.equal(await p.locator('[data-story-scene="crews"] use').count(),2);
   assert.ok(!(await p.locator('#storyStage').getAttribute('class')).includes('is-playing'));
   const chapters=[[0,'arrival','زيارة'],[5,'elf','المشاغب'],[10.5,'letters','حرف'],[14,'crews','مهمة'],[23,'workshop','مستنيكم'],[29,'trail','أماكن'],[33,'finale','سحر']];
   for(const [time,id,arabicTitle] of chapters){
@@ -124,11 +124,11 @@ const scriptText='Santa stopped at Arkan Plaza for a Christmas visit. While he w
   await p.click('#storyPlay');await p.locator('#storyAudio').evaluate(e=>e.currentTime=e.duration-.15);await p.waitForFunction(()=>document.getElementById('storyAudio').ended);
   assert.equal(get('hunt_started_at'),'');assert.equal(writes.filter(q=>q.rpc==='complete_hunt_story').length,0);
   await p.reload();await p.waitForFunction(()=>S._loaded&&globalThis.ArkanOpeningStory);assert.equal(await p.evaluate(()=>__story.attempts),0,'A completed player reload waits without replay');assert.ok(await p.locator('#storyPanel').isVisible());
-  const muted=await page({team:teams[2].id,soundOff:true});assert.equal(await muted.evaluate(()=>__story.attempts),0);assert.ok(await muted.locator('#storyPanel').isVisible());await muted.context().close();
+  const muted=await page({team:teams[0].id,soundOff:true});assert.equal(await muted.evaluate(()=>__story.attempts),0);assert.ok(await muted.locator('#storyPanel').isVisible());await muted.context().close();
   // Named entry updates/moves on the same phone, never by matching another name.
   await p.evaluate(()=>changeTeam());await p.fill('#crewName','Mariam');await p.locator('#tg .teamcard').nth(1).click();await p.waitForFunction(()=>S.team===S.teams[1].id);assert.equal(state.players.length,1);assert.equal(state.players[0].team_id,teams[1].id);
   // Join-page handoff follows the prelude, not a prematurely set start time.
-  const j=await page({team:teams[3].id,path:'join.html'});await j.waitForURL('**/play');assert.equal(get('hunt_started_at'),'');await j.context().close();
+  const j=await page({team:teams[1].id,path:'join.html'});await j.waitForURL('**/play');assert.equal(get('hunt_started_at'),'');await j.context().close();
   // Host fallback is explicit and unavailable until the shared story interval elapses.
   assert.ok(await h.locator('#storyReadAloud').isDisabled());assert.ok(await h.locator('#storyHostFallback').isVisible());
   // Real host playback survives polls/language changes and pauses when hidden.
@@ -146,7 +146,7 @@ const scriptText='Santa stopped at Arkan Plaza for a Christmas visit. While he w
   await p.fill('#ansIn','Keep this answer');await loaded(p);assert.equal(await p.locator('#ansIn').inputValue(),'Keep this answer');
   const completions=writes.filter(q=>q.rpc==='complete_hunt_story').length;await loaded(h);await loaded(h);assert.equal(writes.filter(q=>q.rpc==='complete_hunt_story').length,completions);
   // Late arrivals don't launch the prelude or hold the game; replay stays manual.
-  const late=await page({team:teams[4].id});assert.equal(await late.evaluate(()=>__story.attempts),0);await late.waitForSelector('#ansIn');assert.ok(await late.locator('#storyReplay').isVisible());await late.context().close();
+  const late=await page({team:teams[0].id});assert.equal(await late.evaluate(()=>__story.attempts),0);await late.waitForSelector('#ansIn');assert.ok(await late.locator('#storyReplay').isVisible());await late.context().close();
   await p.evaluate(()=>__story.denyOnce=false);await p.click('#storyReplay');await p.waitForFunction(()=>!document.getElementById('storyAudio').paused);await loaded(p);await p.click('#storyPlay');await loaded(p);assert.ok(await p.locator('#storyPanel').isVisible(),'Paused replay survives polls');
   await p.click('#storySkip');assert.ok(await p.locator('#storyPanel').isHidden());assert.equal(await p.locator('#ansIn').inputValue(),'Keep this answer');
   // A fresh phase resets completion flags, and broken audio exposes the transcript.

@@ -124,6 +124,8 @@
 <link rel="stylesheet" href="opening-story.css" />
 <script src="opening-story.js" defer></script>
 <script src="storybook.js" defer></script>
+<link rel="stylesheet" href="act-two.css" />
+<script src="act-two.js" defer></script>
 <script src="roster.js"></script>
 </head>
 <body>
@@ -178,7 +180,7 @@
         <g data-story-scene="crews" class="sb-scene">
           <circle cx="300" cy="223" r="150" fill="url(#sb-glow)"/>
           <path d="M140 250q160-131 320 0" stroke="#efd18e" stroke-dasharray="4 10" stroke-width="3" fill="none"/>
-          <g class="sb-bob"><use href="#sb-person" transform="translate(164 256) scale(1.04)" style="color:#94c9db"/><use href="#sb-person" transform="translate(232 265) scale(1.04)" style="color:#aa4253"/><use href="#sb-person" transform="translate(300 274) scale(1.04)" style="color:#e4bb57"/><use href="#sb-person" transform="translate(368 265) scale(1.04)" style="color:#64a58b"/><use href="#sb-person" transform="translate(436 256) scale(1.04)" style="color:#ae8dbd"/></g><path d="m288 175 12-23 12 23-12 19Z" fill="url(#sb-gold)"/>
+          <g class="sb-bob"><use href="#sb-person" transform="translate(236 265) scale(1.2)" style="color:#94c9db"/><use href="#sb-person" transform="translate(364 265) scale(1.2)" style="color:#ae8dbd"/></g><path d="m288 175 12-23 12 23-12 19Z" fill="url(#sb-gold)"/>
         </g>
         <g data-story-scene="workshop" class="sb-scene">
           <circle cx="300" cy="238" r="162" fill="url(#sb-glow)"/>
@@ -192,9 +194,8 @@
         </g>
         <g data-story-scene="finale" class="sb-scene">
           <circle cx="300" cy="204" r="177" fill="url(#sb-glow)"/>
-          <g fill="none" stroke="#c2ddd0" stroke-width="3"><path d="M246 288q-21-87 17-110m91 110q21-87-17-110M237 284q-40-34-26-71m152 71q40-34 26-71"/></g>
-          <ellipse cx="300" cy="307" rx="101" ry="19" fill="#719c8b" stroke="#d8e4c4" stroke-width="3"/><path d="M270 307v31h60v-31" fill="#4d796c"/><ellipse cx="300" cy="340" rx="69" ry="10" fill="#93af96"/>
-          <g class="sb-bob"><use href="#sb-goblet" transform="translate(300 220) scale(1.7)"/></g>
+          <use href="#sb-tree" transform="translate(300 326) scale(1.5)"/>
+          <g class="sb-bob"><use href="#sb-goblet" transform="translate(300 292) scale(.95)"/></g>
           <use href="#sb-santa" transform="translate(158 292) scale(.62)"/><use href="#sb-elf" transform="translate(443 298) scale(.65)"/>
           <g fill="#ffe39c" class="sb-twinkle"><path d="m233 129 4 11 11 4-11 4-4 11-4-11-11-4 11-4Zm137 14 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/></g>
         </g>
@@ -216,7 +217,7 @@
     <details id="storyTranscript"><summary>Read the opening story</summary>
       <p>Santa stopped at Arkan Plaza for a Christmas visit. While he was checking his list, a mischievous elf hid his <b>Golden Goblet</b> and scattered twelve letters around the plaza!</p>
       <p>All Christmas teams must follow the festive clues, complete the performance dares, and recover the letters.</p>
-      <p>After the first six stops, the Head Elf will test you at the <b>Elf Workshop Challenge</b>. Six final stops lead to the last word. Return to the fountain, name Santa’s missing goblet, and save the Christmas celebration!</p>
+      <p>After the first six stops, the Head Elf will test you at the <b>Elf Workshop Challenge</b>. Six final stops lead to the last word. Return to the Christmas tree, name Santa’s missing goblet, and save the Christmas celebration!</p>
     </details>
   </div>
 </section>
@@ -234,6 +235,7 @@
   <button id="tabHost" onclick="go('host')"><span class="ic">🔐</span>Host</button>
 </nav>
 
+<div id="actTwoLayer" role="dialog" aria-modal="true" aria-label="Act II Christmas cinematic" hidden></div>
 <div id="broadcastLayer" role="dialog" aria-modal="true" aria-labelledby="broadcastTitle" hidden style="position:fixed;inset:0;z-index:10000;overflow:auto;background:#153f30;padding:16px;color:#fff"></div>
 
 <input type="file" id="camera" accept="image/*" capture="environment" class="hidden" onchange="onPhoto(event)" />
@@ -252,7 +254,7 @@ const MODE=(()=>{const p=location.pathname.toLowerCase();
   return (new URLSearchParams(location.search).get('mode')||'').toLowerCase();})();
 // Fixed per-crew orders: all start together, with distinct clues at every route position.
 // Preserve canonical venue IDs for history; explicitly map the 12 active puzzle slots.
-const ROUTES={"sapphire_scarabs":[1,2,4,5,8,9,14,15,16,17,18,13],"crimson_cobras":[2,4,5,8,9,1,15,16,17,18,13,14],"emerald_ibises":[4,5,8,9,1,2,16,17,18,13,14,15],"golden_jackals":[5,8,9,1,2,4,17,18,13,14,15,16],"violet_vultures":[8,9,1,2,4,5,18,13,14,15,16,17]};
+const ROUTES={"sapphire_scarabs":[1,2,4,5,8,9,14,15,16,17,18,13],"crimson_cobras":[2,4,5,8,9,1,15,16,17,18,13,14]};
 const TRAIL=[1,2,4,5,8,9,13,14,15,16,17,18];
 const ACT_ONE_COUNT=6,TOTAL_STOPS=TRAIL.length;
 const LETTERS='GOLDENGOBLET'.split('');
@@ -1672,8 +1674,8 @@ const QUIZ=[
   {
     "q": "How many teams are in our Arkan Christmas hunt?",
     "a": [
-      "5",
-      "five"
+      "2",
+      "two"
     ]
   },
   {
@@ -1782,9 +1784,11 @@ async function loadAll(){
   if(generation!==loadGeneration)return false;
   const errors=[['teams',t],['players',p],['progress',pr],['meta',m],['scores',e],['settings',s],['finishes',f],['missions',missions],['broadcast',bc]].filter(x=>x[1].error);
   if(errors.length){showMsg('Could not refresh: '+errors.map(([n,r])=>n+': '+r.error.message).join(' · '),'err');return false;}
-  S.teams=t.data||[];S.players=p.data||[];S.progress=pr.data||[];S.meta=(m.data||[]).find(x=>x.team_id===S.team)||null;
-  S.events=e.data||[];S.settings={};(s.data||[]).forEach(r=>S.settings[r.key]=r.value);
-  S.finishes=f.data||[];S.missions=missions.data||[];
+  S.teams=(t.data||[]).filter(t=>t.active!==false&&Object.hasOwn(ROUTES,t.id));S.players=p.data||[];
+  if(S.team&&!S.teams.some(t=>t.id===S.team)){S.team=null;S.meta=null;S.justDone=null;S.reveal=null;S.photo=null;S.mediaStop=null;localStorage.removeItem('ght_team');}
+  S.progress=(pr.data||[]).filter(p=>S.teams.some(t=>t.id===p.team_id));S.meta=(m.data||[]).find(x=>x.team_id===S.team)||null;
+  S.events=(e.data||[]).filter(e=>S.teams.some(t=>t.id===e.team_id));S.settings={};(s.data||[]).forEach(r=>S.settings[r.key]=r.value);
+  S.finishes=(f.data||[]).filter(f=>S.teams.some(t=>t.id===f.team_id));S.missions=(missions.data||[]).filter(m=>S.teams.some(t=>t.id===m.team_id));
   S.broadcasts=(bc.data.broadcasts||[]).filter(b=>MODE==='host'||b.state!=='draft');S.broadcastResponses=bc.data.responses||[];
   S.serverOffset=Date.parse(bc.data.server_now)-Date.now();if(!Number.isFinite(S.serverOffset))S.serverOffset=0;
   S._loaded=true;
@@ -1807,7 +1811,7 @@ async function loadAll(){
 }
 async function ensureMeta(){
   const t=S.team;if(!t)return;
-  const free=t==='emerald_ibises'?2:1;
+  const free=1;
   // A late teammate must read the crew's current balance, never replenish it.
   const {error}=await c.from('game_meta').upsert({team_id:t,free_hints_left:free},{onConflict:'team_id',ignoreDuplicates:true});
   if(!error){const r=await c.from('game_meta').select('*').eq('team_id',t);S.meta=(r.data||[])[0]||null;}
@@ -1819,6 +1823,48 @@ function go(tab){if(MODE==='play'&&tab==='host')tab='play';
   S.tab=tab;
   ['Play','Letters','Board','Host'].forEach(x=>{const b=$('tab'+x);if(b)b.classList.toggle('on',x.toLowerCase()===tab);});
   render();}
+function actTwoPhase(){try{return JSON.parse(S.settings.hunt_act_two||'null');}catch{return null;}}
+function actOneDone(tid=S.team){return TRAIL.filter(n=>STOPS[n-1].tier===1).every(n=>{const p=S.progress.find(p=>p.team_id===tid&&p.stop_number===n);return p&&p.riddle_solved&&dareResolved(p);});}
+function actTwoWaiting(){return !!actTwoPhase()&&actTwoPhase().state!=='active'&&actOneDone();}
+async function beginActTwo(){
+ if(!S.hostMode||MODE==='play'||S.actTwoStarting)return;
+ if(!confirm('End the break and begin the Act II cinematic? Ready crews resume together; other crews finish Act I first.'))return;
+ S.actTwoStarting=true;
+ try{const {error}=await c.rpc('begin_act_two');if(error)throw error;await loadAll();}
+ catch(e){showMsg(e.message||String(e),'err');}finally{S.actTwoStarting=false;}
+}
+async function completeActTwo(){
+ if(!S.hostMode||MODE==='play'||S.actTwoCompleting)return;
+ const phase=actTwoPhase();if(!phase||phase.state!=='cinematic')return;
+ S.actTwoCompleting=true;
+ try{const {error}=await c.rpc('complete_act_two',{p_phase:phase.id});if(error)throw error;await loadAll();}
+ catch(e){showMsg(e.message||String(e),'err');}finally{S.actTwoCompleting=false;}
+}
+function renderActTwoBreak(){
+ S.justDone=null;
+ if(actTwoPhase()?.state==='cinematic'){$('screen').innerHTML='<div class="card center"><h1>Act II cinematic is playing…</h1></div>';return;}
+ $('screen').innerHTML=globalThis.ArkanActTwo?ArkanActTwo.markup(actTwoPhase(),false):'<div class="card"><h1>Act I complete — Christmas break</h1><p>Rest here. The host will open Act II.</p></div>';
+}
+function syncActTwoFilm(){
+ const el=$('actTwoLayer');if(!el)return;
+ const phase=actTwoPhase(),broadcast=!!currentBroadcast();
+ const playing=!!globalThis.ArkanActTwo&&phase?.state==='cinematic'&&!broadcast&&(MODE==='host'?S.hostMode:!!S.team&&actOneDone());
+ if(playing){
+  if(el.dataset.phase!==phase.id||!el.firstChild){el.innerHTML=ArkanActTwo.markup(phase,MODE==='host'&&S.hostMode);el.dataset.phase=phase.id;el.tabIndex=-1;el.hidden=false;el.focus({preventScroll:true});}
+  el.hidden=false;
+ }else{el.hidden=true;if(el.firstChild)el.replaceChildren();delete el.dataset.phase;}
+ document.body.classList.toggle('act2-cinema-open',playing);
+ if(playing||!broadcast){$('gameContent').inert=playing;for(const id of ['tabPlay','tabLetters','tabBoard','tabHost'])$(id).disabled=playing;}
+}
+function renderActTwoHost(){
+ const el=$('actTwoHost');if(!el)return;
+ const phase=actTwoPhase();if(!phase){el.innerHTML='<p class="tiny">The host-controlled Act I break is enabled for the next fresh hunt. This existing hunt keeps its original flow.</p>';return;}
+ const ready=S.teams.filter(t=>actOneDone(t.id));
+ el.innerHTML=`<h2>☕ Act I break → Act II</h2><p>Ready crews wait after six completed stops. Start Act II when you are ready; the cinematic plays before the workshop and final six clues.</p><ul>${S.teams.map(t=>`<li><span translate="no">${esc(t.name)}</span> · ${actOneDone(t.id)?'Ready for Act II':'Still on Act I'}</li>`).join('')}</ul>`;
+ if(phase.state==='break')el.innerHTML+=`<button class="btn gold" id="beginActTwo" onclick="beginActTwo()" ${!ready.length||S.actTwoStarting?'disabled':''}>🎬 Begin Act II cinematic & resume</button><p class="tiny">Ready crews resume together. Late crews finish Act I first and then continue; no progress is skipped.</p>`;
+ else if(phase.state==='cinematic')el.innerHTML+='<p>Act II cinematic is playing…</p>';
+ else el.innerHTML+='<p class="bonus">Act II is open. Crews complete the workshop, then follow their final six clues.</p>';
+}
 function openingPrelude(){try{return JSON.parse(S.settings.hunt_opening_story||'null');}catch{return null;}}
 async function completeOpeningPrelude(id){
   if(MODE==='play'||!S.hostMode)throw Error('Unlock host controls first');
@@ -1834,6 +1880,8 @@ function syncOpeningStory(){
 }
 function render(){
   syncOpeningStory();
+  syncActTwoFilm();
+  if(MODE!=='host'&&S.team&&actTwoWaiting())S.tab='play';
   const inputDraft=captureCurrentInputs();
   persistWorkshopRuntime();
   if(syncBroadcastOverlay())return;
@@ -1864,7 +1912,7 @@ function renderGate(){
   $('screen').innerHTML=`
   <div class="card center">
     <img class="festive-scene" src="christmas-scene.svg" alt="An illustrated Christmas courtyard with a fountain, gifts and a golden goblet" />
-    <h1>Santa’s Missing Goblet</h1><p class="holiday-story"><b>Christmas at Arkan Plaza.</b> A mischievous elf has hidden Santa’s Golden Goblet! Follow 12 festive clues through the plaza, collect the letters, and bring the missing goblet back to the fountain.</p>
+    <h1>Santa’s Missing Goblet</h1><p class="holiday-story"><b>Christmas at Arkan Plaza.</b> A mischievous elf has hidden Santa’s Golden Goblet! Follow 12 festive clues through the plaza, collect the letters, and bring the missing goblet back to the Christmas tree.</p>
     <p class="tiny">No purchases needed. Walk safely, ask before filming others, and ask the host for a seated or no-contact alternative to any task.</p>
     <p class="tiny">Pick your Christmas crew to play. Everyone on the team can use the same crew on their own phones — progress syncs live.</p>
     ${MODE!=='host'?`<label for="crewName">Your name (optional)</label><input id="crewName" type="text" maxlength="60" autocomplete="name" placeholder="Name for the team roster" value="${esc(globalThis.ArkanRoster?.name()||'')}" /><p class="tiny">Add your name before choosing a crew so the host knows who joined. Leave it blank to choose a crew without adding a roster entry.</p>`:''}
@@ -1907,7 +1955,7 @@ function renderWait(msLeft,started){
     ${started?`<p class="tiny">${esc(t.name)} starts at the same time as every other crew, on its own clue path.</p>
       <div class="countdown">${mm}:${ss}</div>
       <p class="tiny">Stretch. Hydrate. Rehearse your Christmas crew chant.</p>`:
-      `<p class="tiny">The host plays the opening story from mission control. After it ends, all five crews start together, each on a different clue.</p>`}
+      `<p class="tiny">The host plays the opening story from mission control. After it ends, both crews start together, each on a different clue.</p>`}
     <button class="btn ghost small" onclick="changeTeam()">Add or update your name / switch crew</button>
     <details><summary>Who is in this crew?</summary><ul>${S.players.filter(p=>p.team_id===S.team).map(p=>`<li translate="no" dir="auto">${esc(p.name)}</li>`).join('')||'<li>No explorers yet — be brave, be first.</li>'}</ul></details>
   </div>`;
@@ -1927,6 +1975,7 @@ function renderPlay(){
   if(!S.settings.hunt_started_at){renderWait(0,false);return;}
   if(releaseTime()>Date.now()){tickWait();S.waitTimer=setInterval(tickWait,1000);return;}
   if(finished()){renderFinished();return;}
+  if(actTwoWaiting()){renderActTwoBreak();return;}
   if(S.reveal){renderReveal();return;}
   if(S.justDone){const j=S.justDone;renderDoneCard(STOPS[j-1],j);return;}
   let n=activeStop();
@@ -2356,14 +2405,14 @@ function renderFinale(){
   const fin=S.finishes.find(f=>f.team_id===S.team);
   $('screen').innerHTML=`
   <div class="card">
-    <span class="act-badge">🎁 CHRISTMAS FINALE · STOP 1</span>
+    <span class="act-badge">🎁 CHRISTMAS FINALE · CHRISTMAS TREE</span>
     <h1>Bring Santa’s goblet home</h1>
     <div class="riddle">Twelve Christmas clues, from G to T —
 Santa’s missing goblet is yours to see.
 Golden… Goblet.
-Bring Christmas cheer where the fountain waters flow.
-WALK BACK TO STOP 1! 🎅🎁</div>
-    <p class="tiny">You're at the Grand Fountain & Main Courtyard. Type the two words to claim your finish:</p>
+Bring Christmas cheer where the Christmas tree lights glow.
+RETURN TO THE CHRISTMAS TREE! 🎅🎁</div>
+    <p class="tiny">You're at the Christmas tree. Type the two words to claim your finish:</p>
     <input type="text" id="finIn" placeholder="The two words…" autocapitalize="none" />
     <button class="btn gold" onclick="claimFinish()">Claim the goblet 🏆</button>
     <div class="msg" id="playMsg"></div>
@@ -2404,7 +2453,7 @@ function renderFinished(){
     <p class="tiny">Christmas is saved! Find the host for Santa’s goblet, the host’s chosen prizes, and a team Christmas photo. 🎅🎁</p>
     ${progressNote()}
     <a class="btn main" href="album.html">📸 Open the Christmas memory album</a>
-    <p class="tiny">Opens when all five crews finish, or when the host publishes it after the game.</p>
+    <p class="tiny">Opens when both crews finish, or when the host publishes it after the game.</p>
     <button class="btn ghost small" onclick="changeTeam()">Switch crew</button>
   </div>`;
 }
@@ -2541,9 +2590,10 @@ function renderHost(){
     <p class="tiny">The host narration plays first. When it finishes, every crew starts together. Keep this host tab open.</p>
     <h2>📋 Who joined each crew</h2>
     ${S.teams.map(t=>`<details><summary>${esc(t.name)} · ${S.players.filter(p=>p.team_id===t.id).length} players</summary><ul>${S.players.filter(p=>p.team_id===t.id).map(p=>`<li translate="no" dir="auto">${esc(p.name)}</li>`).join('')||'<li>No explorers yet — be brave, be first.</li>'}</ul></details>`).join('')}
-    <p class="tiny">One start time for all five crews. Different starting clues and venue orders; no staggered delays.</p>
+    <p class="tiny">One start time for both crews. Different starting clues and venue orders; no staggered delays.</p>
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
     <div id="hostBroadcastPanel"></div>
+    <section id="actTwoHost" class="card"></section>
     <h2>🎁 Quick points (festive twists ★ quests penalties)</h2>
     <select id="qaTeam" style="width:100%;padding:12px;border-radius:9px;border:1px solid #d8cba9;font-size:15px">
       ${S.teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}
@@ -2556,8 +2606,8 @@ function renderHost(){
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
     <h2>🗺️ Christmas crew paths</h2>
     <p class="tiny">12 active venues only. Gaps in venue IDs preserve earlier proof and score history; player clues are numbered 1–12. <a href="VENUE-AUDIT.md" target="_blank" rel="noopener">Venue evidence &amp; event-day checks →</a></p>
-    <p class="tiny">All start together. Numbers are venue IDs, not clue positions. The workshop follows each crew’s first 6 clues; the fountain finale is shared.</p>
-    ${S.teams.map(t=>`<p class="tiny" dir="ltr"><b>${esc(t.name)}</b><br/>${routeFor(t.id).slice(0,ACT_ONE_COUNT).join(' → ')} → 🎁 Workshop → ${routeFor(t.id).slice(ACT_ONE_COUNT).join(' → ')} → Fountain</p>`).join('')}
+    <p class="tiny">All start together. Numbers are venue IDs, not clue positions. The workshop follows each crew’s first 6 clues; the Christmas tree finale is shared.</p>
+    ${S.teams.map(t=>`<p class="tiny" dir="ltr"><b>${esc(t.name)}</b><br/>${routeFor(t.id).slice(0,ACT_ONE_COUNT).join(' → ')} → 🎁 Workshop → ${routeFor(t.id).slice(ACT_ONE_COUNT).join(' → ')} → Christmas tree</p>`).join('')}
     <h2>📸 Christmas memory album</h2>
     <p class="tiny">Submitted photos, videos and retries are saved automatically. Albums stay available after a reset.</p>
     <a class="btn gold" href="album.html?host=1">🎁 Preview or publish the Christmas album</a>
@@ -2568,12 +2618,13 @@ function renderHost(){
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
     <label class="tiny" style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input type="checkbox" id="resetRemovePlayers" style="width:auto;flex-shrink:0" ${S.resetRemovePlayers?'checked':''} onchange="S.resetRemovePlayers=this.checked" /> Also remove all joined players (including test players)</label>
     <button class="btn danger" id="resetGameButton" onclick="resetAll()" ${S.resetting?'disabled':''}>🧹 ${S.resetting?'Resetting…':'Reset the whole game'}</button>
-    <p class="tiny">Clears scores, letters, workshop, missions, broadcasts &amp; finishes, and stops the clock. By default, keeps joined players. Check the option above to clear the roster and reopen joining. The five Christmas crews are always kept.</p>
+    <p class="tiny">Clears scores, letters, workshop, missions, broadcasts &amp; finishes, and stops the clock. By default, keeps joined players. Check the option above to clear the roster and reopen joining. The two Christmas crews are always kept.</p>
     <button class="btn ghost small" onclick="S.hostMode=false;render()">Lock panel</button>
   </div>`;
   renderReview();
   renderMissionReview();
   renderHostBroadcastPanel();
+  renderActTwoHost();
 }
 function renderReview(){
   const el=$('reviewList');if(!el)return;
@@ -2642,7 +2693,7 @@ async function startHunt(){
   const resuming=openingPrelude()?.state==='narrating';
   try{
     if(S.settings.hunt_started_at){
-      if(!confirm('Restart the shared start time? All five crews share the new start time; progress is kept.'))return;
+      if(!confirm('Restart the shared start time? Both crews share the new start time; progress is kept.'))return;
       const {error}=await c.from('settings').upsert({key:'hunt_started_at',value:new Date().toISOString()},{onConflict:'key'});if(error)throw error;
     }else{
       const {error}=await c.rpc('begin_hunt_story');if(error)throw error;
@@ -2662,7 +2713,7 @@ async function quickAward(){
 async function resetAll(){
   if(!S.hostMode||S.resetting)return;
   const removePlayers=!!S.resetRemovePlayers;
-  const v=prompt('Type RESET to wipe all scores, letters, workshop progress, missions, broadcasts and finishes.'+(removePlayers?' This will ALSO REMOVE ALL JOINED PLAYERS and reopen joining. The five crews will stay.':' Joined players will be kept.') );
+  const v=prompt('Type RESET to wipe all scores, letters, workshop progress, missions, broadcasts and finishes.'+(removePlayers?' This will ALSO REMOVE ALL JOINED PLAYERS and reopen joining. The two crews will stay.':' Joined players will be kept.') );
   if(v!=='RESET')return;
   S.resetting=true;const button=$('resetGameButton');if(button)button.disabled=true;
   try{
@@ -2685,7 +2736,7 @@ async function resetAll(){
   }
   S.resetRemovePlayers=false;
   S.quiz={};S.gStart=0;S.workshopRuntimeLoaded=null;for(const t of S.teams)localStorage.removeItem('ght_workshop_runtime_'+t.id);S.playView='riddle';
-  await loadAll();showMsg(removePlayers?'Game reset. All joined players removed; joining is open. The five crews are kept.':'Game reset. Joined players kept. Fresh hunt — start the clock when ready.','ok');go('host');
+  await loadAll();showMsg(removePlayers?'Game reset. All joined players removed; joining is open. The two crews are kept.':'Game reset. Joined players kept. Fresh hunt — start the clock when ready.','ok');go('host');
   }catch(e){alert(e.message||String(e));}
   finally{S.resetting=false;const button=$('resetGameButton');if(button)button.disabled=false;}
 }
@@ -2695,7 +2746,7 @@ function serverNow(){return Date.now()+(S.serverOffset||0);}
 function broadcastOpen(b,at=serverNow()){return !!(b&&b.state==='active'&&Date.parse(b.started_at)<=at&&(!b.deadline_at||Date.parse(b.deadline_at)>at));}
 function currentBroadcast(){return (S.broadcasts||[]).find(b=>broadcastOpen(b))||null;}
 function broadcastResponse(id,tid=S.team){return (S.broadcastResponses||[]).find(r=>r.broadcast_id===id&&r.team_id===tid)||null;}
-function normalPlayAllowed(){if(!S.settings.hunt_started_at||openingPrelude()?.state==='narrating'){showMsg('The opening story comes first. Wait for the host to finish it.','info');return false;}if(!currentBroadcast())return true;syncBroadcastOverlay();showMsg('The hunt is paused for Santa’s Emergency Broadcast. Your progress and attempts are safe.','info');return false;}
+function normalPlayAllowed(){if(!S.settings.hunt_started_at||openingPrelude()?.state==='narrating'){showMsg('The opening story comes first. Wait for the host to finish it.','info');return false;}if(actTwoWaiting()){showMsg('Act I is complete. Enjoy the break until the host opens Act II.','info');return false;}if(!currentBroadcast())return true;syncBroadcastOverlay();showMsg('The hunt is paused for Santa’s Emergency Broadcast. Your progress and attempts are safe.','info');return false;}
 function workshopRuntimeKey(){return 'ght_workshop_runtime_'+S.team;}
 function persistWorkshopRuntime(){
   if(!S.team||!S.meta||!S.meta.gauntlet_card)return;
@@ -2902,6 +2953,7 @@ async function reviewBroadcast(id,tid,ok,submittedAt){
 /* ============ BOOT ============ */
 try{
   c.channel('game')
+    .on('postgres_changes',{event:'*',schema:'public',table:'teams'},()=>loadAll())
     .on('postgres_changes',{event:'*',schema:'public',table:'players'},()=>loadAll())
     .on('postgres_changes',{event:'*',schema:'public',table:'score_events'},()=>loadAll())
     .on('postgres_changes',{event:'*',schema:'public',table:'stops_progress'},()=>loadAll())
@@ -2916,6 +2968,8 @@ try{
 if(MODE==='play'){const th=$('tabHost');if(th)th.style.display='none';}
 if(MODE==='host'){S.tab='host';}
 document.addEventListener('arkan:story-ready',syncOpeningStory);
+document.addEventListener('arkan:act-two-ready',()=>{if(S._loaded)render();});
+setInterval(()=>{syncActTwoFilm();globalThis.ArkanActTwo?.tick({phase:actTwoPhase(),host:S.hostMode&&MODE!=='play',now:serverNow(),complete:completeActTwo});},250);
 loadAll();
 setInterval(()=>loadAll(),6000);
 setInterval(broadcastTick,1000);

@@ -1,6 +1,6 @@
 # Christmas at Arkan — Santa’s Missing Goblet 🎄
 
-A phone-first Christmas treasure hunt at **Arkan Plaza**: 12 venue riddles, tiered Christmas performance dares, five festive crews, an Elf Workshop Challenge and a fountain finale. No printed materials are required for players.
+A phone-first Christmas treasure hunt at **Arkan Plaza**: 12 venue riddles, tiered Christmas performance dares, two festive crews, an Elf Workshop Challenge and a Christmas tree finale. No printed materials are required for players.
 
 ## Game-day links
 
@@ -15,7 +15,7 @@ A phone-first Christmas treasure hunt at **Arkan Plaza**: 12 venue riddles, tier
 
 ## The Christmas story
 
-A mischievous elf has hidden Santa’s Golden Goblet during a Christmas visit to Arkan. Recover twelve letters from the plaza, pass the Head Elf’s workshop test, and return to the fountain to save the Christmas celebration.
+A mischievous elf has hidden Santa’s Golden Goblet during a Christmas visit to Arkan. Recover twelve letters from the plaza, pass the Head Elf’s workshop test, and return to the Christmas tree to save the Christmas celebration.
 
 The Christmas story, illustrated scenery, imaginary props and festive foods are make-believe; they do not claim that the real venues have Christmas menus or decorations. No purchases or shop participation are required.
 
@@ -29,7 +29,7 @@ No food is promised as a prize; the host will choose the replacement prize later
 
 - Act I: Grand Fountain, Ladurée, Cima Arkan, Garnell, Crowne Plaza and Starbucks.
 - Workshop after these six stops; Act II: Gigi, Al Beiruti, Specialty Būn on Market
-  Street, Caracas, Miss Li Lee’s and Koffee Kulture. Finale back at the fountain.
+  Street, Caracas, Miss Li Lee’s and Koffee Kulture. Finale back at the Christmas tree.
 - Canonical venue IDs remain **1, 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18** to preserve
   historical proof/score identity. Player clue positions and puzzle slots are 1–12.
   Retired venues 3, 6, 7, 10, 11, 12 are not required; their earned points and
@@ -57,14 +57,44 @@ Regression checks: `node tests/goblet-content.cjs`, `node tests/goblet-browser.c
 `node tests/mixed-proofs-database.cjs` and `node tests/mixed-proofs-browser.cjs`.
 All use local/mock backends; no live test participants or uploads are created.
 
+## Two-crew rollout (not yet deployed)
+
+The second crew is renamed in place (stable ID `crimson_cobras`); the archived
+`violet_vultures` row is not reactivated. No players or progress move between IDs.
+
+The active crews are **Snowflake Sleighs** (`sapphire_scarabs`) and
+**Sugarplum Stars** (`crimson_cobras`). They keep their existing different
+12-stop routes and shared start. Each still holds up to 10 players.
+
+Apply `migrations/20261124_act_two_intermission.sql` and then
+`migrations/20261124_two_christmas_teams.sql`, followed by
+`migrations/20261124_sugarplum_stars.sql` **before deploying these clients**,
+after the existing album and roster/prelude migrations. Fresh installations use
+`schema.sql`, which seeds only these two current crews. Historical theme
+migrations describe the former five-crew setup; always apply the new migration
+last and do not reapply the older album/Act II definitions afterward.
+
+The other three crews are archived via `teams.active=false`; their players,
+progress, scores, finishes and saved album media are not deleted. Stale phones
+cannot register or write gameplay for archived crews. The Join host roster keeps
+archived members visible for deliberate reassignment to a current crew. Archived
+media stays in existing albums; the active game picker/scoreboard show only the
+two current crews. Automatic album publication and Act II launch readiness count
+active crews only. Existing shared start, scores and progress are retained.
+
+This is not a reset. If retiring crews have already finished, existing finish
+orders/bonuses remain historical and are not renumbered or reawarded. An explicit
+host reset still clears gameplay as described in its confirmation.
+
+Checks: `node tests/two-teams-database.cjs`,
+`node tests/two-teams-browser.cjs`, and `node tests/full-hunt-integration.cjs`
+use isolated/mock backends only, never live participants.
+
 ## Christmas crews
 
 | Crew | Color | Release | Free Snowflake hints |
 |---|---|---|---|
 | Snowflake Sleighs | Blue | T+0 minutes | 1 |
-| Crimson Reindeer | Red | T+0 minutes | 1 |
-| Emerald Elves | Green | T+0 minutes | 2 |
-| Golden Gingerbread | Gold | T+0 minutes | 1 |
 | Sugarplum Stars | Purple | T+0 minutes | 1 |
 
 Names, mascots, festive guides and chants have changed. **Internal team IDs have deliberately not changed:** existing players, team selections, proof URLs, progress, scores remain valid. The theme update does not reset the game.
@@ -72,11 +102,11 @@ Names, mascots, festive guides and chants have changed. **Internal team IDs have
 ## Play and host flow
 
 1. Players join a crew on `join.html`. Hosts review/move players and lock the roster before release.
-2. Host opens `/host`, chooses a crew if prompted, unlocks the Host panel and taps **Play story, then start hunt**. Joined players on the Join page enter the story automatically. When the host narration ends, one shared clock starts and all five crews unlock together on different clue paths.
+2. Host opens `/host`, chooses a crew if prompted, unlocks the Host panel and taps **Play story, then start hunt**. Joined players on the Join page enter the story automatically. When the host narration ends, one shared clock starts and both crews unlock together on different clue paths.
 3. Players follow their crew’s fixed venue order, solve each riddle, choose one of three dare difficulties, and upload the selected photo or video proof showing every requirement. Existing submitted proofs keep their original task/media rules.
 4. Pending proofs wait for host review. Each dare has **one original attempt + two retries**. Approval awards dare points. Rejections require feedback. After the third rejection, that dare closes for **zero dare points** (no extra deduction), riddle points remain earned, its letter releases, and the team continues with other dares. Retakes and failed uploads do not consume chances. Uploaded media and review comments remain available.
-5. After all 6 Act I clues, crews complete one of six Elf Workshop cards at the courtyard by Cima Arkan. The host witnesses physical tasks; accessible alternatives count equally.
-6. After all 12 stops in their own route order, return to the Grand Fountain & Main Courtyard and enter **golden goblet**. The host brings the trophy/prizes.
+5. After all 6 Act I clues are resolved, crews take an untimed break. The host launches the shared 20-second Act II film; then crews complete one of six Elf Workshop cards at the courtyard by Cima Arkan. The host witnesses physical tasks; accessible alternatives count equally.
+6. After all 12 stops in their own route order, return to the Christmas tree and enter **golden goblet**. The host brings the trophy/prizes.
 
 Scoring: Act I riddle +5 / chosen dare +5, +10 or +15; Act II riddle +8 / chosen dare +8, +13 or +18; workshop +10 (under-two-minute bonus +3), finish bonuses +10/+6/+3. Extra hints cost −2. ★ bonuses, optional Christmas twists and side quests are manually awarded by the host. Realtime updates have six-second polling as a fallback.
 
@@ -121,11 +151,11 @@ This remains a casual game for a trusted group, not a hardened authentication sy
 - Host page shows crew choice first: select a crew, then open Host and enter the PIN.
 - Missing or inaccessible venue: contact the host for a safe equivalent; do not enter restricted areas.
 
-## Simultaneous start and five routes
+## Simultaneous start and two routes
 
-`ROUTES` in `game.html` defines a fixed 12-venue permutation per crew. All five crews start at T+0; at every matching clue position they receive different venue riddles. The first six clues cover all Act I venues, followed by the shared Elf Workshop, then six Act II venues in different orders. The finale is shared at the fountain. Teams moving at different speeds may cross paths; the routes reduce bunching, not guarantee isolation.
+`ROUTES` in `game.html` defines a fixed 12-venue permutation per crew. Both crews start at T+0; at every matching clue position they receive different venue riddles. The first six clues cover all Act I venues, followed by the shared Elf Workshop, then six Act II venues in different orders. The finale is shared at the Christmas tree. Teams moving at different speeds may cross paths; the routes reduce bunching, not guarantee isolation.
 
-Progress remains keyed by team and venue ID, not clue position. Existing approved venues are skipped, pending/denied proofs remain attached to the right venue, and collected letters fill their original puzzle slots so GOLDEN GOBLET still reads correctly. The host panel and generated guide show all five venue orders. Apply the mixed-proof guard migration; no reset is needed.
+Progress remains keyed by team and venue ID, not clue position. Existing approved venues are skipped, pending/denied proofs remain attached to the right venue, and collected letters fill their original puzzle slots so GOLDEN GOBLET still reads correctly. The host panel and generated guide show both venue orders. Apply the mixed-proof guard migration; no reset is needed.
 
 ## Venue corrections
 
@@ -181,7 +211,7 @@ This remains a trusted-group game with the existing client-side host PIN, not au
 
 ### Clear test players when resetting
 
-In `/host`, unlock mission control and scroll to **Reset the whole game**. Leave **Also remove all joined players** unchecked to keep the roster (the default), or check it to delete every joined player as part of the reset. The confirmation explicitly warns when players will be removed. Removing players also unlocks the roster so everyone can join again; all five Christmas crews remain. Reset also clears secret mission submissions, broadcasts, scores and progress. This is permanent—do not check the option if you want to keep real players. No reset is performed just by installing this update.
+In `/host`, unlock mission control and scroll to **Reset the whole game**. Leave **Also remove all joined players** unchecked to keep the roster (the default), or check it to delete every joined player as part of the reset. The confirmation explicitly warns when players will be removed. Removing players also unlocks the roster so everyone can join again; both Christmas crews remain. Reset also clears secret mission submissions, broadcasts, scores and progress. This is permanent—do not check the option if you want to keep real players. No reset is performed just by installing this update.
 
 ## Arabic and English / العربية والإنجليزي
 
@@ -301,7 +331,7 @@ into the grid, and closing/changing a memory stops its playback.
   files. Keep the existing `dare-media` Storage objects: deleting a source object
   will break its album memory too. Gameplay Reset never deletes these objects.
 - Once every crew in `teams` has a `finishes` row, the current album is published
-  automatically. If fewer than five crews are playing, or the event ends early,
+  automatically. If fewer than two crews are playing, or the event ends early,
   open the host album link, enter the existing host PIN, preview the submitted
   attempts, then **Publish this Christmas album**. Confirm consent before publishing.
   Publication does **not** stop the hunt, change points, or interrupt pending review.
@@ -373,20 +403,20 @@ named roster entry.
    setting `hunt_started_at`. Every player sees the waiting/story screen; no clue,
    mission or hunt timer is released yet. Join-page players enter this phase too.
 3. The host's native audio **ended** event calls `complete_hunt_story`. The database
-   records one actual start timestamp for all five crews. Reloads/duplicate end
+   records one actual start timestamp for both crews. Reloads/duplicate end
    events cannot restart the clock, and reset invalidates old completion events.
 4. Players' local playback does not control or delay other crews. At the shared
    start it stops and clues unlock. Late arrivals join the current phase and do not
    restart the story or delay the group. Replay remains available after start.
 
-The approved recording is unchanged: **“All Christmas teams”**, no spoken title,
+The approved storyteller voice is retained: **“All Christmas teams”**, no spoken title,
 85% tempo without lowered pitch, about 39 seconds. English audio has an authored
 Arabic transcript and bilingual UI. An illustrated animated storybook replaces
 the visible audio player: Santa arrives, the elf hides the Goblet, twelve letters
-scatter, five crews gather, the workshop glows, and the final trail returns to the
-fountain. Seven chapters and English/Arabic captions follow the actual media
+scatter, two crews gather, the workshop glows, and the final trail returns to the
+Christmas tree. Seven chapters and English/Arabic captions follow the actual media
 clock, including pause, seek, buffering, replay and interruptions—not a separate
-wall-clock animation. The audio asset and host-ended shared start are unchanged.
+wall-clock animation. The audio ending now says “Return to the Christmas tree”; the host-ended shared start is unchanged.
 
 Use **Play/Pause** and **Mute/Unmute story voice** below the book. Muting does not
 stop the captions, timeline or eventual shared start. Optional tap/game sounds
@@ -426,3 +456,36 @@ public event into a private or tamper-proof service.
 Tests: `tests/roster-prelude-database.cjs` uses an isolated PostgreSQL-compatible
 DB, and `tests/opening-story-browser.cjs` uses mocked network traffic and the real
 MP3. No production gameplay data is changed by tests.
+
+## Host-controlled Act I break and Act II film
+
+After each crew resolves all six Act I stops (including host review), its phone
+shows an untimed Christmas break. Points, letters, retries and media are retained.
+Other crews may keep finishing Act I. The workshop does **not** start during the break.
+
+In `/host`, **Act I break → Act II** shows each crew's readiness. Once at least one
+crew is ready, tap **Begin Act II cinematic & resume** when you want the break to
+end. It is a shared release for all ready crews; it is not a separate per-crew
+resume button. Teams arriving later still finish every Act I stop, then proceed
+through the workshop into Act II.
+
+A full-screen, four-chapter, 20-second animation follows the golden trail across
+Arkan to the Head Elf and Santa's goblet. English/Arabic captions and reduced-motion
+support are included; there is no additional voice recording. Keep the unlocked
+host tab open: after 20 seconds it completes the shared phase and releases the
+workshop automatically. If disconnected, reconnect the host or use **Finish cinematic
+& unlock Act II** (server-enforced 20-second minimum). Reloading does not restart the
+shared film; offline phones recover state via existing realtime/polling/focus refresh.
+Broadcast requests take visual priority over the film.
+
+Apply `migrations/20261124_act_two_intermission.sql` **after** the roster/prelude,
+points, mixed-proof and broadcast migrations, before deploying this client. It is
+additive/idempotent. It enables the break for new hunts and current hunts that have
+not yet entered the workshop/Act II. Already-advanced hunts retain their old flow
+until a deliberate new hunt; do not reset a running game just to install it.
+Restarting only the shared clock does not re-lock Act II. A full reset clears the
+phase and invalidates old completion requests. The same trusted-event host/PIN
+model remains; this does not introduce authenticated host roles.
+
+Tests (all isolated; no live writes): `node tests/act-two-database.cjs`,
+`node tests/act-two-browser.cjs`, `node tests/full-hunt-integration.cjs`.

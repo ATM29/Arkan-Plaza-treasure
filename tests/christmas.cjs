@@ -17,13 +17,19 @@ function harness(pathname='/play',search=''){
  run('S.teams=testTeams; S.team=testTeams[0].id; S.meta={free_hints_left:1};S.settings.hunt_started_at="2026-11-24T12:00:00Z";');
  return{context,run,elements,screen:()=>document.getElementById('screen').innerHTML};
 }
+assert.deepEqual(teams.map(t=>t.name),['Snowflake Sleighs','Sugarplum Stars']);checks++;
+ok(teams[1].id==='crimson_cobras'&&teams[1].color==='#7d3c98'&&teams[1].mascot==='⭐ Star','Second crew renamed in place with Sugarplum presentation');
+for(const f of ['game.html','storybook.js','audio/README.md','scripts/generate-guide.cjs']){
+ const src=fs.readFileSync(f,'utf8');ok(src.includes('Return to the Christmas tree,'),'Tree narration/transcript in '+f);ok(!src.includes('Return to the fountain,'),'No obsolete narrated return in '+f);
+}
 const h=harness();
 const data=JSON.parse(h.run('JSON.stringify({STOPS,GCARDS,SPHINX,QUIZ,LETTERS,ROUTES,TRAIL,ACTIVE_STOPS,FINAL_WORDS,FINISH_PTS})'));
 const route=data.STOPS.map(({n,loc,letter,tier,ans})=>({n,loc,letter,tier,ans}));
 assert.deepEqual(route,JSON.parse(fs.readFileSync('tests/route-contract.json','utf8')));checks++;
 ok(data.LETTERS.join('')==='GOLDENGOBLET','Revised 12-letter goblet phrase');
 ok(data.FINAL_WORDS==='golden goblet','Revised goblet finale answer');
-ok(Object.keys(data.ROUTES).length===5,'Five crew routes');
+ok(Object.keys(data.ROUTES).length===2,'Two crew routes');
+assert.deepEqual(data.QUIZ.find(q=>q.q==='How many teams are in our Arkan Christmas hunt?').a,['2','two']);checks++;
 assert.deepEqual(data.FINISH_PTS,{'1':10,'2':6,'3':3});checks++;
 ok(h.run('tierPts(1)===5 && tierPts(2)===8'),'Scoring unchanged');
 ok(data.GCARDS.length===6&&data.GCARDS.filter(c=>c.type==='physical').length===2,'Six cards: two riddles, two quizzes, two performances');
@@ -31,7 +37,7 @@ ok(data.SPHINX.length===5&&data.QUIZ.length===5,'Christmas riddle and quiz banks
 // Routes are stable permutations, preserve tiers, and differ at every clue position.
 const ids=Object.keys(data.ROUTES);
 for(let position=0;position<12;position++){
- ok(new Set(ids.map(id=>data.ROUTES[id][position])).size===5,'Distinct venues at clue '+(position+1));
+ ok(new Set(ids.map(id=>data.ROUTES[id][position])).size===2,'Distinct venues at clue '+(position+1));
 }
 for(const id of ids){
  const r=data.ROUTES[id];
@@ -79,7 +85,7 @@ for(const stop of data.STOPS){
  h.run(`S.progress=[];localStorage.setItem(dareChoiceKey(${stop.n}),'1');renderDare(STOPS[${stop.n-1}])`);ok(h.screen().includes(stop.letter?'Photo':'Video'),'Selected proof format '+stop.n);
 }
 h.run('renderGate()');ok(h.screen().includes('Santa’s Missing Goblet'),'Christmas gate');
-ok(h.elements.get('tg').children.length===5,'All five crews selectable');
+ok(h.elements.get('tg').children.length===2,'Both crews selectable');
 h.run('renderWait(60000,false)');ok(h.screen().includes('Santa’s signal'),'Christmas waiting room');
 h.run('renderWait(60000,true)');ok(h.screen().includes('01:00'),'Release countdown');
 h.run('renderLetters()');ok(h.screen().includes('gift sack'),'Christmas letters screen');

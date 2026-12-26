@@ -18,7 +18,7 @@ for(const [file,name] of [['scoreboard.html','LETTERS'],['tiny-app.js','L']]){
  const letters=vm.runInNewContext('('+mapping+')');
  assert.equal(Array.from(TRAIL,n=>letters[n]).join(''),phrase,file+' slot mapping');checks++;
 }
-assert.equal(Object.keys(ROUTES).length,5);checks++;
+assert.equal(Object.keys(ROUTES).length,2);checks++;
 for(const route of Object.values(ROUTES)){
  assert.equal([...route].sort((a,b)=>a-b).join(','),TRAIL.join(','));checks++;
 }

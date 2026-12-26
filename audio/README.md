@@ -1,13 +1,20 @@
 # Opening story narration
 
 `christmas-opening-en.mp3` is the generated storyteller recording used by the
-player game. English, approximately 39.2 seconds, mono MP3 at 128 kbit/s. The
+player game. English, approximately 39.5 seconds, mono MP3 at 128 kbit/s. The
 approved wording is below. The initial heading is not spoken.
 
-The recording was slowed with a pitch-preserving 0.85-tempo filter before being
+The original recording was slowed with a pitch-preserving 0.85-tempo filter before being
 saved. Playback uses normal native audio speed (`1`); no client-side processing,
 API keys, external voice service or runtime library is required. Keep the recording
 with the static site; it is served from the same origin as the game.
+
+The final sentence was regenerated with the previously approved storyteller
+voice, slowed with the same pitch-preserving filter, and joined at the silent
+phrase boundary (32.125 seconds). The first six chapters keep their original
+recording and cue times. The new ending says “Return to the Christmas tree”.
+The audio URL has a new version query so refreshed clients do not reuse the old
+fountain ending from cache.
 
 ## Spoken script
 
@@ -19,7 +26,7 @@ All Christmas teams must follow the festive clues, complete the performance
 dares, and recover the letters.
 
 After the first six stops, the Head Elf will test you at the Elf Workshop
-Challenge. Six final stops lead to the last word. Return to the fountain, name
+Challenge. Six final stops lead to the last word. Return to the Christmas tree, name
 Santa’s missing goblet, and save the Christmas celebration!
 
 The visible presentation is a seven-chapter animated SVG storybook. The native

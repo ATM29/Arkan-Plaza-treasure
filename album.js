@@ -67,7 +67,7 @@ async function refreshLive(){
   if(mediaChanged||metaChanged){
    items=nextItems;offset=items.length;more=nextMore;render();
    if(viewedId){const n=visible.findIndex(i=>i.id===viewedId);if(n>=0)viewerIndex=n;else closeViewer();}
-   if(next&&!next.published_at&&!previewPin)status('Still wrapped! The album opens when all five crews finish, or when the host publishes it after the game.');
+   if(next&&!next.published_at&&!previewPin)status('Still wrapped! The album opens when both crews finish, or when the host publishes it after the game.');
   }
  }catch(e){
   // Retain already-loaded memories through a transient network outage. The next
@@ -99,7 +99,7 @@ async function selectAlbum(){
  generation++;loading=false;$('loadMore').disabled=false;items=[];offset=0;more=false;$('crewFilter').value='';$('typeFilter').value='';
  if(albumId){const u=new URL(location.href);u.searchParams.set('id',albumId);history.replaceState(null,'',u);}
  closeViewer();render();
- if(!current()?.published_at&&!pin){status('Still wrapped! The album opens when all five crews finish, or when the host publishes it after the game.');return;}
+ if(!current()?.published_at&&!pin){status('Still wrapped! The album opens when both crews finish, or when the host publishes it after the game.');return;}
  await loadPage();
 }
 async function loadPage(){
