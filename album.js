@@ -27,6 +27,65 @@ async function refreshAlbums(){
  }catch(e){status('Could not load the album. Check your connection and tap Refresh album.');}
  finally{loading=false;$('refreshAlbum').disabled=false;}
 }
+// Background refresh never uses selectAlbum(): that would reset filters/pages and
+// close a playing keepsake. The generation fence rejects responses for old selections.
+let liveTimer=null,liveRunning=false,liveDirty=false;
+function scheduleLiveRefresh(){
+ liveDirty=true;
+ if(liveTimer!==null||liveRunning)return;
+ liveTimer=setTimeout(()=>{liveTimer=null;refreshLive();},150);
+}
+async function refreshLive(){
+ if(document.hidden)return;
+ if(loading){scheduleLiveRefresh();return;}
+ if(liveRunning)return;
+ liveRunning=true;liveDirty=false;
+ const request=generation,selected=albumId,previewPin=pin;
+ const stale=()=>request!==generation||selected!==albumId||previewPin!==pin;
+ try{
+  const {data,error}=await c.from('christmas_albums').select('*').order('created_at',{ascending:false});
+  if(error)throw error;if(stale())return;
+  const nextAlbums=data||[],nextId=nextAlbums.some(a=>a.id===selected)?selected:nextAlbums[0]?.id||'';
+  const next=nextAlbums.find(a=>a.id===nextId),nextItems=[];
+  let nextMore=false;
+  if(next&&(next.published_at||previewPin)){
+   // Re-read the pages already unwrapped, not only the first page. New items beyond
+   // that window stay behind Load more; later insertions cannot duplicate a page.
+   const target=Math.max(60,offset);
+   do{
+    const result=await c.rpc('read_christmas_album',{p_album:nextId,p_pin:previewPin,p_offset:nextItems.length});
+    if(result.error)throw result.error;if(stale())return;
+    const page=result.data||[];nextItems.push(...page);nextMore=page.length===60;
+   }while(nextMore&&nextItems.length<target);
+  }
+  if(stale())return;
+  const metaChanged=JSON.stringify(albums)!==JSON.stringify(nextAlbums)||albumId!==nextId;
+  const mediaChanged=JSON.stringify(items)!==JSON.stringify(nextItems)||more!==nextMore;
+  const viewedId=$('memoryViewer').open?visible[viewerIndex]?.id:null;
+  albums=nextAlbums;albumId=nextId;
+  if(metaChanged){fillAlbumOptions();if(albumId){const u=new URL(location.href);u.searchParams.set('id',albumId);history.replaceState(null,'',u);}}
+  if(mediaChanged||metaChanged){
+   items=nextItems;offset=items.length;more=nextMore;render();
+   if(viewedId){const n=visible.findIndex(i=>i.id===viewedId);if(n>=0)viewerIndex=n;else closeViewer();}
+   if(next&&!next.published_at&&!previewPin)status('Still wrapped! The album opens when all five crews finish, or when the host publishes it after the game.');
+  }
+ }catch(e){
+  // Retain already-loaded memories through a transient network outage. The next
+  // event, focus/online notification or fallback tick retries without a blank flash.
+ }finally{liveRunning=false;if(liveDirty)scheduleLiveRefresh();}
+}
+function subscribeLive(){
+ try{
+  c.channel?.('christmas-album-live')
+   .on('postgres_changes',{event:'*',schema:'public',table:'christmas_albums'},scheduleLiveRefresh)
+   .on('postgres_changes',{event:'*',schema:'public',table:'christmas_album_media'},scheduleLiveRefresh)
+   .subscribe(state=>{if(state==='SUBSCRIBED')scheduleLiveRefresh();});
+ }catch(e){/* Polling/focus recovery remains available if realtime is unavailable. */}
+ window.addEventListener('focus',scheduleLiveRefresh);
+ window.addEventListener('online',scheduleLiveRefresh);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleLiveRefresh();});
+ setInterval(scheduleLiveRefresh,5000);
+}
 function fillAlbumOptions(){
   $('albumSelect').replaceChildren();
   for(const [i,a] of albums.entries()){
@@ -113,5 +172,6 @@ $('shareAlbum').onclick=async()=>{
 };
 document.addEventListener('arkan:language',()=>{fillAlbumOptions();render();if($('memoryViewer').open){const i=visible[viewerIndex];if(i)custom($('viewerCaption'),`${i.team_name} · ${tr(sourceLabel(i.source))} · ${['host','broadcast'].includes(i.source)?i.label:tr(i.label)} · ${viewerIndex+1}/${visible.length}`);}});
 if(new URL(location.href).searchParams.get('host')==='1')$('hostControls').open=true;
+subscribeLive();
 refreshAlbums();
 })();

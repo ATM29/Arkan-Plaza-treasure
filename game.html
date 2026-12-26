@@ -1808,7 +1808,8 @@ async function loadAll(){
 async function ensureMeta(){
   const t=S.team;if(!t)return;
   const free=t==='emerald_ibises'?2:1;
-  const {error}=await c.from('game_meta').upsert({team_id:t,free_hints_left:free},{onConflict:'team_id'});
+  // A late teammate must read the crew's current balance, never replenish it.
+  const {error}=await c.from('game_meta').upsert({team_id:t,free_hints_left:free},{onConflict:'team_id',ignoreDuplicates:true});
   if(!error){const r=await c.from('game_meta').select('*').eq('team_id',t);S.meta=(r.data||[])[0]||null;}
 }
 
