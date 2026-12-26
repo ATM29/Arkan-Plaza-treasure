@@ -2,6 +2,60 @@
 
 A phone-first Christmas treasure hunt at **Arkan Plaza**: 12 venue riddles, tiered Christmas performance dares, two festive crews, an Elf Workshop Challenge and a Christmas tree finale. No printed materials are required for players.
 
+## Stay-in-tab penalty
+
+Production database migration `20261226151551 tab_away_penalties` is applied and
+enabled. The site release is being published; final verification is recorded on
+the release pull request. Refresh all player/host tabs after release. No reset.
+
+During active play, each participant browser gets **3 seconds of grace per
+absence**, then the crew loses **5 points per additional full second**. Examples:
+3.9 seconds = 0; 4 seconds = −5; 5 seconds = −10; 10 seconds = −35. Two teammates
+away for 5 seconds each cost their crew 20 points. Scores may go below zero.
+
+- Uses Page Visibility and page lifecycle events, **not blur**: typing, browser
+  chrome focus or the keyboard alone do not trigger it. Screen locks and app
+  switches may count as leaving. Tell everyone before play and prioritize safety.
+- Required capture/selection launched through the game's photo/video/mission/
+  broadcast file controls is exempt, including cancellation. No permanent camera
+  exemption or arbitrary exemption button. Leaving again afterward counts normally.
+- Host pages, pre-start/story, Act I break, broadcast pause and finished crews do
+  not accrue new penalties. An interval spanning a changed break/broadcast phase
+  is conservatively waived in full rather than charging uncertain paused time.
+- Each browser profile gets an anonymous device ID; the audit links a named player ID
+  when available (never embeds user-provided names in score labels). No other app names, visited URLs, camera data or keystrokes are
+  collected. This cannot identify people who never open the game, or distinguish
+  multiple people sharing one browser profile. Avoid sharing one profile to play
+  as separate people.
+- Another visible game tab on the same profile prevents duplicate-tab penalties;
+  server overlap checks and unique event IDs prevent repeat deductions.
+- Hidden-page timers are unreliable on phones. The absence is saved locally and
+  **one aggregated deduction** is posted on return/reconnect, not a guaranteed
+  live second-by-second feed. Offline retry/reload/reopen keeps the same event ID.
+  A browser killed before delivering a departure event, storage clearing, or a
+  player who never returns cannot be reliably detected. Blocked storage supports
+  current-page reporting but cannot preserve it through browser termination.
+- The rule/warnings are bilingual. Host can correct calls, battery/safety issues or
+  false positives with existing Quick points; there is no new tracking permission.
+
+Apply only `migrations/20261124_tab_away_penalties.sql` **after** the current
+broadcast-video and two-team migrations, then deploy the clients and refresh all
+phones together. The setting `tab_away_penalty_enabled=true` enables monitoring;
+without it, clients stay inactive. Setting it false disables future reports. The
+migration preserves a deliberately disabled setting on replay, and never changes
+existing scores, roster, proofs or media. No reset is needed. Do not replay old
+schema definitions on a running event.
+
+`tab_away_events` is a browser-read-only audit ledger; only the RPC calculates and
+writes deductions. It retains past reports across resets, while the ordinary
+score reset still clears penalties from scores. Old queued reports cannot charge
+a different hunt timestamp. This remains the existing **trusted-event** model:
+browser-reported visibility/duration is not authenticated anti-cheat proof, and
+it cannot make app switching or Googling impossible. No covert monitoring.
+
+Tests: `node tests/tab-away-client.cjs`, `node tests/tab-away-database.cjs` and
+`node tests/tab-away-browser.cjs`; see TEST-REPORT.md. All isolated/local only.
+
 ## Latest clue and venue refresh
 
 Production database upgrade: `20261226141718 broadcast_video_timer` is applied;

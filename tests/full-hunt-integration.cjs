@@ -33,6 +33,7 @@ const fakeClient=`(()=>{
  await sql(fs.readFileSync('migrations/20261124_two_christmas_teams.sql','utf8'));
  await sql(fs.readFileSync('migrations/20261124_sugarplum_stars.sql','utf8'));
  await sql(fs.readFileSync('migrations/20261124_broadcast_video_timer.sql','utf8'));published.add('broadcast_views');
+ await sql(fs.readFileSync('migrations/20261124_tab_away_penalties.sql','utf8'));
  assert.equal((await rows('select count(*)::int n from teams'))[0].n,5,'Archived team history remains');
  assert.equal((await rows('select count(*)::int n from teams where active'))[0].n,2);
  await db.query("insert into settings values('hunt_started_at',''),('roster_locked','false'),('host_pin_sha256',$1)",[crypto.createHash('sha256').update('goblet').digest('hex')]);
@@ -54,7 +55,7 @@ const fakeClient=`(()=>{
   try{
    let data;
    if(q.rpc){
-    const signatures={join_christmas_team:['p_team','p_name','p_player'],begin_hunt_story:[],begin_act_two:[],complete_act_two:['p_phase'],complete_hunt_story:['p_intro_id'],reserve_santa_double:['p_team','p_stop'],read_broadcast_state:[],complete_broadcast_video:['p_id','p_team'],start_host_broadcast:['p_id'],end_host_broadcast:['p_id'],read_christmas_album:['p_album','p_pin','p_offset'],publish_christmas_album:['p_album','p_pin']};
+    const signatures={join_christmas_team:['p_team','p_name','p_player'],begin_hunt_story:[],begin_act_two:[],complete_act_two:['p_phase'],complete_hunt_story:['p_intro_id'],reserve_santa_double:['p_team','p_stop'],read_broadcast_state:[],report_tab_away:['p_id','p_device','p_team','p_hunt','p_departed','p_returned','p_context','p_player'],complete_broadcast_video:['p_id','p_team'],start_host_broadcast:['p_id'],end_host_broadcast:['p_id'],read_christmas_album:['p_album','p_pin','p_offset'],publish_christmas_album:['p_album','p_pin']};
     assert.ok(q.rpc in signatures,'Unknown RPC '+q.rpc);const args=signatures[q.rpc].map(k=>q.args?.[k]??null);
     const result=await rows(`select * from ${ident(q.rpc)}(${args.map((_,i)=>'$'+(i+1)).join(',')})`,args);
     data=['join_christmas_team','read_christmas_album'].includes(q.rpc)?result:result[0]?.[q.rpc]??null;
