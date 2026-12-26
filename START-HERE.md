@@ -305,7 +305,13 @@ into the grid, and closing/changing a memory stops its playback.
   open the host album link, enter the existing host PIN, preview the submitted
   attempts, then **Publish this Christmas album**. Confirm consent before publishing.
   Publication does **not** stop the hunt, change points, or interrupt pending review.
-  An already-open album page can use **Refresh album** to see its publication/new media.
+  Already-open album pages update automatically on publication and new media, with
+  a five-second polling fallback and focus/online/reconnect recovery. Background
+  updates preserve the selected album, filters, loaded pages and an open video.
+  **Refresh album** remains available for a manual retry.
+- Apply `migrations/20261124_realtime_missions_and_album.sql` after the mission/album
+  tables exist. It adds missions and album tables to the realtime publication;
+  it does not reset the game, change permissions, publish an album or alter scores.
 - Resetting the hunt archives its album without deleting it. The next start creates
   a new album. Restarting only the clock does not split the current album. Published
   albums stay public by link; unpublished ones stay available through host preview.
