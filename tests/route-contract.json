@@ -1,15 +1,16 @@
 [
   {
     "n": 1,
-    "loc": "The Grand Fountain & Main Courtyard",
+    "loc": "PetsOffice — Arkan Plaza",
     "letter": "G",
     "tier": 1,
     "ans": [
-      "fountain",
-      "grand fountain",
-      "main fountain",
-      "main courtyard",
-      "grand fountain and main courtyard"
+      "petsoffice",
+      "pets office",
+      "petsoffice arkan",
+      "pets office arkan",
+      "pet office",
+      "petoffice"
     ]
   },
   {

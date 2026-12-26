@@ -57,7 +57,7 @@ const teams=JSON.parse(fs.readFileSync('data/christmas-teams.json')).map(([id,na
    if(attempt>1){await p.locator('#camera').setInputFiles({name:'retake.png',mimeType:'image/png',buffer:png});}
    await p.locator('#claimBtn').tap();await p.waitForFunction(()=>S.progress.find(r=>r.stop_number===1).host_status==='pending');
    await host.evaluate(()=>loadAll());
-   const key=team+'_1';assert.ok((await host.locator('#reviewList').textContent()).includes(lang==='ar'?JSON.parse(fs.readFileSync('locales/ar.json'))['Fountain Fame Freeze']:'Fountain Fame Freeze'));
+   const key=team+'_1';assert.ok((await host.locator('#reviewList').textContent()).includes(lang==='ar'?JSON.parse(fs.readFileSync('locales/ar.json'))['Christmas Celebrity Freeze']:'Christmas Celebrity Freeze'));
    assert.doesNotMatch(await host.locator('#reviewList').textContent(),/\b0\+ seconds|\b0-second/);
    await host.locator('#rc_'+key).fill('Please show the whole photo checklist');
    await host.locator(`[onclick^="reviewDecision('${team}',1,false"]`).tap();

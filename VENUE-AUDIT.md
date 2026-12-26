@@ -1,4 +1,25 @@
-## Latest replacement: Granita at venue ID 16
+## Latest replacement: PetsOffice at venue ID 1
+
+User-requested replacement of the fountain clue. Both English/Arabic clues and
+answer aliases now identify **PetsOffice — Arkan Plaza**. ID **1**, letter **G**,
+tier, crew routes, scores and saved progress are unchanged. Finale remains at
+the Christmas tree; the shop is not the new finale.
+
+Two directly fetched branch sources corroborate the Arkan location:
+- [Official PetsOffice branch locator](https://www.petsoffice.com/pages/locations):
+  “PETSOFFICE Arkan”, Arkan Plaza, El Sheikh Zayed, 6 October City.
+- [Independent Yellow Pages branch listing](https://yellowpages.com.eg/en/profile/pets-office/460782):
+  Pets Office, Plot 31, inside Arkan Mall; category Pet Shops.
+
+These are online branch listings, not a live inspection or promise of opening
+hours/access. Check the public sign on the day. Perform outside with the crew;
+no animals, handling, feeding, animal filming, entry, purchases or staff help.
+Keep historical fountain proofs/scores valid; do not retroactively apply the new
+location to old submissions. No production data or settings were changed.
+
+---
+
+## Previous replacement: Granita at venue ID 16
 
 The user requested Granita and removal of one Lebanese venue. Caracas is replaced;
 Al Beiruti stays. ID 16, its letter L, tier and both routes are unchanged. The
@@ -38,7 +59,7 @@ Replacement branches each have an official operator listing plus independent cor
 
 | ID | Active place | Evidence A | Independent evidence B | Assessment / host action |
 |---|---|---|---|---|
-| 1 | Grand Fountain & Main Courtyard | Event’s existing meeting landmark | No live physical inspection performed | **Host must identify the exact public fountain/courtyard before the briefing.** Do not describe this as a verified commercial tenant or use a theatre name as an alternate answer. |
+| 1 | PetsOffice — Arkan Plaza | [Official branch locator](https://www.petsoffice.com/pages/locations) | [Yellow Pages Arkan branch](https://yellowpages.com.eg/en/profile/pets-office/460782) | User-requested pet shop replacement. Check public frontage; crew-only proof, no animal or staff involvement. |
 | 2 | Ladurée | [Official Egypt site: Arkan branch](https://laduree.eg/) | [Tripadvisor Arkan-specific listing](https://www.tripadvisor.ca/Restaurant_Review-g19065385-d23880537-Reviews-Laduree_Arkan_Plaza-Sheikh_Zayed_City_Giza_Governorate.html) | Listed in Arkan; confirm public frontage on the day. |
 | 3 | Stavolta | [Enterprise’s summer 2026 branch coverage](https://enterpriseam.com/egypt/2026/06/26/your-guide-to-summer-2026s-coolest-sweet-treats/) | [Yellow Pages branch directory](https://yellowpages.com.eg/en/profile/stavolta/290862) | Existing Arkan stop retained by name; no food purchase or prize is required. |
 | 4 | Cima Arkan | [Premiere Cinemas official branches](https://www.premiere-cinemas.com/en/our-branches) | [Savills property listing via MECSR](https://www.mecsr.org/directory-shopping-centres/arkan) | Cinema is listed in Arkan. Avoid a riddle depending on an exact screen count: sources describe standard/VIP/large screens differently. |
@@ -71,7 +92,7 @@ Some evidence was available through search-indexed pages rather than a successfu
 
 ## Event-day walk-through (still required)
 
-1. Check the signs for all 17 businesses and identify the precise fountain meeting point. Prioritize McDonald’s, Granita, Koffee Kulture and the public sign/access for Miss Li Lee’s.
+1. Check the signs for the 12 active venues and identify the Christmas-tree finale meeting point. Prioritize McDonald’s, Granita, Koffee Kulture and the public sign/access for Miss Li Lee’s.
 2. Confirm that clues can be completed from publicly allowed areas. No rooftop, staff-only access, purchases, tickets, shop participation or Christmas decorations should be necessary.
 3. If anything has closed, moved or is inaccessible, pause that clue and arrange a safe host-approved equivalent. Update both game content and generated guide rather than silently telling only one crew.
 4. Refresh every player phone after a route-content deployment. Existing completed venue IDs remain completed, so a venue replacement is not a reset; hosts should explain any changed clue to teams already playing.

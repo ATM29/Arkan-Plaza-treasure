@@ -1,3 +1,16 @@
+## PetsOffice replaces the fountain clue
+
+Venue ID **1** now points to **PetsOffice — Arkan Plaza**, with a new English /
+Arabic riddle, hint and complete-name aliases. Same letter **G**, tiers, route
+positions and points; no migration or reset. Completed stops stay completed.
+Existing archived dare requirements and original legacy proofs are preserved;
+only the current fountain-named photo title becomes Christmas Celebrity Freeze.
+New proof is taken outside PetsOffice with the crew, never with real animals or
+staff. Do not rejudge historical fountain proof as if it were taken at PetsOffice.
+The finale remains at the **Christmas tree**, not at the shop or fountain.
+Refresh all phones together after deploying this content update. The final
+production verification is recorded on the release pull request.
+
 # Christmas at Arkan — Santa’s Missing Goblet 🎄
 
 A phone-first Christmas treasure hunt at **Arkan Plaza**: 12 venue riddles, tiered Christmas performance dares, two festive crews, an Elf Workshop Challenge and a Christmas tree finale. No printed materials are required for players.
@@ -103,7 +116,7 @@ No food is promised as a prize; the host will choose the replacement prize later
 
 ### Twelve-stop route and mixed photo/video dares
 
-- Act I: Grand Fountain, Ladurée, Cima Arkan, Garnell, Crowne Plaza and Starbucks.
+- Act I: PetsOffice, Ladurée, Cima Arkan, Garnell, Crowne Plaza and Starbucks.
 - Workshop after these six stops; Act II: Gigi, Al Beiruti, Specialty Būn on Market
   Street, Granita, Miss Li Lee’s and Koffee Kulture. Finale back at the Christmas tree.
 - Canonical venue IDs remain **1, 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18** to preserve
