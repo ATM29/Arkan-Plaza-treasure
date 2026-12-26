@@ -35,7 +35,7 @@ async function scenario({remove=false,answer='RESET',host=true,failTable=null,de
  assert.equal(clear.writes.filter(w=>w.table==='players'&&w.op==='delete').length,1);checks++;
  assert.ok(clear.writes.some(w=>w.table==='settings'&&w.value?.key==='roster_locked'&&w.value.value==='false'));checks++;
  assert.ok(clear.prompts[0].includes('ALSO REMOVE ALL JOINED PLAYERS'));checks++;
- assert.ok(clear.messages[0].includes('five crews are kept'));checks++;
+ assert.ok(clear.messages[0].includes('two crews are kept'));checks++;
  assert.equal(vm.runInContext('S.resetRemovePlayers',clear.context),false);checks++;
  const cancel=await scenario({remove:true,answer:'cancel'});assert.equal(cancel.writes.length,0);checks++;
  const locked=await scenario({remove:true,host:false});assert.equal(locked.writes.length,0);checks++;

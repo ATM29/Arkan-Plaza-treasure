@@ -87,7 +87,7 @@
   <header>
     <div>
       <h1>🎄 Christmas at Arkan — Live Scoreboard</h1>
-      <div class="sub">Christmas at Arkan · Santa’s Missing Goblet · 5 teams · 12 stops · real-time</div>
+      <div class="sub">Christmas at Arkan · Santa’s Missing Goblet · 2 teams · 12 stops · real-time</div>
     </div>
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">connecting…</span></div>
   </header>
@@ -166,8 +166,8 @@ async function loadAll(){
     if(t.error) throw t.error;
     if(e.error) throw e.error;
     if(pr.error) throw pr.error;
-    TEAMS = t.data || [];
-    EVENTS = e.data || [];
+    TEAMS = (t.data||[]).filter(t=>t.active!==false&&['sapphire_scarabs','crimson_cobras'].includes(t.id));
+    EVENTS = (e.data||[]).filter(e=>TEAMS.some(t=>t.id===e.team_id));
     PROGRESS = pr.data || [];
     render();
     setStatus(true);
@@ -209,10 +209,11 @@ function render(){
 
 function renderTeamSelect(){
   const sel = document.getElementById('team');
-  if(sel.options.length) return; // only build once
+  const selected=sel.value;sel.replaceChildren();
   TEAMS.forEach(t=>{
     const o = document.createElement('option'); o.value=t.id; o.textContent=t.name; sel.appendChild(o);
   });
+  if(TEAMS.some(t=>t.id===selected))sel.value=selected;
 }
 
 function renderLeaderboard(){

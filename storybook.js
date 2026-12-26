@@ -12,7 +12,7 @@
    [13.624,'crews','One very merry mission','All Christmas teams must follow the festive clues, complete the performance dares, and recover the letters.'],
    [22.264,'workshop','The Head Elf is waiting','After the first six stops, the Head Elf will test you at the Elf Workshop Challenge.'],
    [28.428,'trail','Six more stops. One last word.','Six final stops lead to the last word.'],
-   [32.252,'finale','Bring the magic back','Return to the fountain, name Santa’s missing goblet, and save the Christmas celebration!']
+   [32.252,'finale','Bring the magic back','Return to the Christmas tree, name Santa’s missing goblet, and save the Christmas celebration!']
   ];
   const art=[...stage.querySelectorAll('[data-story-scene]')],motion=matchMedia('(prefers-reduced-motion: reduce)');
   let frame=0,chapter=-1,percent=-1,buffering=false;
@@ -27,7 +27,7 @@
     $('storySceneTitle').textContent=title;$('storyCaption').textContent=caption;
     $('storyChapter').textContent=`Chapter ${index+1} of ${scenes.length}`;
    }
-   const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:39.17;
+   const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:39.52;
    const next=Math.min(100,Math.max(0,Math.floor(time/duration*100)));
    if(next!==percent){percent=next;$('storyProgressFill').style.width=next+'%';$('storyProgress').setAttribute('aria-valuenow',String(next));}
    stage.classList.toggle('is-playing',playing()&&!motion.matches);

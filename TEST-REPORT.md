@@ -1,3 +1,102 @@
+# Sugarplum Stars + Christmas tree narration — latest validation
+
+**Implemented locally; not migrated/deployed to production.**
+
+- Active names are now **Snowflake Sleighs** and **Sugarplum Stars**. The second
+  crew retains `crimson_cobras`, its route, players and progress. Purple/star
+  presentation replaces red/reindeer; the archived `violet_vultures` crew is not
+  reactivated. Additive `20261124_sugarplum_stars.sql` changes presentation only.
+- The real MP3 now says **“Return to the Christmas tree, name Santa’s missing
+  goblet, and save the Christmas celebration!”** using the approved storyteller
+  voice. The original recording through its first six chapters remains intact;
+  the new final sentence uses the same pitch-preserving 0.85 tempo. Duration is
+  approximately 39.5 seconds. Audio URL versioning avoids the old cached ending.
+- English/Arabic captions, transcript, storybook finale art, Act II caption,
+  return instructions and host guide now agree on the Christmas tree. Stop 1's
+  fountain venue/riddle and every existing 12-stop route remain unchanged.
+- Passed: **27** isolated SQL migration/history/rename checks; **32** two-crew
+  mobile browser checks; **590** content checks, **730** i18n checks and **29**
+  goblet checks; generated guide/locales and JavaScript syntax/whitespace checks.
+- The updated real MP3 passed all four 320/390px English/Arabic opening-story
+  browser cases, including native playback, caption sync, shared-start gate,
+  failed audio, autoplay denial, retries and late entry. Tree finale screenshot
+  inspected. All four Act II mobile/language cases passed. One animated screenshot
+  timed out under parallel browser load; the focused rerun passed with screenshot
+  animation disabled (game behavior unchanged).
+- Complete isolated hunt passed again: **2 crews / 3 fake players / 24 stops /
+  6 missions / 2 finishes / 35 memories**, exact scores **277 / 234** for
+  Snowflake Sleighs / Sugarplum Stars, no findings/page errors/unexpected alerts.
+  Actual updated narration and 20-second Act II wait completed naturally; existing
+  push/storage simulation limitations still apply (not a live network test).
+
+Apply Act II, two-team and Sugarplum rename migrations in that order after the
+existing prerequisites, before deploying clients. No live schema, settings,
+participants, scores or uploads were changed.
+
+---
+
+# Two active Christmas crews — previous validation
+
+**Implemented locally; not applied to Supabase or deployed to production.**
+
+Active crews: **Snowflake Sleighs** (`sapphire_scarabs`) and **Crimson Reindeer**
+(`crimson_cobras`). Both retain distinct 12-stop routes and a simultaneous start.
+The other three rows are archived, never deleted by this migration. Their players,
+progress, scores, finishes, proof URLs and archived album memories are retained.
+
+- `two-teams-database.cjs`: **21 checks** passed against isolated PostgreSQL:
+  idempotent migration, exactly two active/five retained crews, row preservation,
+  unchanged start, stale-phone write/join rejection, host roster reassignment,
+  archived readiness excluded from Act II launch, album opens after two finishes.
+- `two-teams-browser.cjs`: **32 checks** passed in 390px English/Arabic Chromium:
+  two-crew game/Join pickers, stale saved team recovery, archived scores/progress/
+  finishes excluded, old roster members visible for reassignment, main/compact
+  scoreboards and selector continuity. Every network request intercepted.
+- `act-two-database.cjs`: **31 checks** passed; `act-two-browser.cjs`: all four
+  320/390px English/Arabic cases passed with the two-crew fixture.
+- Opening story browser regression: all six 320/390/1440px English/Arabic cases
+  passed with two illustrated crews, real approved MP3, roster, shared start,
+  reload, retry and late-entry behavior.
+- Content/database regressions passed: Christmas **580**, i18n **728**, goblet
+  **29**, reset **39**, roster/prelude **42**, points/missions **46**, mixed proofs
+  **122**, broadcasts **46**, album **30**, difficulty **30**. The workshop's
+  team-count answer is now two, including Arabic numerals/aliases.
+- Complete two-crew hunt passed using actual page handlers and local PostgreSQL
+  triggers: **3 fake players, 24 stops, 6 missions, 2 finishes, 35 keepsakes**
+  (20 photos / 15 videos), exact final scores **277 / 234**, zero findings,
+  page errors or unexpected alerts. The 39-second opening and 20-second Act II
+  cinematic completed naturally. Already-open album unlocked automatically
+  after both crews finished, with all three archived database rows still present.
+  Push transport and storage were simulated, polling disabled: not a production
+  WebSocket timing or storage test.
+- Generated guide/locales match their sources; JavaScript syntax and diff
+  whitespace checks passed.
+
+Apply `20261124_act_two_intermission.sql` then `20261124_two_christmas_teams.sql`
+after existing prerequisites, before deploying these clients. See START-HERE.
+No production schema, settings, participants, scores or uploads were changed.
+
+---
+
+# Act I intermission + Act II cinematic — earlier five-crew validation
+
+Implemented on the current feature branch; **not deployed to production yet**.
+
+- Each crew waits after its six Act I stops are resolved; unfinished crews continue Act I.
+- An untimed break retains points, letters, uploads and retry state.
+- The host sees crew readiness and starts one shared Act II release for ready crews.
+- A full-screen, four-chapter, 20-second animated Christmas film leads into the existing workshop, then the final six clues. It uses captions (English/Arabic), not a new voice recording.
+- Server guards block workshop/Act II progress until the shared cinematic is completed. Host reconnect/manual retry works after the 20-second minimum. Reset invalidates stale completions; clock-only restarts preserve the phase.
+- Additive migration safely adopts current Act I-only hunts; hunts already at the workshop/Act II remain uninterrupted.
+
+Validation: **31 actual local SQL checks**, **four 320/390px English/Arabic browser cases** (including reduced motion, reload, late crews and realtime release), and **1,902 existing content/database checks** passed.
+
+The full five-crew hunt passed again with the final overlay implementation: 60 stops, 15 missions, 80 keepsakes, exact scores, zero page errors/unexpected alerts. The real opening audio and the real 20-second Act II wait both completed naturally; polling remained disabled for cross-client push checks. Transport/storage are simulated; this is not a production network-latency test. No live game data, settings or schema have been changed for this feature.
+
+A standalone visual preview is available through the workspace preview server. It uses the actual film module/CSS but no production database.
+
+---
+
 # Full-hunt and realtime fixes — verification report
 
 Session date: 2026-11-24  

@@ -71,14 +71,14 @@
 <header>
   <div style="font-size:32px">🤝🎄</div>
   <h1>Join a Christmas crew</h1>
-  <div class="sub">Christmas at Arkan · Santa’s Missing Goblet · Arkan Plaza · 5 teams</div>
+  <div class="sub">Christmas at Arkan · Santa’s Missing Goblet · Arkan Plaza · 2 teams</div>
 </header>
 
 <div id="banner" class="banner open">Loading roster…</div>
 <div id="huntBanner" class="banner open" style="display:none;cursor:pointer" onclick="enterGame()">🎄 The hunt is <b>LIVE</b> — tap to enter the game →</div>
 
 <div class="card">
-  <h2>🎄 The five Christmas crews <span style="font-weight:400;font-size:12px;color:#7a6a4f">(tap to see members · live)</span></h2>
+  <h2>🎄 The two Christmas crews <span style="font-weight:400;font-size:12px;color:#7a6a4f">(tap to see members · live)</span></h2>
   <div id="teams" class="grid"><div class="loading">Gathering the Christmas crews…</div></div>
   <div class="roster-note">Crews hold <b>10</b> explorers each. Full crews show in red.</div>
 </div>
@@ -146,7 +146,7 @@ async function loadAll(){
   if(p.error)errs.push('players: '+p.error.message);
   if(s.error)errs.push('settings: '+s.error.message);
   if(errs.length){showMsg('Could not load the roster — '+errs.join(' · '),'err');return;}
-  TEAMS=t.data||[];PLAYERS=p.data||[];
+  TEAMS=(t.data||[]).filter(t=>t.active!==false&&['sapphire_scarabs','crimson_cobras'].includes(t.id));PLAYERS=p.data||[];
   const sm={};(s.data||[]).forEach(r=>sm[r.key]=r.value);
   LOCKED=sm.roster_locked==='true';
   PINHASH=sm.host_pin_sha256||'';
@@ -160,7 +160,7 @@ function render(){
   // banner
   const b=byId('banner');
   if(LOCKED){b.className='banner locked';b.textContent='🔒 Roster is LOCKED — the host is finalizing teams. See you at the briefing!';}
-  else{b.className='banner open';b.textContent='✅ Roster is OPEN — '+PLAYERS.length+' explorer'+(PLAYERS.length===1?'':'s')+' so far. Pick your crew!';}
+  else{const count=PLAYERS.filter(p=>TEAMS.some(t=>t.id===p.team_id)).length;b.className='banner open';b.textContent='✅ Roster is OPEN — '+count+' explorer'+(count===1?'':'s')+' so far. Pick your crew!';}
 
   // team cards
   const g=byId('teams');g.innerHTML='';
@@ -208,7 +208,7 @@ function showMsg(text,kind){
 function maybeEnterHunt(auto){
   const b=byId('huntBanner');const phase=HUNT||(PRELUDE?.state==='narrating'?PRELUDE.id:'');
   if(!phase){b.style.display='none';return;}
-  const team=localStorage.getItem('ght_team');if(!team){b.style.display='none';return;}
+  const team=localStorage.getItem('ght_team');if(!team||!TEAMS.some(t=>t.id===team)){b.style.display='none';return;}
   b.textContent=HUNT?'🎄 The hunt is LIVE — tap to enter the game →':'🎙️ Opening story — tap to listen before the hunt →';
   b.style.display='block';
   if(auto&&!hostMode&&sessionStorage.getItem('ght_entry_phase')!==phase){
@@ -272,6 +272,7 @@ function renderHost(){
     <div class="prow">
       <span class="pname" translate="no" dir="auto">${escapeHtml(p.name)}</span>
       <select onchange="movePlayer('${p.id}',this.value)">
+        ${!TEAMS.some(t=>t.id===p.team_id)?'<option value="" selected disabled>Archived crew — choose a current crew</option>':''}
         ${TEAMS.map(t=>`<option value="${t.id}" ${p.team_id===t.id?'selected':''}>${t.name}</option>`).join('')}
       </select>
       <button class="del" onclick="removePlayer('${p.id}')">Remove</button>
@@ -310,6 +311,7 @@ byId('name').value=ArkanRoster.name();
 // live updates + polling fallback
 try{
   c.channel('roster')
+    .on('postgres_changes',{event:'*',schema:'public',table:'teams'},loadAll)
     .on('postgres_changes',{event:'*',schema:'public',table:'players'},loadAll)
     .on('postgres_changes',{event:'*',schema:'public',table:'settings'},loadAll)
     .subscribe();

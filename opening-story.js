@@ -31,7 +31,7 @@
   async function play(restart=false){
    if(!allowed()||state.broadcast||document.hidden||panel.hidden)return;
    const ticket=++request;$('storyPlay').disabled=true;
-   if(!audio.getAttribute('src'))audio.src='audio/christmas-opening-en.mp3';else if(audio.error)audio.load();
+   if(!audio.getAttribute('src'))audio.src='audio/christmas-opening-en.mp3?v=christmas-tree-1';else if(audio.error)audio.load();
    if(restart||audio.ended){try{audio.currentTime=0;}catch{}}
    message('Loading the opening story…');
    try{await audio.play();}
