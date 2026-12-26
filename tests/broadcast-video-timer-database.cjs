@@ -1,0 +1,67 @@
+// Local PostgreSQL only. No Supabase requests, no live timers or participants.
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {PGlite}=require('../.cache/node_modules/@electric-sql/pglite');
+(async()=>{const db=new PGlite();let n=0;
+ const sql=q=>db.exec(q),rows=async q=>(await db.query(q)).rows;
+ const eq=async(q,x)=>{assert.deepEqual(await rows(q),x);n++;};const no=async(q,re)=>{await assert.rejects(()=>sql(q),re);n++;};
+ try{
+ await sql('create role anon;create role authenticated;grant usage on schema public to anon,authenticated;');
+ const schema=fs.readFileSync('schema.sql','utf8');
+ for(const table of ['teams','players','settings','score_events','stops_progress','game_meta','finishes'])await sql(schema.match(new RegExp('create table if not exists public\\.'+table+' \\([\\s\\S]*?\\n\\);'))[0]);
+ for(const m of ['dare_chances_and_points','dare_difficulty_choices','host_broadcasts'])await sql(fs.readFileSync('migrations/20261124_'+m+'.sql','utf8'));
+ await sql("alter table teams add active boolean not null default true;insert into teams(id,name) values('a','A'),('b','B');insert into teams(id,name,active) values('old','Archived',false);insert into game_meta(team_id) select id from teams;insert into settings values('hunt_started_at','2026-11-24T00:00:00Z');create publication supabase_realtime;");
+ const draft=async(extra='')=>(await rows(`insert into host_broadcasts(title,instructions,video_url,points,duration_seconds${extra?',timer_after_video':''}) values('Santa','A safe team pose','https://media.test/host.webm',17,60${extra?','+extra:''}) returning id`))[0].id;
+ const oldDraft=await draft();
+ const legacy=await draft();await sql(`select start_host_broadcast('${legacy}')`);
+ const before=await rows(`select * from host_broadcasts where id='${legacy}'`);
+ const m=fs.readFileSync('migrations/20261124_broadcast_video_timer.sql','utf8');await sql(m);await sql(m);n++;
+ await eq(`select timer_after_video from host_broadcasts where id='${oldDraft}'`,[{timer_after_video:true}]);
+ await eq(`select timer_after_video,deadline_at is not null timed from host_broadcasts where id='${legacy}'`,[{timer_after_video:false,timed:true}]);
+ assert.equal((await rows(`select started_at from host_broadcasts where id='${legacy}'`))[0].started_at.getTime(),before[0].started_at.getTime());n++;
+ await sql(`select end_host_broadcast('${legacy}')`);
+ const id=await draft();await sql(`select start_host_broadcast('${id}')`);
+ await eq(`select timer_after_video,deadline_at from host_broadcasts where id='${id}'`,[{timer_after_video:true,deadline_at:null}]);
+ const submit=t=>`insert into broadcast_responses(broadcast_id,team_id,media_url,media_type) values('${id}','${t}','https://media.test/proof.jpg','image')`;
+ await no(submit('a'),/Finish the video/);
+ await no(`insert into broadcast_responses(broadcast_id,team_id,host_status) values('${id}','a','declined')`,/Submit proof/);
+ await no(`select complete_broadcast_video('${id}','old')`,/current crew/);
+ await sql(`select complete_broadcast_video('${id}','a')`);
+ await eq(`select extract(epoch from deadline_at-video_finished_at)::int seconds from broadcast_views where broadcast_id='${id}' and team_id='a'`,[{seconds:60}]);
+ const first=await rows(`select * from broadcast_views where broadcast_id='${id}' and team_id='a'`);
+ await sql(`select complete_broadcast_video('${id}','a')`);await eq(`select * from broadcast_views where broadcast_id='${id}' and team_id='a'`,first);
+ await eq(`select count(*)::int n from broadcast_views where team_id='b'`,[{n:0}]);
+ await no(submit('b'),/Finish the video/);
+ await no(`update host_broadcasts set timer_after_video=false where id='${id}'`,/fixed/);
+ await sql(submit('a'));
+ await sql(`update broadcast_responses set host_status='denied',host_comment='Show everyone' where broadcast_id='${id}' and team_id='a'`);
+ await no(`update broadcast_responses set host_status='declined' where broadcast_id='${id}' and team_id='a'`,/waiting|closed/);
+ await sql(`update broadcast_responses set host_status='pending' where broadcast_id='${id}' and team_id='a'`);
+ // Simulate time only in this private fixture. The global pause must NOT expire.
+ await sql(`update broadcast_views set deadline_at=clock_timestamp()-interval '1 second' where broadcast_id='${id}' and team_id='a'`);
+ await eq(`select broadcast_is_open(b) opened from host_broadcasts b where id='${id}'`,[{opened:true}]);
+ await no('select require_unpaused_hunt()',/Broadcast is active/);
+ await sql(`update broadcast_responses set host_status='approved' where broadcast_id='${id}' and team_id='a'`);
+ await eq(`select count(*)::int n,sum(points)::int points from score_events where broadcast_id='${id}'`,[{n:1,points:17}]);
+ await no(`update broadcast_responses set host_status='approved' where broadcast_id='${id}' and team_id='a'`,/closed/);
+ // Another crew finishing later gets its own full minute, even after A expired.
+ await sql(`select complete_broadcast_video('${id}','b')`);
+ await eq(`select deadline_at>clock_timestamp() fresh from broadcast_views where broadcast_id='${id}' and team_id='b'`,[{fresh:true}]);
+ await sql(submit('b'));await sql(`update broadcast_responses set host_status='denied',host_comment='Retry' where team_id='b'`);
+ await sql(`update broadcast_views set deadline_at=clock_timestamp()-interval '1 second' where team_id='b'`);
+ await no(`update broadcast_responses set host_status='pending' where team_id='b'`,/Finish the video/);
+ await eq("select jsonb_array_length(read_broadcast_state()->'views') n",[{n:2}]);
+ await eq("select count(*)::int n from pg_publication_tables where pubname='supabase_realtime' and tablename='broadcast_views'",[{n:1}]);
+ await sql('set role anon');await no(`update broadcast_views set deadline_at=clock_timestamp()+interval '1 hour'`,/permission denied/);await sql('reset role');
+ const saved=await rows('select * from broadcast_views order by team_id');await sql(m);await eq('select * from broadcast_views order by team_id',saved);
+ await sql(`select end_host_broadcast('${id}')`);await eq(`select broadcast_is_open(b) opened from host_broadcasts b where id='${id}'`,[{opened:false}]);
+ await sql('select require_unpaused_hunt()');n++;
+ await no(`select complete_broadcast_video('${id}','a')`,/ended/);
+ const unlimited=await draft();await sql(`update host_broadcasts set duration_seconds=null where id='${unlimited}';select start_host_broadcast('${unlimited}');select complete_broadcast_video('${unlimited}','a')`);
+ await eq(`select deadline_at from broadcast_views where broadcast_id='${unlimited}'`,[{deadline_at:null}]);
+ await sql(`insert into broadcast_responses(broadcast_id,team_id,media_url,media_type) values('${unlimited}','a','https://media.test/proof.jpg','image');select end_host_broadcast('${unlimited}')`);
+ n++;
+ await sql('delete from host_broadcasts');await eq('select count(*)::int n from broadcast_views',[{n:0}]);
+ assert.ok(schema.includes(m));n++;
+ console.log(`PASS ${n} broadcast video-timer SQL checks: post-video per-crew timers, no decline, idempotent replay, late crews, server deadline, persistent pause, legacy/history preservation, permissions, scoring and reset.`);
+ }finally{await db.close();}
+})().catch(e=>{console.error(e);process.exit(1)});

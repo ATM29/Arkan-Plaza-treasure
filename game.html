@@ -261,96 +261,271 @@ const LETTERS='GOLDENGOBLET'.split('');
 const puzzleSlot=n=>TRAIL.indexOf(n)+1;
 
 const STOPS=[
-{n:1,loc:'The Grand Fountain & Main Courtyard',letter:'G',tier:1,
- riddle:"Santa's sleigh has lost its way,\nwhere Arkan gathers night and day.\nFind the courtyard's splashing heart —\nwhere dancing water gives this quest its start.",
- dare:"Make a team Christmas-card photo at the fountain: form a star with your hands. Stay on dry public ground.",
- bonus:"★ Give your imaginary sleigh a ridiculous name and whisper it together. (+1)",
- ans:['fountain','grand fountain','main fountain','courtyard','main courtyard']},
-{n:2,loc:'Ladurée — French Patisserie',letter:'O',tier:1,
- riddle:"Christmas jewels in pastel rows,\na little French delight that glows.\nTwo crisp shells with cream between —\nwhich Paris-born patisserie serves this scene?",
- dare:"Pose with imaginary macarons as Christmas baubles — no touching the shop display.",
- bonus:"★ Say Merry Christmas in French: Joyeux Noël! (+1)",
- ans:['laduree','macaron','patisserie','french pastry']},
-{n:3,loc:'Stavolta — Arkan Plaza',letter:'',tier:1,
- riddle:"Santa’s next stop hides in plain sight,\neight letters on a sign spell it right.\nIt starts with ST and ends in OLTA —\nname this Arkan stop for Santa!",
- dare:"Become a frozen snowman team for 10 seconds, holding imaginary Christmas lanterns.",
- bonus:"★ Invent a ridiculous Christmas snowman name and introduce it to camera. (+1)",
- ans:['stavolta']},
-{n:4,loc:'Cima Arkan — The Cinema',letter:'L',tier:1,
- riddle:"An elf wants Christmas on the screen,\nwith popcorn for a festive scene.\nFind Arkan's cinema, Cima by name —\nthe silver screen is part of our game.",
- dare:"Make a Christmas-movie poster pose outside the cinema. One teammate narrates the trailer quietly.",
- bonus:"★ Give your imaginary Christmas movie a title. (+1)",
- ans:['cima','cima arkan','cinema','premiere','premiere cinemas']},
-{n:5,loc:'Garnell — Sushi & Poke',letter:'D',tier:1,
- riddle:"No Christmas pudding on this plate,\nwith sushi rolls the elves celebrate.\nFind the sushi-and-poke place to eat —\nits name begins with G: a fishy festive treat.",
- dare:"Form an imaginary Christmas sushi platter: everyone poses as a different festive roll.",
- bonus:"★ Name your festive sushi roll. (+1)",
- ans:['garnell','sushi','poke']},
-{n:6,loc:'McDonald\'s — The Golden Arches',letter:'',tier:1,
- riddle:"Two golden arches, not reindeer horns,\na yellow M this stop adorns.\nSanta wants fries before his flight —\nwhich famous burger stop is right?",
- dare:"Make reindeer antlers with your hands beneath the golden arches — photograph from a safe public spot.",
- bonus:"★ Deliver a very quiet Ho ho ho in a movie-trailer voice. (+1)",
- ans:['mcdonald','golden arches','mac']},
-{n:7,loc:'Coco — The Everything Menu',letter:'',tier:1,
- riddle:"Cocoa keeps the elves all merry,\nbut drop one letter — don't get wary.\nPizza, pasta, steak here too —\nwhich four-letter restaurant calls to you?",
- dare:"Mime a Christmas dinner: each teammate holds a different imaginary dish from the menu.",
- bonus:"★ Describe the most extravagant pretend order for Santa. (+2)",
- ans:['coco','coco restaurant']},
-{n:8,loc:'Crowne Plaza West Cairo Arkan — IHG Hotel',letter:'E',tier:1,
- riddle:"Santa needs a room tonight,\na royal crown will point you right.\nFind the IHG hotel that bears\nArkan's plaza name and welcomes travelers there.",
- dare:"Pose as Santa checking in with a suitcase of gifts, outside the hotel. Keep voices low and entrances clear.",
- bonus:"★ Give a 10-second Christmas guest-of-honor speech. (+2)",
- ans:['crowne plaza','crowne','ihg','west cairo','crowne plaza arkan']},
-{n:9,loc:"Starbucks — Arkan Plaza",letter:'N',tier:1,
- riddle:"Santa needs a Christmas brew,\na green round sign will guide your crew.\nA siren watches from this coffee mark —\nwhich famous café lights our festive spark?",
- dare:"Pose as Santa and the elves toasting imaginary Christmas coffees outside the Arkan branch. Keep the entrance clear; no purchase needed.",
- bonus:"★ Invent a Christmas coffee name for your whole crew. (+1)",
- ans:["starbucks", "star bucks"]},
-{n:10,loc:"Gourmet Egypt — Arkan Plaza",letter:'',tier:1,
- riddle:"The elves need treats for Christmas night,\nwith pantry shelves and food delights.\nA hamper-ready food-store name,\nGourmet Egypt is this festive stop in our game.",
- dare:"Outside the Arkan Gourmet store, mime packing a Christmas hamper: each teammate adds one imaginary treat. No entering or handling products required.",
- bonus:"★ Name three imaginary Christmas hamper treats in five seconds. (+1)",
- ans:["gourmet egypt", "gourmet", "gourmet food stores"]},
-{n:11,loc:'Coffee Berry',letter:'',tier:1,
- riddle:"Christmas wrapping needs a brew,\na coffee bean will pull you through.\nPair coffee with a little berry —\nwhich café keeps the helpers merry?",
- dare:"Toast the wrapping crew with invisible mugs of Christmas coffee.",
- bonus:"★ Each member invents a festive coffee order. (+1)",
- ans:['coffee berry','coffeeberry']},
-{n:12,loc:'Willow\'s — All-Day Breakfast',letter:'',tier:1,
- riddle:"Christmas morning, syrup bright,\npancakes make the season right.\nA breakfast name like a bending tree —\nwhich all-day spot could this one be?",
- dare:"Stage Christmas breakfast: mime passing an invisible pancake stack around the team.",
- bonus:"★ Describe the perfect Christmas breakfast in five words. (+1)",
- ans:['willows','willow','breakfast']},
-{n:13,loc:'Gigi\'s — Burger Legend',letter:'G',tier:2,
- riddle:"Santa's burger wish is clear,\na short repeated name is near.\nG followed by i, then do it twice —\nwhich burger legend would taste so nice?",
- dare:"CHRISTMAS CHEER — Reindeer Roll Call: everyone makes hand-antlers and a different reindeer expression. Photo.",
- bonus:"★ Give your team's signature Christmas burger a name. (+2)",
- ans:['gigis','gigi','gigi burger']},
-{n:14,loc:'Al Beiruti — Lebanese Resto-Café',letter:'O',tier:2,
- riddle:"From Beirut comes a mezze spread,\nChristmas greetings warmly said.\nAl begins this Lebanese name —\nfind the resto-café to keep the flame.",
- dare:"CHRISTMAS CHEER — Human Christmas Tree: stand in a tree-shaped group, with one hand-star at the top. No climbing or lifting.",
- bonus:"★ Share a Christmas wish with the camera. (+2)",
- ans:['al beiruti','beiruti','lebanese','beirut']},
-{n:15,loc:"Specialty Būn — Market Street, Arkan New Extension",letter:'B',tier:2,
- riddle:"Christmas helpers need a brew,\non Market Street a bean will do.\nSpecialty comes before Būn —\nfind the coffee shop beneath our festive moon.",
- dare:"CHRISTMAS CHEER — Gift-Wrapping Crew: outside the Market Street shop, mime wrapping an enormous invisible present together, standing clear of walkways. Use the street shop, not the cinema coffee counter.",
- bonus:"★ Invent Santa's secret coffee order. (+2)",
- ans:["specialty bun", "speciality bun", "specialtybun"]},
-{n:16,loc:'Caracas — Lebanese',letter:'L',tier:2,
- riddle:"A Lebanese table, warm and grand,\nmezze brings our Christmas band.\nIts name recalls a distant city —\nfind Caracas, festive, bright and pretty.",
- dare:"CHRISTMAS CHEER — Christmas Cracker: pairs mime gently pulling imaginary crackers, then pose wearing imaginary paper crowns.",
- bonus:"★ Tell the camera a very silly Christmas-cracker joke. (+2)",
- ans:['caracas','villa caracas','lebanese']},
-{n:17,loc:'Miss Li Lee\'s — Asian Kitchen',letter:'E',tier:2,
- riddle:"Christmas noodles, dumplings too,\nan Asian kitchen waits for you.\nA Miss, a Li, a Lee in line —\nwhich rooftop name completes the sign?",
- dare:"CHRISTMAS CHEER — Elf Orchestra: mime playing tiny instruments for a Christmas concert. Stay in permitted public areas; no rooftop access needed.",
- bonus:"★ Give a 10-second review of Santa's imaginary dumpling feast. (+2)",
- ans:['miss li lees','miss li lee','lees','asian','chinese']},
-{n:18,loc:'Koffee Kulture — Coffee & Breakfast',letter:'T',tier:2,
- riddle:"Christmas breakfast, a warming brew,\nspell coffee with a K for this clue.\nKulture follows: find the name,\nand keep Christmas cheer within the game.",
- dare:"CHRISTMAS CHEER — Sleigh Send-Off: pose as a stationary sleigh crew with one imaginary driver and waving helpers.",
- bonus:"★ Say GOLDEN GOBLET together in your best Santa voices. (+2)",
- ans:['koffee kulture','kulture','koffee','coffee kulture']}
+  {
+    "n": 1,
+    "loc": "The Grand Fountain & Main Courtyard",
+    "letter": "G",
+    "tier": 1,
+    "riddle": "Santa's crowd gathers without booking a seat,\nfor applause with no hands and a repeating beat.\nThe floor stays still while the performers rise —\nfind Arkan's open-air rhythm, not a shop that buys.",
+    "dare": "Make a team Christmas-card photo at the fountain: form a star with your hands. Stay on dry public ground.",
+    "bonus": "★ Give your imaginary sleigh a ridiculous name and whisper it together. (+1)",
+    "ans": [
+      "fountain",
+      "grand fountain",
+      "main fountain",
+      "main courtyard",
+      "grand fountain and main courtyard"
+    ],
+    "hint": "Listen for a repeating sound in a shared outdoor space, not music from a shop."
+  },
+  {
+    "n": 2,
+    "loc": "Ladurée — French Patisserie",
+    "letter": "O",
+    "tier": 1,
+    "riddle": "Tiny treasures arrive as matching pairs,\nin colours an elf might choose for wares.\nThe jewels are not worn; the accent is French —\nread the maker's name, not the treat on the bench.",
+    "dare": "Pose with imaginary macarons as Christmas baubles — no touching the shop display.",
+    "bonus": "★ Say Merry Christmas in French: Joyeux Noël! (+1)",
+    "ans": [
+      "laduree",
+      "laduree arkan"
+    ],
+    "hint": "Think of a Parisian pastry house, then check the actual name on its frontage."
+  },
+  {
+    "n": 3,
+    "loc": "Stavolta — Arkan Plaza",
+    "letter": "",
+    "tier": 1,
+    "riddle": "Santa’s next stop hides in plain sight,\neight letters on a sign spell it right.\nIt starts with ST and ends in OLTA —\nname this Arkan stop for Santa!",
+    "dare": "Become a frozen snowman team for 10 seconds, holding imaginary Christmas lanterns.",
+    "bonus": "★ Invent a ridiculous Christmas snowman name and introduce it to camera. (+1)",
+    "ans": [
+      "stavolta"
+    ]
+  },
+  {
+    "n": 4,
+    "loc": "Cima Arkan — The Cinema",
+    "letter": "L",
+    "tier": 1,
+    "riddle": "An elf borrows a stranger's life for a while,\nsharing their tears, their fear and their smile.\nWhen daylight returns, the journey is done —\nfind the house of moving stories; no ticket needed for this one.",
+    "dare": "Make a Christmas-movie poster pose outside the cinema. One teammate narrates the trailer quietly.",
+    "bonus": "★ Give your imaginary Christmas movie a title. (+1)",
+    "ans": [
+      "cima",
+      "cima arkan",
+      "premiere",
+      "premiere cinemas"
+    ],
+    "hint": "The stories here move; you watch them rather than read them. Find the venue name outside."
+  },
+  {
+    "n": 5,
+    "loc": "Garnell — Sushi & Poke",
+    "letter": "D",
+    "tier": 1,
+    "riddle": "A coast meets a field in a small rolled round;\nsometimes the same meeting sits in a mound.\nSanta has no map of this edible art —\nfind its maker's sign before you play your part.",
+    "dare": "Form an imaginary Christmas sushi platter: everyone poses as a different festive roll.",
+    "bonus": "★ Name your festive sushi roll. (+1)",
+    "ans": [
+      "garnell",
+      "garnell sushi",
+      "garnell sushi and poke"
+    ],
+    "hint": "Think rice with seafood, arranged as rolls or bowls. Name the restaurant, not the cuisine."
+  },
+  {
+    "n": 6,
+    "loc": "McDonald's — The Golden Arches",
+    "letter": "",
+    "tier": 1,
+    "riddle": "Two golden arches, not reindeer horns,\na yellow M this stop adorns.\nSanta wants fries before his flight —\nwhich famous burger stop is right?",
+    "dare": "Make reindeer antlers with your hands beneath the golden arches — photograph from a safe public spot.",
+    "bonus": "★ Deliver a very quiet Ho ho ho in a movie-trailer voice. (+1)",
+    "ans": [
+      "mcdonald",
+      "golden arches",
+      "mac"
+    ]
+  },
+  {
+    "n": 7,
+    "loc": "Coco — The Everything Menu",
+    "letter": "",
+    "tier": 1,
+    "riddle": "Cocoa keeps the elves all merry,\nbut drop one letter — don't get wary.\nPizza, pasta, steak here too —\nwhich four-letter restaurant calls to you?",
+    "dare": "Mime a Christmas dinner: each teammate holds a different imaginary dish from the menu.",
+    "bonus": "★ Describe the most extravagant pretend order for Santa. (+2)",
+    "ans": [
+      "coco",
+      "coco restaurant"
+    ]
+  },
+  {
+    "n": 8,
+    "loc": "Crowne Plaza West Cairo Arkan — IHG Hotel",
+    "letter": "E",
+    "tier": 1,
+    "riddle": "A ruler's headwear has rented a room,\nfor Santa, with one extra letter in its plume.\nGuests bring their cases, not cases to plead —\nwhich name over Arkan gives travellers what they need?",
+    "dare": "Pose as Santa checking in with a suitcase of gifts, outside the hotel. Keep voices low and entrances clear.",
+    "bonus": "★ Give a 10-second Christmas guest-of-honor speech. (+2)",
+    "ans": [
+      "crowne plaza",
+      "crowne plaza arkan",
+      "crowne plaza west cairo arkan",
+      "crowne plaza west cairo"
+    ],
+    "hint": "Look for a hotel brand with a deliberately unusual spelling of a royal object."
+  },
+  {
+    "n": 9,
+    "loc": "Starbucks — Arkan Plaza",
+    "letter": "N",
+    "tier": 1,
+    "riddle": "Take a light too distant to warm your hands;\nadd woodland gentlemen travelling in bands.\nTogether they promise a pause and a cup —\nfind the sign before you wake the elves up.",
+    "dare": "Pose as Santa and the elves toasting imaginary Christmas coffees outside the Arkan branch. Keep the entrance clear; no purchase needed.",
+    "bonus": "★ Invent a Christmas coffee name for your whole crew. (+1)",
+    "ans": [
+      "starbucks",
+      "star bucks",
+      "starbucks arkan"
+    ],
+    "hint": "Join something that twinkles overhead with the plural word for a male deer."
+  },
+  {
+    "n": 10,
+    "loc": "Gourmet Egypt — Arkan Plaza",
+    "letter": "",
+    "tier": 1,
+    "riddle": "The elves need treats for Christmas night,\nwith pantry shelves and food delights.\nA hamper-ready food-store name,\nGourmet Egypt is this festive stop in our game.",
+    "dare": "Outside the Arkan Gourmet store, mime packing a Christmas hamper: each teammate adds one imaginary treat. No entering or handling products required.",
+    "bonus": "★ Name three imaginary Christmas hamper treats in five seconds. (+1)",
+    "ans": [
+      "gourmet egypt",
+      "gourmet",
+      "gourmet food stores"
+    ]
+  },
+  {
+    "n": 11,
+    "loc": "Coffee Berry",
+    "letter": "",
+    "tier": 1,
+    "riddle": "Christmas wrapping needs a brew,\na coffee bean will pull you through.\nPair coffee with a little berry —\nwhich café keeps the helpers merry?",
+    "dare": "Toast the wrapping crew with invisible mugs of Christmas coffee.",
+    "bonus": "★ Each member invents a festive coffee order. (+1)",
+    "ans": [
+      "coffee berry",
+      "coffeeberry"
+    ]
+  },
+  {
+    "n": 12,
+    "loc": "Willow's — All-Day Breakfast",
+    "letter": "",
+    "tier": 1,
+    "riddle": "Christmas morning, syrup bright,\npancakes make the season right.\nA breakfast name like a bending tree —\nwhich all-day spot could this one be?",
+    "dare": "Stage Christmas breakfast: mime passing an invisible pancake stack around the team.",
+    "bonus": "★ Describe the perfect Christmas breakfast in five words. (+1)",
+    "ans": [
+      "willows",
+      "willow",
+      "breakfast"
+    ]
+  },
+  {
+    "n": 13,
+    "loc": "Gigi's — Burger Legend",
+    "letter": "G",
+    "tier": 2,
+    "riddle": "An elf's tiny name calls back its own sound;\ntwo matching halves are what must be found.\nAnother pair of halves can hold your dinner —\nread the whole sign to find this winner.",
+    "dare": "CHRISTMAS CHEER — Reindeer Roll Call: everyone makes hand-antlers and a different reindeer expression. Photo.",
+    "bonus": "★ Give your team's signature Christmas burger a name. (+2)",
+    "ans": [
+      "gigi",
+      "gigis",
+      "gigi s",
+      "gigi burger"
+    ],
+    "hint": "Look for a short repeated name associated with burgers; name the business, not the meal."
+  },
+  {
+    "n": 14,
+    "loc": "Al Beiruti — Lebanese Resto-Café",
+    "letter": "O",
+    "tier": 2,
+    "riddle": "Not Santa's city, but someone from there;\na cedar on a flag gives a clue to where.\nShared little plates may confirm what you see —\nwhich resident's name could this welcome be?",
+    "dare": "CHRISTMAS CHEER — Human Christmas Tree: stand in a tree-shaped group, with one hand-star at the top. No climbing or lifting.",
+    "bonus": "★ Share a Christmas wish with the camera. (+2)",
+    "ans": [
+      "al beiruti",
+      "beiruti",
+      "albeiruti"
+    ],
+    "hint": "Think of the word for someone from Lebanon's coastal capital, then inspect the restaurant signs."
+  },
+  {
+    "n": 15,
+    "loc": "Specialty Būn — Market Street, Arkan New Extension",
+    "letter": "B",
+    "tier": 2,
+    "riddle": "The elves seek a cup, not a loaf from a tray;\na two-part name likes to lead them astray.\nChoose the street where buying and selling meet —\nnot the little counter where filmgoers eat.",
+    "dare": "CHRISTMAS CHEER — Gift-Wrapping Crew: outside the Market Street shop, mime wrapping an enormous invisible present together, standing clear of walkways. Use the street shop, not the cinema coffee counter.",
+    "bonus": "★ Invent Santa's secret coffee order. (+2)",
+    "ans": [
+      "specialty bun",
+      "speciality bun",
+      "specialtybun",
+      "specialty bun market street"
+    ],
+    "hint": "Look for the specialist coffee shop on Market Street in the New Extension, not its cinema counter."
+  },
+  {
+    "n": 16,
+    "loc": "Granita — Arkan Plaza",
+    "letter": "L",
+    "tier": 2,
+    "riddle": "Santa mistakes me for stone, yet my name suggests ice,\nborrowed from a summer where Sicily is nice.\nA cafe has carried that cool word here —\nfind it in Arkan, with no purchase or gear.",
+    "dare": "CHRISTMAS CHEER — Christmas Cracker: pairs mime gently pulling imaginary crackers, then pose wearing imaginary paper crowns.",
+    "bonus": "★ Tell the camera a very silly Christmas-cracker joke. (+2)",
+    "ans": [
+      "granita",
+      "granita cairo",
+      "granita arkan"
+    ],
+    "hint": "Think of an Italian frozen crystal dessert; the cafe uses the dessert's name."
+  },
+  {
+    "n": 17,
+    "loc": "Miss Li Lee's — Asian Kitchen",
+    "letter": "E",
+    "tier": 2,
+    "riddle": "A festive introduction, then names in a rhyme;\nthe east sends flavours to fill in the time.\nA public sign is all you need to see —\nno climbing for this answer, wherever dinner may be.",
+    "dare": "CHRISTMAS CHEER — Elf Orchestra: mime playing tiny instruments for a Christmas concert. Stay in permitted public areas; no rooftop access needed.",
+    "bonus": "★ Give a 10-second review of Santa's imaginary dumpling feast. (+2)",
+    "ans": [
+      "miss li lees",
+      "miss li lee",
+      "miss li lee s"
+    ],
+    "hint": "Use a permitted hotel directory to find the Asian kitchen with a three-part personal name."
+  },
+  {
+    "n": 18,
+    "loc": "Koffee Kulture — Coffee & Breakfast",
+    "letter": "T",
+    "tier": 2,
+    "riddle": "One word fills Santa's cup; the next is how we live.\nBoth wear borrowed initials, a spelling twist to give.\nNot every place with beans can make this claim —\nfind both words together and enter the whole name.",
+    "dare": "CHRISTMAS CHEER — Sleigh Send-Off: pose as a stationary sleigh crew with one imaginary driver and waving helpers.",
+    "bonus": "★ Say GOLDEN GOBLET together in your best Santa voices. (+2)",
+    "ans": [
+      "koffee kulture",
+      "coffee kulture",
+      "koffeekulture"
+    ],
+    "hint": "Think of a drink and a society's shared habits; their opening letters have been playfully changed."
+  }
 ];
 
 const ACTIVE_STOPS=TRAIL.map(n=>STOPS[n-1]);
@@ -1719,6 +1894,7 @@ function norm(s){return String(s||'').toLowerCase().normalize('NFD')
   .replace(/[٠-٩۰-۹]/g,d=>String((d.charCodeAt(0)-(d<='٩'?0x660:0x6f0))))
   .replace(/[^a-z0-9\u0621-\u063a\u0641-\u064a\s]/g,' ').replace(/\s+/g,' ').trim().replace(/^the /,'');}
 function arabicAnswers(){return typeof ArkanLocales==='undefined'?{}:ArkanLocales.answers;}
+function matchesVenue(n,answer){const compact=norm(answer).replace(/\s/g,'');return !!compact&&STOPS[n-1].ans.some(a=>norm(a).replace(/\s/g,'')===compact)||matchesArabicVenue(n,norm(answer));}
 function matchesArabicVenue(n,answer){return !!answer&&(arabicAnswers().venues?.[n-1]||[]).some(a=>norm(a)===answer);}
 function matchesArabicQuestion(q,answer){return !!answer&&(arabicAnswers().questions?.[q]||[]).some(a=>norm(a)===answer);}
 function matchesFinale(answer){return answer===FINAL_WORDS||!!answer&&(arabicAnswers().finale||[]).some(a=>norm(a)===answer);}
@@ -1789,7 +1965,7 @@ async function loadAll(){
   S.progress=(pr.data||[]).filter(p=>S.teams.some(t=>t.id===p.team_id));S.meta=(m.data||[]).find(x=>x.team_id===S.team)||null;
   S.events=(e.data||[]).filter(e=>S.teams.some(t=>t.id===e.team_id));S.settings={};(s.data||[]).forEach(r=>S.settings[r.key]=r.value);
   S.finishes=(f.data||[]).filter(f=>S.teams.some(t=>t.id===f.team_id));S.missions=(missions.data||[]).filter(m=>S.teams.some(t=>t.id===m.team_id));
-  S.broadcasts=(bc.data.broadcasts||[]).filter(b=>MODE==='host'||b.state!=='draft');S.broadcastResponses=bc.data.responses||[];
+  S.broadcasts=(bc.data.broadcasts||[]).filter(b=>MODE==='host'||b.state!=='draft');S.broadcastResponses=bc.data.responses||[];S.broadcastViews=bc.data.views||[];
   S.serverOffset=Date.parse(bc.data.server_now)-Date.now();if(!Number.isFinite(S.serverOffset))S.serverOffset=0;
   S._loaded=true;
   const entryPhase=S.settings.hunt_started_at||openingPrelude()?.id;
@@ -1798,7 +1974,7 @@ async function loadAll(){
   restoreWorkshopRuntime();
   if(S.team&&!S.settings.hunt_started_at){localStorage.removeItem('ght_broadcast_pause_draft_'+S.team);S.pausedInputs=null;}
   if(S.team&&S.settings.hunt_started_at&&!S.pausedInputs&&MODE!=='host'){try{const draft=JSON.parse(localStorage.getItem('ght_broadcast_pause_draft_'+S.team)||'null');if(draft&&draft.team===S.team){S.pausedInputs=draft;if(['play','letters','board','missions','broadcasts'].includes(draft.tab))S.tab=draft.tab;S.missionPick=draft.missionPick||null;}}catch(e){}}
-  const sig=JSON.stringify([S.progress,S.events,S.settings,S.finishes,S.meta,S.players,S.teams,S.missions,S.broadcasts,S.broadcastResponses]);
+  const sig=JSON.stringify([S.progress,S.events,S.settings,S.finishes,S.meta,S.players,S.teams,S.missions,S.broadcasts,S.broadcastResponses,S.broadcastViews]);
   if(sig!==lastData){lastData=sig;render();}
   syncBroadcastOverlay();syncOpeningStory();
   if(feedbackBaseline&&MODE!=='host'&&!S.hostMode){
@@ -2034,7 +2210,7 @@ async function submitAnswer(n){
   if(!normalPlayAllowed())return;
   const st=STOPS[n-1];const raw=$('ansIn').value;const na=norm(raw);
   if(!na){pmsg('Type an answer first — the mischievous elf is watching.','err');return;}
-  const ok=st.ans.some(a=>{const x=norm(a);return x&&((na.length>=4&&x.includes(na))||(x.length>=4&&na.includes(x)));})||matchesArabicVenue(n,na);
+  const ok=matchesVenue(n,na);
   const pr=S.progress.find(p=>p.team_id===S.team&&p.stop_number===n);
   if(!ok){
     S.wrongN++;
@@ -2090,6 +2266,7 @@ function renderDare(st){
     <div style="display:flex;align-items:center;gap:10px"><span class="stopnum">${routePosition(st.n)}</span>
     <b style="font-size:14px;color:#5a4a32">${esc(routeLabel(st.n))}<br/>${esc(st.loc)}</b></div>
     <h2>Choose your dare · photo poses or video performances</h2>
+    <p class="msg show info" data-venue-rule><b>Do this dare at the venue where you found this letter.</b> Show the venue sign or recognizable frontage in your proof. Stay in a safe public spot; ask the host if access is blocked.</p>
     <p class="tiny">One scored dare per stop—not all three added together. Your choice locks on the first submitted proof and stays locked through both retries. Before submitting, you may change your choice; this clears the captured proof.</p>
     ${locked?`<p class="tiny"><b>🔒 Dare locked: ${esc(DARE_LEVELS[level-1])}</b> · same challenge for all remaining attempts.</p>`:(DARE_OPTIONS[st.n]||ARCHIVE_DARE_OPTIONS[st.n]).map(d=>`<details class="card" ${level===d.level?'open':''}><summary>${esc(DARE_LEVELS[d.level-1])} · +${darePoints(st,d.level)} points${level===d.level?' · SELECTED':''}</summary>${dareChecklist(st,null,d.level)}<button class="btn ${level===d.level?'main':'ghost'}" onclick="chooseDare(${st.n},${d.level})">${level===d.level?'✓ Selected':'Choose '+esc(DARE_LEVELS[d.level-1])}</button></details>`).join('')}
     ${level?dareChecklist(st,pr,level):'<p class="tiny"><b>Choose a difficulty above to enable photo or video capture.</b></p>'}
@@ -2238,7 +2415,7 @@ function renderDoneCard(st,n){
 async function useHint(n){
   if(!normalPlayAllowed())return;
   const st=STOPS[n-1];S.hintStop=n;const canon=norm(st.ans[0]).replace(/\s/g,'');
-  const clue=`❄️ Clue: starts with "${canon[0].toUpperCase()}" · ${canon.length} letters`;
+  const clue=st.hint?'❄️ '+st.hint:`❄️ Clue: starts with "${canon[0].toUpperCase()}" · ${canon.length} letters`;
   if(S.meta&&S.meta.free_hints_left>0){
     await c.from('game_meta').update({free_hints_left:S.meta.free_hints_left-1,updated_at:new Date().toISOString()})
       .eq('team_id',S.team);
@@ -2611,7 +2788,7 @@ function renderHost(){
     <h2>📸 Christmas memory album</h2>
     <p class="tiny">Submitted photos, videos and retries are saved automatically. Albums stay available after a reset.</p>
     <a class="btn gold" href="album.html?host=1">🎁 Preview or publish the Christmas album</a>
-    <h2>📸 Christmas dare proof review</h2>
+    <h2>📸 Christmas dare proof review</h2><p class="tiny"><b>Check that new dare proof shows the matching venue sign or frontage.</b> Agree a safe equivalent if the public frontage is inaccessible.</p>
     <p class="tiny">Each stop offers Cheeky / Ridiculous / Absolutely Shameless: +5/+10/+15 in Act I; +8/+13/+18 in Act II. One choice locks on first submission; original attempt + two retries. Third rejection closes only that dare, earns no dare/Double/creativity points, and releases its letter. Retakes and upload failures do not use a chance. Base dare/Double/Nice List awards are automatic on approval; do not add them again in Quick points.</p>
     <div id="reviewList"><div class="loading">Loading…</div></div>
     <h2>🎁 Secret mission review · +3 each</h2><div id="missionReview"></div>
@@ -2743,7 +2920,7 @@ async function resetAll(){
 
 /* ============ HOST EMERGENCY BROADCASTS ============ */
 function serverNow(){return Date.now()+(S.serverOffset||0);}
-function broadcastOpen(b,at=serverNow()){return !!(b&&b.state==='active'&&Date.parse(b.started_at)<=at&&(!b.deadline_at||Date.parse(b.deadline_at)>at));}
+function broadcastOpen(b,at=serverNow()){return !!(b&&b.state==='active'&&Date.parse(b.started_at)<=at&&(b.timer_after_video||!b.deadline_at||Date.parse(b.deadline_at)>at));}
 function currentBroadcast(){return (S.broadcasts||[]).find(b=>broadcastOpen(b))||null;}
 function broadcastResponse(id,tid=S.team){return (S.broadcastResponses||[]).find(r=>r.broadcast_id===id&&r.team_id===tid)||null;}
 function normalPlayAllowed(){if(!S.settings.hunt_started_at||openingPrelude()?.state==='narrating'){showMsg('The opening story comes first. Wait for the host to finish it.','info');return false;}if(actTwoWaiting()){showMsg('Act I is complete. Enjoy the break until the host opens Act II.','info');return false;}if(!currentBroadcast())return true;syncBroadcastOverlay();showMsg('The hunt is paused for Santa’s Emergency Broadcast. Your progress and attempts are safe.','info');return false;}
@@ -2796,62 +2973,95 @@ function restorePausedInputs(){
 function mediaMarkup(url,type,alt='Proof'){
   return type==='video'?`<video src="${esc(url)}" controls playsinline preload="metadata" onerror="mediaFallback(this)" style="width:100%;border-radius:12px"></video><a class="btn ghost small" href="${esc(url)}" target="_blank" rel="noopener">Open video ↗</a>`:`<img src="${esc(url)}" alt="${esc(alt)}" style="width:100%;border-radius:12px" /><a class="btn ghost small" href="${esc(url)}" target="_blank" rel="noopener">Open proof ↗</a>`;
 }
-function broadcastStatus(r,b){
-  if(!r)return broadcastOpen(b)?'No response yet. Participation is optional.':'Request closed. No response submitted; no points deducted.';
-  if(r.host_status==='approved')return `✅ Accepted — +${b.points} bonus points awarded once.`;
-  if(r.host_status==='pending')return '📤 Proof sent — waiting for host review. No points yet. It can still be reviewed after the hunt resumes.';
-  if(r.host_status==='declined')return 'You declined this optional request. No points deducted. Wait safely for the hunt to resume.';
-  if(r.host_status==='failed')return 'Three submissions rejected. This bonus request is closed for your crew; no points deducted from other tasks.';
-  return broadcastOpen(b)?`❌ Rejected — ${retriesLeft(r)} retries remaining. Read the host’s feedback and try again before the request closes.`:'❌ Rejected. This request has ended, so no further submissions are possible. No points deducted.';
+function broadcastView(id,tid=S.team){return (S.broadcastViews||[]).find(v=>v.broadcast_id===id&&v.team_id===tid)||null;}
+function broadcastTaskOpen(b,tid=S.team){
+  if(!broadcastOpen(b))return false;
+  if(!b.timer_after_video)return true;
+  const v=broadcastView(b.id,tid);return !!v&&(!v.deadline_at||Date.parse(v.deadline_at)>serverNow());
 }
+function broadcastTimerText(b,tid=S.team){
+  if(!broadcastOpen(b))return 'Request closed.';
+  const v=broadcastView(b.id,tid),deadline=b.timer_after_video?v?.deadline_at:b.deadline_at;
+  if(b.timer_after_video&&!v)return 'Watch the video. Your timer starts when it ends.';
+  if(!deadline)return 'No time limit. Wait here until the host resumes.';
+  if(Date.parse(deadline)<=serverNow())return 'Time is up. Stay here until the host resumes.';
+  return 'Time remaining: '+broadcastRemaining(b,tid);
+}
+function broadcastStatus(r,b){
+  if(!r)return broadcastOpen(b)?'Complete the request and send proof.':'Request closed.';
+  if(r.host_status==='approved')return `✅ Accepted — +${b.points} points.`;
+  if(r.host_status==='pending')return '📤 Proof sent. Waiting for review.';
+  if(r.host_status==='declined')return 'No proof submitted.'; // historical requests only
+  if(r.host_status==='failed')return 'No attempts left. Wait for the host.';
+  return broadcastTaskOpen(b)?`❌ Try again. ${retriesLeft(r)} attempts left.`:'❌ Request closed. No more attempts.';
+}
+async function broadcastVideoEnded(id){
+  const b=currentBroadcast(),tid=S.team;if(!b||b.id!==id||!tid||!b.timer_after_video||broadcastView(id)||S.broadcastStarting)return;
+  // Only the native ended event invokes this in normal play. All phones in a
+  // crew share one server timestamp; replay/reload never replenishes the timer.
+  S.broadcastStarting=true;
+  try{
+    const {data,error}=await c.rpc('complete_broadcast_video',{p_id:id,p_team:tid});if(error)throw error;
+    if(!data||data.broadcast_id!==id||data.team_id!==tid)throw new Error('Could not read timer');
+    S.broadcastViews=[...(S.broadcastViews||[]).filter(v=>v.broadcast_id!==id||v.team_id!==tid),data];
+    S.broadcastVideoRetry=null;syncBroadcastOverlay();if($('broadcastTimerRetry'))$('broadcastTimerRetry').hidden=true;if($('broadcastMsg'))$('broadcastMsg').textContent='';
+    await loadAll();
+  }catch(e){
+    if(S.team===tid&&currentBroadcast()?.id===id){S.broadcastVideoRetry=id;const msg=$('broadcastMsg');if(msg)msg.textContent='Could not start your timer. Reconnect, then retry.';const retry=$('broadcastTimerRetry');if(retry)retry.hidden=false;}
+  }finally{S.broadcastStarting=false;}
+}
+function retryBroadcastTimer(id){if(S.broadcastVideoRetry===id)return broadcastVideoEnded(id);}
 function syncBroadcastOverlay(){
   const el=$('broadcastLayer');if(!el)return false;
   const b=MODE!=='host'&&S.team?currentBroadcast():null;
   if(!b){
-    if(S.overlayBroadcast){el.hidden=true;el.innerHTML='';S.overlayBroadcast=null;S.overlaySignature=null;
+    if(S.overlayBroadcast){el.hidden=true;el.innerHTML='';S.overlayBroadcast=null;S.overlaySignature=null;S.overlayCrew=null;
       const main=$('gameContent');if(main)main.inert=false;for(const id of ['tabPlay','tabLetters','tabBoard','tabHost']){const n=$(id);if(n)n.disabled=false;}
     }
     return false;
   }
-  persistWorkshopRuntime();if(S.gTimer){clearInterval(S.gTimer);S.gTimer=null;}
-  rememberPausedInputs();
-  const r=broadcastResponse(b.id),signature=JSON.stringify([b,r,S.team]);
-  if(S.overlaySignature===signature)return true;
-  const first=!S.overlayBroadcast;S.overlayBroadcast=b.id;S.overlaySignature=signature;
-  if(first&&document.querySelectorAll)for(const v of document.querySelectorAll('video'))v.pause();
+  persistWorkshopRuntime();if(S.gTimer){clearInterval(S.gTimer);S.gTimer=null;}rememberPausedInputs();
+  const first=S.overlayBroadcast!==b.id||S.overlayCrew!==S.team;
+  if(first){
+    S.overlayBroadcast=b.id;S.overlayCrew=S.team;S.overlaySignature=null;S.broadcastVideoRetry=null;
+    if(document.querySelectorAll)for(const v of document.querySelectorAll('video'))v.pause();
+    el.innerHTML=`<div class="card" style="max-width:640px;margin:0 auto;color:var(--ink)">
+      <span class="act-badge">🚨 SANTA’S EMERGENCY BROADCAST</span>
+      <h1 id="broadcastTitle" tabindex="-1">${verbatim(b.title)}</h1>
+      <p>Stop somewhere safe. The hunt is paused.</p>
+      <video id="broadcastVideo" src="${esc(b.video_url)}" controls playsinline preload="metadata" onended="broadcastVideoEnded('${b.id}')" style="width:100%;border-radius:12px"></video>
+      <p class="tiny">Video not playing? Ask the host for help.</p>
+      <h2>+${b.points} points</h2><p style="white-space:pre-wrap">${verbatim(b.instructions)}</p>
+      <p id="broadcastCountdown" role="timer"></p><div id="broadcastTask"></div>
+      <p id="broadcastMsg" class="tiny" role="status"></p>
+      <button class="btn ghost small" id="broadcastTimerRetry" hidden onclick="retryBroadcastTimer('${b.id}')">Retry starting timer</button>
+      <p class="tiny">Stay here until the host resumes. Need a safer alternative? Ask the host.</p>
+    </div>`;
+  }
   const main=$('gameContent');if(main)main.inert=true;for(const id of ['tabPlay','tabLetters','tabBoard','tabHost']){const n=$(id);if(n)n.disabled=true;}
-  const canSubmit=!r||r.host_status==='denied';
   el.hidden=false;
-  el.innerHTML=`<div class="card" style="max-width:640px;margin:0 auto;color:var(--ink)">
-    <span class="act-badge">🚨 SANTA’S EMERGENCY BROADCAST</span>
-    <h1 id="broadcastTitle" tabindex="-1">${verbatim(b.title)}</h1>
-    <p><b>Stop somewhere safe.</b> The normal hunt is paused for every crew. Your current clue, captured dare proof and remaining attempts are preserved.</p>
-    ${mediaMarkup(b.video_url,'video','Host announcement')}
-    <h2>Your hosts’ special request · +${b.points} points</h2>
-    <p style="white-space:pre-wrap">${verbatim(b.instructions)}</p>
-    <p class="tiny">Every crew can earn these points, not just the fastest. Santa’s Double does not apply. Participation is optional; no unsafe tasks or pressure to involve strangers.</p>
-    <p id="broadcastCountdown" class="tiny">${b.deadline_at?'Time remaining: '+broadcastRemaining(b):'No time limit — the host will resume the hunt.'}</p>
-    <p><b>${esc(broadcastStatus(r,b))}</b></p>
-    ${r&&r.host_comment?`<p class="msg show err">Host: ${verbatim(r.host_comment)}</p>`:''}
-    ${canSubmit?`<p class="tiny">${retriesLeft(r)} submissions remaining: original attempt plus two retries. Only rejection uses a chance. New submissions/retries close when the host resumes or the deadline passes; pending proofs can still be reviewed later.</p>
-      <label>Response photo or video <input type="file" id="broadcastFile" accept="image/*,video/*" onchange="captureBroadcastProof(event,'${b.id}')" /></label>
+  const countdown=$('broadcastCountdown');if(countdown)countdown.textContent=broadcastTimerText(b);
+  const r=broadcastResponse(b.id),canSubmit=broadcastTaskOpen(b)&&(!r||r.host_status==='denied');
+  const signature=JSON.stringify([b,r,S.team,broadcastView(b.id),canSubmit]);
+  if(S.overlaySignature!==signature){
+    S.overlaySignature=signature;
+    $('broadcastTask').innerHTML=`<p><b>${esc(broadcastStatus(r,b))}</b></p>
+      ${r?.host_comment?`<p class="msg show err">${verbatim(r.host_comment)}</p>`:''}
+      ${canSubmit?`<p class="tiny">${retriesLeft(r)} attempts left. Host approval earns points.</p>
+      <label>Photo or video proof <input type="file" id="broadcastFile" accept="image/*,video/*" onchange="captureBroadcastProof(event,'${b.id}')" /></label>
       <div id="broadcastPreview"></div>
-      <button class="btn gold" id="broadcastSend" onclick="submitBroadcastProof('${b.id}')" ${S.broadcastSending?'disabled':''}>📤 ${S.broadcastSending?'Uploading…':'Send response for host review'}</button>
-      <button class="btn ghost" onclick="declineBroadcast('${b.id}')" ${S.broadcastSending?'disabled':''}>Decline this request — no penalty</button>`:''}
-    <p id="broadcastMsg" class="tiny" role="status"></p>
-    <p class="tiny">The hosts control resuming the hunt. You can replay their video or read these instructions while waiting. An offline phone receives the active request when it reconnects.</p>
-  </div>`;
-  restoreBroadcastProof(b.id);
-  if(first&&$('broadcastTitle')&&$('broadcastTitle').focus)$('broadcastTitle').focus();
-  return true;
+      <button class="btn gold" id="broadcastSend" onclick="submitBroadcastProof('${b.id}')" ${S.broadcastSending?'disabled':''}>📤 Send proof</button>`:''}`;
+    restoreBroadcastProof(b.id);
+  }
+  if(first&&$('broadcastTitle')?.focus)$('broadcastTitle').focus();return true;
 }
-function broadcastRemaining(b){return Math.max(0,Math.ceil((Date.parse(b.deadline_at)-serverNow())/1000))+' seconds';}
+function broadcastRemaining(b,tid=S.team){const deadline=b.timer_after_video?broadcastView(b.id,tid)?.deadline_at:b.deadline_at;return Math.max(0,Math.ceil((Date.parse(deadline)-serverNow())/1000))+' seconds';}
 function broadcastTick(){
   const current=currentBroadcast(),liveId=current?current.id:null;
   if(S.lastLiveBroadcastId!==liveId){S.lastLiveBroadcastId=liveId;if(MODE==='host'&&S._loaded&&S.hostMode)renderHostBroadcastPanel();}
   if(S.overlayBroadcast&&(!current||current.id!==S.overlayBroadcast)){S.overlaySignature=null;render();return;}
-  if(current&&MODE!=='host'&&S.team&&!S.overlayBroadcast){render();return;}
-  const el=$('broadcastCountdown');if(el&&current&&current.deadline_at)el.textContent='Time remaining: '+broadcastRemaining(current);
+  if(current&&MODE!=='host'&&S.team)syncBroadcastOverlay();
+  if(MODE==='host'&&S.hostMode)for(const b of S.broadcasts||[])for(const t of S.teams){const el=$('bcTimer_'+b.id+'_'+t.id);if(el)el.textContent=broadcastTimerText(b,t.id);}
 }
 function broadcastFileKey(id){return 'broadcast_'+S.team+'_'+id;}
 function captureBroadcastProof(ev,id){
@@ -2869,7 +3079,7 @@ async function restoreBroadcastProof(id){
 }
 async function submitBroadcastProof(id){
   if(S.broadcastSending)return;const b=(S.broadcasts||[]).find(b=>b.id===id),r=broadcastResponse(id),media=S.broadcastMedia&&S.broadcastMedia[broadcastFileKey(id)],tid=S.team;
-  if(!broadcastOpen(b)||!media||(r&&r.host_status!=='denied')){if($('broadcastMsg'))$('broadcastMsg').textContent='Choose proof for an open request first.';return;}
+  if(!broadcastTaskOpen(b)||!media||(r&&r.host_status!=='denied')){if($('broadcastMsg'))$('broadcastMsg').textContent='Choose proof for an open request first.';return;}
   S.broadcastSending=true;if($('broadcastSend'))$('broadcastSend').disabled=true;
   try{
     $('broadcastMsg').textContent='Uploading… A failed upload does not use a chance.';
@@ -2879,12 +3089,6 @@ async function submitBroadcastProof(id){
     await loadAll();
   }catch(e){const el=$('broadcastMsg');if(el)el.textContent=e.message||String(e);else showMsg(e.message||String(e),'err');}
   finally{S.broadcastSending=false;if($('broadcastSend'))$('broadcastSend').disabled=false;}
-}
-async function declineBroadcast(id){
-  if(S.broadcastSending||!confirm('Decline this optional bonus request? No points will be deducted. Normal play stays paused until the host resumes.'))return;
-  const b=(S.broadcasts||[]).find(b=>b.id===id),r=broadcastResponse(id);if(!broadcastOpen(b)||(r&&r.host_status!=='denied'))return;
-  const result=await (r?c.from('broadcast_responses').update({host_status:'declined'}).eq('broadcast_id',id).eq('team_id',S.team).eq('host_status','denied').eq('dare_rejections',r.dare_rejections).select():c.from('broadcast_responses').insert({broadcast_id:id,team_id:S.team,host_status:'declined'}).select());
-  if(result.error){$('broadcastMsg').textContent=result.error.message;return;}await loadAll();
 }
 function renderBroadcastHistory(){
   $('screen').innerHTML=`<div class="card"><h2>📹 Host requests &amp; results</h2><button class="btn main" onclick="go('play')">Back to my trail</button>${(S.broadcasts||[]).filter(b=>b.state!=='draft').slice().reverse().map(b=>{const r=broadcastResponse(b.id);return `<article class="card"><h3>${verbatim(b.title)} · +${b.points}</h3><p style="white-space:pre-wrap">${verbatim(b.instructions)}</p><details><summary>Replay hosts’ video</summary>${mediaMarkup(b.video_url,'video')}</details><p>${esc(broadcastStatus(r,b))}</p>${r&&r.host_comment?`<p>Host: ${verbatim(r.host_comment)}</p>`:''}</article>`;}).join('')||'<p>No host requests yet.</p>'}</div>`;
@@ -2902,22 +3106,26 @@ function renderHostBroadcastPanel(){
   const el=$('hostBroadcastPanel');if(!el||!S.hostMode)return;
   const d=hostBroadcastDraft(),all=S.broadcasts||[],active=currentBroadcast(),drafts=all.filter(b=>b.state==='draft');
   el.innerHTML=`<section class="card broadcast-panel"><h2>🚨 Santa’s Emergency Broadcast</h2>
-    <p class="tiny">Upload a recorded host video, add written instructions and choose bonus points. Save a draft first, then launch it for all crews. Launch pauses normal play; host proof review remains available. Record a short, consent-based request and never ask crews to stop in an unsafe place.</p>
-    ${active?`<div class="msg show info"><b>LIVE: ${verbatim(active.title)}</b> · +${active.points} per approved crew · ${active.deadline_at?'closes '+new Date(active.deadline_at).toLocaleTimeString():'until you resume'}<button class="btn danger" onclick="endBroadcast('${active.id}')">End Broadcast &amp; Resume Hunt</button></div>`:'<p class="tiny">No active broadcast. Expired requests automatically stop pausing play.</p>'}
+    <p class="tiny">Video → short task → points → save → broadcast. Each crew’s timer starts after its video ends. Only you resume the hunt.</p>
+    ${active?`<div class="msg show info"><b>LIVE: ${verbatim(active.title)}</b> · +${active.points} per approved crew · ${active.timer_after_video?'crew timers after video':active.deadline_at?'closes '+new Date(active.deadline_at).toLocaleTimeString():'until you resume'}<button class="btn danger" onclick="endBroadcast('${active.id}')">Resume hunt</button></div>`:'<p class="tiny">No broadcast running.</p>'}
     <details ${drafts.length?'':'open'}><summary>Prepare a new video request</summary>
     <label>Title <input id="bcTitle" type="text" maxlength="120" value="${esc(d.title)}" oninput="setBroadcastDraft('title',this.value)" /></label>
-    <label>Written instructions / acceptance checklist <textarea id="bcInstructions" maxlength="3000" rows="5" style="width:100%;font:inherit;padding:10px" oninput="setBroadcastDraft('instructions',this.value)">${esc(d.instructions)}</textarea></label>
+    <label>Short task / proof checklist <textarea id="bcInstructions" maxlength="3000" rows="3" style="width:100%;font:inherit;padding:10px" oninput="setBroadcastDraft('instructions',this.value)">${esc(d.instructions)}</textarea></label>
     <label>Bonus points (1–100) <input id="bcPoints" type="number" min="1" max="100" value="${esc(d.points)}" oninput="setBroadcastDraft('points',this.value)" /></label>
-    <label>Minutes after launch (1–60; leave blank for no time limit) <input id="bcMinutes" type="number" min="1" max="60" value="${esc(d.minutes)}" oninput="setBroadcastDraft('minutes',this.value)" /></label>
+    <label>Minutes after video (1–60; blank = no limit) <input id="bcMinutes" type="number" min="1" max="60" value="${esc(d.minutes)}" oninput="setBroadcastDraft('minutes',this.value)" /></label>
     <label>Recorded host video <input id="bcVideo" type="file" accept="video/*" onchange="captureHostBroadcast(event)" /></label>
     ${S.hostBroadcastMedia?`<p class="tiny">Selected: ${verbatim(S.hostBroadcastMedia.name)}</p>${mediaMarkup(S.hostBroadcastMedia.url,'video')}`:''}
-    <button class="btn gold" id="saveBroadcast" onclick="saveBroadcastDraft()" ${S.savingBroadcast?'disabled':''}>${S.savingBroadcast?'Uploading & saving…':'Save Video Request as Draft'}</button>
-    <p class="tiny">Saving does not interrupt players. Keep this tab open while uploading; save before refreshing.</p></details>
+    <button class="btn gold" id="saveBroadcast" onclick="saveBroadcastDraft()" ${S.savingBroadcast?'disabled':''}>${S.savingBroadcast?'Uploading & saving…':'Save draft'}</button>
+    <p class="tiny">A saved draft does not pause play.</p></details>
     ${drafts.map(b=>`<div class="card"><h3>Draft: ${verbatim(b.title)}</h3><p style="white-space:pre-wrap">${verbatim(b.instructions)}</p><p>+${b.points} per crew · ${b.duration_seconds?b.duration_seconds/60+' minutes':'no time limit'}</p><details><summary>Preview saved video</summary>${mediaMarkup(b.video_url,'video')}</details><button class="btn main" onclick="launchBroadcast('${b.id}')" ${active?'disabled':''}>📹 Broadcast &amp; Pause Hunt</button></div>`).join('')}
-    <h3>Broadcast response review</h3><p class="tiny">+points are automatic, once per crew; never doubled. Each request: original proof + two retries while open. Third rejection closes only this request for that crew. Declining costs nothing. New submissions/retries close on resume/deadline, but already-pending proof can still be reviewed afterward. Do not award these points again in Quick points.</p>
+    <h3>Broadcast response review</h3><p class="tiny">Approve to award points once. Three attempts per crew. You can review pending proof after time ends.</p>
     ${(S.broadcastResponses||[]).filter(r=>r.host_status==='pending').map(r=>{const b=all.find(b=>b.id===r.broadcast_id),key='bcr_'+r.broadcast_id+'_'+r.team_id;return !b?'':`<article class="card"><h3>${esc(S.teams.find(t=>t.id===r.team_id)?.name||r.team_id)} · ${verbatim(b.title)}</h3><p>+${b.points} if accepted · attempt ${(r.dare_rejections||0)+1}/3 · ${broadcastOpen(b)?'request open':'request closed; review still allowed'}</p><p style="white-space:pre-wrap">${verbatim(b.instructions)}</p>${mediaMarkup(r.media_url,r.media_type)}<input id="${key}" type="text" placeholder="Feedback (required to reject)" value="${esc(S.drafts&&S.drafts[key]||'')}" oninput="S.drafts=S.drafts||{};S.drafts['${key}']=this.value" /><button class="btn main" onclick="reviewBroadcast('${r.broadcast_id}','${r.team_id}',true,'${esc(r.submitted_at)}')">✅ Accept +${b.points}</button><button class="btn danger" onclick="reviewBroadcast('${r.broadcast_id}','${r.team_id}',false,'${esc(r.submitted_at)}')">❌ Reject${r.dare_rejections>=2?' — final attempt':''}</button></article>`;}).join('')||'<p class="tiny">No broadcast proofs awaiting review.</p>'}
-    ${all.filter(b=>b.state!=='draft').slice().reverse().map(b=>`<details><summary>${verbatim(b.title)} · ${broadcastOpen(b)?'LIVE':'closed'} · +${b.points}</summary>${S.teams.map(t=>{const r=broadcastResponse(b.id,t.id);return `<p class="tiny"><b>${esc(t.name)}</b>: ${r?esc(r.host_status)+' · '+(r.dare_rejections||0)+'/3 rejections':'not responded'}${r&&r.host_comment?' — '+esc(r.host_comment):''}</p>`;}).join('')}${b.state==='active'?`<button class="btn ghost small" onclick="endBroadcast('${b.id}')">End / clear expired broadcast</button>`:''}</details>`).join('')}
+    ${all.filter(b=>b.state!=='draft').slice().reverse().map(b=>`<details><summary>${verbatim(b.title)} · ${broadcastOpen(b)?'LIVE':'closed'} · +${b.points}</summary>${S.teams.map(t=>{const r=broadcastResponse(b.id,t.id);return `<p class="tiny"><b>${esc(t.name)}</b>: ${r?esc(r.host_status)+' · '+(r.dare_rejections||0)+'/3 rejections':'not responded'} · <span id="bcTimer_${b.id}_${t.id}">${esc(broadcastTimerText(b,t.id))}</span>${b.timer_after_video&&broadcastOpen(b)&&!broadcastView(b.id,t.id)?` <button class="btn ghost small" onclick="hostStartBroadcastTimer('${b.id}','${t.id}')">Start crew timer after host briefing</button>`:''}${r&&r.host_comment?' — '+esc(r.host_comment):''}</p>`;}).join('')}${b.state==='active'?`<button class="btn ghost small" onclick="endBroadcast('${b.id}')">End / clear expired broadcast</button>`:''}</details>`).join('')}
   </section>`;
+}
+async function hostStartBroadcastTimer(id,tid){
+  if(!S.hostMode||MODE==='play'||!confirm('Have you shown or read the full request to this crew? Start its timer now?'))return;
+  const {error}=await c.rpc('complete_broadcast_video',{p_id:id,p_team:tid});if(error){alert(error.message);return;}await loadAll();
 }
 async function saveBroadcastDraft(){
   if(!S.hostMode||S.savingBroadcast)return;
@@ -2926,7 +3134,7 @@ async function saveBroadcastDraft(){
   S.savingBroadcast=true;renderHostBroadcastPanel();
   try{
     const url=await uploadProof('host-broadcast',media);
-    const {error}=await c.from('host_broadcasts').insert({title:d.title.trim(),instructions:d.instructions.trim(),video_url:url,points,duration_seconds:minutes===null?null:minutes*60});
+    const {error}=await c.from('host_broadcasts').insert({title:d.title.trim(),instructions:d.instructions.trim(),video_url:url,points,duration_seconds:minutes===null?null:minutes*60,timer_after_video:true});
     if(error)throw error;
     S.hostBroadcastDraft=null;S.hostBroadcastMedia=null;await loadAll();showMsg('Video request saved as a draft. Players have NOT been paused.','ok');
   }catch(e){alert('Could not save the request: '+e.message);}
@@ -2934,12 +3142,12 @@ async function saveBroadcastDraft(){
 }
 async function launchBroadcast(id){
   if(!S.hostMode)return;const b=(S.broadcasts||[]).find(b=>b.id===id);if(!b)return;
-  if(!confirm(`Broadcast “${b.title}” to ALL crews and pause normal play? Each accepted crew can earn +${b.points}. The request and points cannot change after launch.`))return;
-  const {error}=await c.rpc('start_host_broadcast',{p_id:id});if(error){alert(error.message);return;}await loadAll();showMsg('Broadcast launched. Connected players receive it via realtime / polling; offline phones on reconnect.','ok');
+  if(!confirm(`Pause all crews for “${b.title}”? +${b.points} per approved crew.`))return;
+  const {error}=await c.rpc('start_host_broadcast',{p_id:id});if(error){alert(error.message);return;}await loadAll();showMsg('Broadcast live.','ok');
 }
 async function endBroadcast(id){
-  if(!S.hostMode||!confirm('Resume the hunt for every crew? New broadcast submissions and retries close now. Pending proofs can still be reviewed.'))return;
-  const {error}=await c.rpc('end_host_broadcast',{p_id:id});if(error){alert(error.message);return;}await loadAll();showMsg('Broadcast ended. All crews can resume where they left off.','ok');
+  if(!S.hostMode||!confirm('Resume all crews? New proof submissions close.'))return;
+  const {error}=await c.rpc('end_host_broadcast',{p_id:id});if(error){alert(error.message);return;}await loadAll();showMsg('Hunt resumed.','ok');
 }
 async function reviewBroadcast(id,tid,ok,submittedAt){
   if(!S.hostMode)return;const key='bcr_'+id+'_'+tid,comment=$(key).value.trim();
@@ -2954,6 +3162,7 @@ async function reviewBroadcast(id,tid,ok,submittedAt){
 try{
   c.channel('game')
     .on('postgres_changes',{event:'*',schema:'public',table:'teams'},()=>loadAll())
+    .on('postgres_changes',{event:'*',schema:'public',table:'broadcast_views'},()=>loadAll())
     .on('postgres_changes',{event:'*',schema:'public',table:'players'},()=>loadAll())
     .on('postgres_changes',{event:'*',schema:'public',table:'score_events'},()=>loadAll())
     .on('postgres_changes',{event:'*',schema:'public',table:'stops_progress'},()=>loadAll())
