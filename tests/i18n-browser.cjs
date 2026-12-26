@@ -47,11 +47,11 @@ const mockScript=`window.supabase={createClient:()=>({from(table){const q={table
   assert.ok(await p.evaluate(()=>originalAnswer===document.getElementById('ansIn')),'Same input DOM node');
   assert.deepEqual(await p.evaluate(()=>({team:S.team,score:myScore(),progress:JSON.stringify(S.progress),tab:S.tab})),before);
   assert.equal(writes.length,0,'Switch makes no backend writes');
-  assert.ok((await p.locator('.riddle').textContent()).includes('زلاجة سانتا'));
+  assert.ok((await p.locator('.riddle').textContent()).includes('جمهور سانتا'));
   assert.ok((await p.locator('#teamPill').textContent()).includes('زلاجات التلج'));
   assert.ok((await p.locator('#tabLetters').textContent()).includes('الحروف'));
   await noOverflow();
-  await lang('en');assert.ok((await p.locator('.riddle').textContent()).includes("Santa's sleigh"));
+  await lang('en');assert.ok((await p.locator('.riddle').textContent()).includes("Santa's crowd"));
   assert.equal(await p.locator('#ansIn').inputValue(),'النافورة');
   await lang('ar');await p.evaluate(()=>submitAnswer(1));
   await p.locator('#revealOv').waitFor();
@@ -82,7 +82,13 @@ const mockScript=`window.supabase={createClient:()=>({from(table){const q={table
   assert.ok(positions[0]<positions[1],'Puzzle slot 1 precedes slot 2 visually');
   assert.equal(await p.locator('.words').evaluate(e=>getComputedStyle(e).direction),'ltr');
   assert.equal(await p.locator('.words').textContent(),'GOLDENGOBLET');await noOverflow();
-  // Contextual Arabic hints are reversible and don't expose the venue name.
+  // New authored nudges translate without disclosing name initials/length.
+  await p.evaluate(()=>{const h=document.createElement('div');h.id='authoredHint';h.dataset.hintStop='14';h.textContent='❄️ '+STOPS[13].hint+' (free Snowflake used)';document.body.appendChild(h)});
+  await p.waitForFunction(()=>document.getElementById('authoredHint').textContent.includes('عاصمة'));
+  assert.ok(!/الاسم بالعربي|البيروتي|letters|starts with/.test(await p.locator('#authoredHint').textContent()));
+  await lang('en');assert.ok((await p.locator('#authoredHint').textContent()).includes("Lebanon's coastal capital"));await lang('ar');
+  await p.evaluate(()=>document.getElementById('authoredHint').remove());
+  // Legacy contextual Arabic hints are reversible and don't expose the venue name.
   await p.evaluate(()=>{const h=document.createElement('div');h.id='hintTest';h.dataset.hintStop='14';h.textContent='❄️ Clue: starts with "A" · 9 letters (free Snowflake used)';document.body.appendChild(h)});
   await p.waitForFunction(()=>document.getElementById('hintTest').textContent.includes('الاسم بالعربي'));
   assert.ok((await p.locator('#hintTest').textContent()).includes('«ب»'));

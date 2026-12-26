@@ -24,6 +24,12 @@ for(const f of ['game.html','storybook.js','audio/README.md','scripts/generate-g
 }
 const h=harness();
 const data=JSON.parse(h.run('JSON.stringify({STOPS,GCARDS,SPHINX,QUIZ,LETTERS,ROUTES,TRAIL,ACTIVE_STOPS,FINAL_WORDS,FINISH_PTS})'));
+ok(data.STOPS[15].loc==='Granita — Arkan Plaza','Granita replaces Caracas at stable ID 16');
+for(const n of data.TRAIL){
+ const st=data.STOPS[n-1];ok(!!st.hint&&!/starts with|letters$/i.test(st.hint),'Authored non-spelling hint '+n);
+ for(const a of st.ans){h.context.answer=a;h.context.num=n;ok(h.run('matchesVenue(num,answer)'),'Complete English alias accepted '+a);}
+}
+for(const [n,a] of [[2,'macaron'],[4,'cinema'],[5,'sushi'],[5,'poke'],[8,'crowne'],[14,'lebanese'],[16,'caracas'],[16,'gran'],[17,'asian'],[17,'chinese'],[18,'coffee']]){h.context.num=n;h.context.answer=a;ok(!h.run('matchesVenue(num,answer)'),'Reject generic/partial/retired venue guess '+a);}
 const route=data.STOPS.map(({n,loc,letter,tier,ans})=>({n,loc,letter,tier,ans}));
 assert.deepEqual(route,JSON.parse(fs.readFileSync('tests/route-contract.json','utf8')));checks++;
 ok(data.LETTERS.join('')==='GOLDENGOBLET','Revised 12-letter goblet phrase');
@@ -82,7 +88,7 @@ for(const stop of data.STOPS){
  ok(/christmas|santa|elf|elves|reindeer|festive/i.test(stop.riddle),'Every riddle is Christmas-themed: '+stop.n);
  ok(!oldTheme.test([stop.riddle,stop.dare,stop.bonus].join(' ')),'No old stop theme: '+stop.n);
  h.run(`renderRiddle(STOPS[${stop.n-1}])`);ok(h.screen().includes('Snowflake hint'),'Riddle render '+stop.n);
- h.run(`S.progress=[];localStorage.setItem(dareChoiceKey(${stop.n}),'1');renderDare(STOPS[${stop.n-1}])`);ok(h.screen().includes(stop.letter?'Photo':'Video'),'Selected proof format '+stop.n);
+ h.run(`S.progress=[];localStorage.setItem(dareChoiceKey(${stop.n}),'1');renderDare(STOPS[${stop.n-1}])`);ok(h.screen().includes(stop.letter?'Photo':'Video'),'Selected proof format '+stop.n);ok(h.screen().includes('data-venue-rule')&&h.screen().includes('at the venue where you found this letter'),'Venue disclaimer on dare '+stop.n);
 }
 h.run('renderGate()');ok(h.screen().includes('Santa’s Missing Goblet'),'Christmas gate');
 ok(h.elements.get('tg').children.length===2,'Both crews selectable');
@@ -248,7 +254,7 @@ for(const status of ['pending','approved','denied','failed','declined']){
  ok(timer.screen().includes('Host requests')&&!timer.screen().includes('onclick="submitBroadcastProof'),'Closed request history has no submission control '+status);
 }
 const hostBroadcast=harness('/host');hostBroadcast.run("S.hostMode=true;S.meta={};S.broadcasts=[{id:'draft',state:'draft',title:'Draft',instructions:'Do a safe festive pose',video_url:'https://example.com/draft.mp4',points:10},{id:'live',state:'active',title:'Live',instructions:'Do a safe festive pose',video_url:'https://example.com/live.mp4',points:15,started_at:new Date(Date.now()-1000).toISOString()}];renderHost()");
-ok(hostBroadcast.elements.get('hostBroadcastPanel').innerHTML.includes('End Broadcast &amp; Resume Hunt')&&hostBroadcast.elements.get('hostBroadcastPanel').innerHTML.includes('Broadcast &amp; Pause Hunt'),'Host launch/end buttons available');
+ok(hostBroadcast.elements.get('hostBroadcastPanel').innerHTML.includes('Resume hunt')&&hostBroadcast.elements.get('hostBroadcastPanel').innerHTML.includes('Broadcast &amp; Pause Hunt'),'Host launch/end buttons available');
 ok(!hostBroadcast.run('syncBroadcastOverlay()'),'Hosts are not blocked by player broadcast overlay');
 execFileSync(process.execPath,['scripts/generate-dares.cjs','--check'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/generate-guide.cjs','--check'],{stdio:'inherit'});

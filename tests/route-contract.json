@@ -8,8 +8,8 @@
       "fountain",
       "grand fountain",
       "main fountain",
-      "courtyard",
-      "main courtyard"
+      "main courtyard",
+      "grand fountain and main courtyard"
     ]
   },
   {
@@ -19,9 +19,7 @@
     "tier": 1,
     "ans": [
       "laduree",
-      "macaron",
-      "patisserie",
-      "french pastry"
+      "laduree arkan"
     ]
   },
   {
@@ -41,7 +39,6 @@
     "ans": [
       "cima",
       "cima arkan",
-      "cinema",
       "premiere",
       "premiere cinemas"
     ]
@@ -53,8 +50,8 @@
     "tier": 1,
     "ans": [
       "garnell",
-      "sushi",
-      "poke"
+      "garnell sushi",
+      "garnell sushi and poke"
     ]
   },
   {
@@ -85,10 +82,9 @@
     "tier": 1,
     "ans": [
       "crowne plaza",
-      "crowne",
-      "ihg",
-      "west cairo",
-      "crowne plaza arkan"
+      "crowne plaza arkan",
+      "crowne plaza west cairo arkan",
+      "crowne plaza west cairo"
     ]
   },
   {
@@ -98,7 +94,8 @@
     "tier": 1,
     "ans": [
       "starbucks",
-      "star bucks"
+      "star bucks",
+      "starbucks arkan"
     ]
   },
   {
@@ -139,8 +136,9 @@
     "letter": "G",
     "tier": 2,
     "ans": [
-      "gigis",
       "gigi",
+      "gigis",
+      "gigi s",
       "gigi burger"
     ]
   },
@@ -152,8 +150,7 @@
     "ans": [
       "al beiruti",
       "beiruti",
-      "lebanese",
-      "beirut"
+      "albeiruti"
     ]
   },
   {
@@ -164,18 +161,19 @@
     "ans": [
       "specialty bun",
       "speciality bun",
-      "specialtybun"
+      "specialtybun",
+      "specialty bun market street"
     ]
   },
   {
     "n": 16,
-    "loc": "Caracas — Lebanese",
+    "loc": "Granita — Arkan Plaza",
     "letter": "L",
     "tier": 2,
     "ans": [
-      "caracas",
-      "villa caracas",
-      "lebanese"
+      "granita",
+      "granita cairo",
+      "granita arkan"
     ]
   },
   {
@@ -186,9 +184,7 @@
     "ans": [
       "miss li lees",
       "miss li lee",
-      "lees",
-      "asian",
-      "chinese"
+      "miss li lee s"
     ]
   },
   {
@@ -198,9 +194,8 @@
     "tier": 2,
     "ans": [
       "koffee kulture",
-      "kulture",
-      "koffee",
-      "coffee kulture"
+      "coffee kulture",
+      "koffeekulture"
     ]
   }
 ]

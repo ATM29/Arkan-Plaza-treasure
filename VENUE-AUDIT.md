@@ -1,3 +1,23 @@
+## Latest replacement: Granita at venue ID 16
+
+The user requested Granita and removal of one Lebanese venue. Caracas is replaced;
+Al Beiruti stays. ID 16, its letter L, tier and both routes are unchanged. The
+new clue refers to the Italian frozen-dessert name, not a seasonal menu promise.
+
+- [Cairo 360's Arkan-specific report](https://www.cairo360.com/article/restaurants/granita-contemporary-art-deco-cafe-sets-up-shop-in-arkan-plaza/)
+  explicitly places the branch in Arkan Plaza Extension; successfully fetched.
+- [Independent Foursquare Arkan listing](https://redirect.foursquare.com/v/granita/635ed874094a4162baaf41cd)
+  search-indexed address identifies Arkan Plaza, Sheikh Zayed. Direct fetch now
+  leads to sign-in, so this is indexed corroboration, not a current walk-through.
+- The user's requested on-site choice is authoritative for the game. These older
+  listings do not certify today's opening, decorations, menu, hours or access.
+  Host must check the public sign/frontage. No entry or purchase is required.
+
+New proof should show the matching venue's public frontage, with a host-approved
+safe equivalent where needed. Do not rejudge old Caracas submissions by this rule.
+
+---
+
 # Arkan venue audit — Christmas hunt
 
 Research review: **24 November 2026**. This is an **online listing check, not a physical inspection or a promise that a branch is open today**. Search-index dates and relative review timestamps are not reliable proof of recent operation. The event host’s on-site observations override any listing below.
@@ -33,7 +53,7 @@ Replacement branches each have an official operator listing plus independent cor
 | 13 | Gigi | [Operator Sanctum Hospitality identifies Arkan](https://www.sanctumhospitality.com/) | [Local Guide to Egypt: Gigi in Arkan](https://www.localguidetoegypt.com/post/10-best-restaurants-cafes-in-arkan-plaza-sheikh-zayed) | Listed as burger/comfort-food venue. Do not mix it up with an unrelated similarly named Italian restaurant. |
 | 14 | Al Beiruti | [Official Egypt contact page](https://www.albeiruti.com/eg/en/get-in-touch) | [Arkan mall restaurant listing](https://restaurantguru.com/Arkan-plaza-Egypt-ml) | Official Arkan branch address and contact are available. |
 | 15 | Specialty Būn | [Official location page](https://specialtybun.com/locations) | [Independent café directory](https://beany.app/shop/25fc35) | Use **Market Street, New Extension** shop. Its separate cinema signature bar is not this stop. Also corroborated by [Local Guide to Egypt](https://www.localguidetoegypt.com/post/10-best-restaurants-cafes-in-arkan-plaza-sheikh-zayed). |
-| 16 | Caracas | [Elmenus Arkan branch](https://www.elmenus.com/cairo/caracas-lwlg/sheikh-zayed-57ko/info) | [Yellow Pages: shop 37, Arkan](https://yellowpages.com.eg/en/profile/caracas/381854) | Two independent directory listings; no live operator confirmation obtained. Host should check the storefront. [Specific review listing](https://restaurantguru.com/Caracas-Lebanese-Cuisine-and-Cafe-Sheikh-Zayed-City) also identifies Arkan. |
+| 16 | Granita | [Cairo 360 Arkan report](https://www.cairo360.com/article/restaurants/granita-contemporary-art-deco-cafe-sets-up-shop-in-arkan-plaza/) | [Foursquare Arkan address (indexed)](https://redirect.foursquare.com/v/granita/635ed874094a4162baaf41cd) | User-requested replacement for Caracas; direct/indexed evidence and access limitations above. Check public frontage on the day. |
 | 17 | Miss Li Lee’s | [Official IHG dining page](https://www.ihg.com/crowneplaza/hotels/gb/en/cairo/caisz/hoteldetail/dining) | [Independent hotel-industry coverage](https://www.hoteliermiddleeast.com/properties/crowne-plaza-west-cairo-open) | Hotel restaurant is listed at Crowne Plaza Arkan. **Listing does not imply public rooftop access.** Use an approved public hotel sign/directory; do not require players to enter the rooftop. Independent coverage is historical, not proof of current opening. |
 | 18 | Koffee Kulture | [Tripadvisor Arkan-specific listing](https://www.tripadvisor.com/Restaurant_Review-g19065385-d26584044-Reviews-Koffee_Kulture-Sheikh_Zayed_City_Giza_Governorate.html) | [Independent design/photography studio identifies Arkan branch](https://thegsstudio.com/koffee-kulture/) | Branch location is corroborated; no live operator confirmation obtained. [Arkan mall listing](https://restaurantguru.com/Arkan-plaza-Egypt-ml) also lists it. |
 
@@ -51,7 +71,7 @@ Some evidence was available through search-indexed pages rather than a successfu
 
 ## Event-day walk-through (still required)
 
-1. Check the signs for all 17 businesses and identify the precise fountain meeting point. Prioritize McDonald’s, Caracas, Koffee Kulture and the public sign/access for Miss Li Lee’s.
+1. Check the signs for all 17 businesses and identify the precise fountain meeting point. Prioritize McDonald’s, Granita, Koffee Kulture and the public sign/access for Miss Li Lee’s.
 2. Confirm that clues can be completed from publicly allowed areas. No rooftop, staff-only access, purchases, tickets, shop participation or Christmas decorations should be necessary.
 3. If anything has closed, moved or is inaccessible, pause that clue and arrange a safe host-approved equivalent. Update both game content and generated guide rather than silently telling only one crew.
 4. Refresh every player phone after a route-content deployment. Existing completed venue IDs remain completed, so a venue replacement is not a reset; hosts should explain any changed clue to teams already playing.

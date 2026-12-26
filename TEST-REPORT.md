@@ -1,3 +1,94 @@
+# Trickier clues, Granita and post-video broadcast timers — current validation
+
+**Release rollout:** production migration `20261226141718 broadcast_video_timer`
+applied successfully. Site deployment verification is pending. No game reset.
+
+Pre/post-migration live checks agree: 1 player, 15 album media rows, 0 progress /
+score / finish / broadcast / response rows, two active crews, existing hunt start
+`2026-12-26T12:50:24.033Z`. New timer RPC, read state and realtime publication
+verified read-only; no test broadcasts, proofs, scores or roster entries created.
+
+## Changes
+
+- Twelve active Christmas riddles and their optional Snowflake hints rewritten
+  as indirect clues, in English and Arabic. Hints no longer expose initial/length.
+- Venue ID 16 is Granita instead of Caracas; Al Beiruti stays. Routes, letter L,
+  tiers, all other letters and existing score/proof IDs are unchanged. Generic
+  cuisine/partial-name guesses no longer solve venues. Authored aliases remain.
+- Venue-location disclaimer on dare screens, host review and generated guide:
+  perform at the venue where the letter was found, with safe recognizable frontage.
+  This is a host review rule, not geofencing. Existing submissions aren't rejudged.
+- Broadcast wording shortened; no decline button or new declined responses.
+  Per-crew countdown begins on native video end, not request launch. Crew deadlines
+  are persisted, shared between teammates, idempotent on reload/replay and enforced
+  on submission/retry by PostgreSQL. Proof expiry does not resume the hunt.
+- Window stays through submission, approval, failure and expiry until host resume.
+  Offline timer-start retry; host briefing fallback for video accessibility/failure.
+  Host sees ticking crew status. Normal media, typed answers and workshop state
+  remain separate and survive pause/resume.
+- Additive `20261124_broadcast_video_timer.sql`: existing launched broadcasts keep
+  legacy deadlines, unlaunched/new drafts adopt post-video timers, historical
+  declines remain readable. No scores, roster, media or history are removed.
+  Schema's fresh-install order ends with the new definitions.
+
+## Local automated results
+
+- `tests/christmas.cjs`: **673** checks.
+- `tests/i18n.cjs`: **728** checks; dictionaries and generated assets match.
+- `tests/goblet-content.cjs`: **29** checks.
+- New `tests/broadcast-video-timer-database.cjs`: **31** isolated SQL checks,
+  including server rejection before watching/after expiry, independent later crew,
+  no decline, no deadline extension, legacy and draft migration, no-limit requests,
+  read-only browser table permissions, once-only scoring and reset cascade.
+- Existing database suites: reset **39**, roster/prelude **42**, points **46**,
+  mixed-proof **122**, album **30**, dare difficulty **30**, Act II **31**,
+  two-team **27**, legacy broadcast **46**. No live writes.
+- Full local PostgreSQL + real Chromium hunt passed with **24 stops**, **6 secret
+  missions**, **2 finishes**, **35 album memories**, exact scores **277 / 234**,
+  no unexpected alerts or page errors. Includes actual video end before proof,
+  persistent overlay until host resume, two-team start, Act II and album publishing.
+
+### Final Chromium regression passes
+
+- Existing broadcast suite: **320 / 390 / 1440 px**, real host upload/draft/launch,
+  actual video end, host-briefing fallback and idempotent repeat, proof review,
+  +17 once, frozen workshop across reload, retained ordinary proof and typed answer,
+  host resume, history, no page errors/overflow.
+- New video-timer suite: **320 / 390 px, English and Arabic**. Native ended event,
+  no launch timer or decline, same video DOM across polls, teammate/reload/replay
+  continuity, offline retry, independently later crew, expiry keeps window/hold,
+  approval keeps window, push-delivered host resume, no page errors/overflow.
+- Bilingual page suite: **320 / 390 / 1440 px**, including new authored hints and
+  legacy hint compatibility; retained inputs/media, Arabic solve/scoring, RTL/LTR,
+  custom text, host broadcasts, preference persistence and translated dialogs.
+- Goblet and mixed-proof suites: **320 / 390 px, English and Arabic**; new first
+  clue, correct G reveal, all slots/finale, uploads/retries, no reset/score loss.
+- Two-team browser suite: **32** checks. Act II browser suite: **4** viewport /
+  language combinations. Opening story: **6** viewport / language combinations,
+  including the actual existing audio and host-only shared-start behavior.
+- `git diff --check`, inline JavaScript parsing and all three generated-content
+  checks passed. No changed audio, workshop content, difficulty data or scoring.
+
+One heavily parallel Chromium run timed out waiting for animated host scrolling;
+the complete broadcast suites passed when rerun alone with normal animations.
+Tests are not a claim about production load or real mobile-network latency.
+
+## Release / real-world limitations
+
+- Apply **only the new additive migration** to the already-upgraded production
+  database before deploying these clients; never replay all schema.sql on a live
+  event. Refresh host/player tabs together. Do not reset live participants.
+- Local realtime tests simulate push delivery against actual local publication
+  tables. They do not assert production WebSocket latency or live phone behavior.
+- Trusted-group PIN model is unchanged; the RPC is not authenticated watch proof.
+  Teammates share one timer, started by the first crew phone finishing the video.
+- Granita's Arkan-specific published/indexed corroboration and limitations are in
+  VENUE-AUDIT.md. Host still needs an event-day frontage/access check.
+
+---
+
+## Prior release validation (historical)
+
 # Sugarplum Stars + Christmas tree narration — latest validation
 
 **Implemented locally; not migrated/deployed to production.**

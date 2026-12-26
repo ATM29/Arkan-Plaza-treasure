@@ -9,11 +9,12 @@ const mockScript=`window.supabase={createClient:()=>({from(table){const q={table
  const browser=await chromium.launch({executablePath:await chrome.executablePath(),args:chrome.args,headless:true});
  for(const width of [320,390,1440]){
   const now=()=>new Date().toISOString(),[a,b]=teams;
-  const state={teams,players:[],settings:[{key:'hunt_started_at',value:now()},{key:'host_pin_sha256',value:crypto.createHash('sha256').update('goblet').digest('hex')}],stops_progress:Array.from({length:12},(_,i)=>({team_id:b.id,stop_number:i+1,riddle_solved:true,dare_done:true,host_status:'approved',dare_rejections:0})),game_meta:teams.map(t=>({team_id:t.id,free_hints_left:1,gauntlet_card:t.id===b.id?4:null,gauntlet_done:false,finished:false})),score_events:[],finishes:[],christmas_missions:[],host_broadcasts:[],broadcast_responses:[]};
+  const state={teams,players:[],settings:[{key:'hunt_started_at',value:now()},{key:'host_pin_sha256',value:crypto.createHash('sha256').update('goblet').digest('hex')}],stops_progress:Array.from({length:12},(_,i)=>({team_id:b.id,stop_number:i+1,riddle_solved:true,dare_done:true,host_status:'approved',dare_rejections:0})),game_meta:teams.map(t=>({team_id:t.id,free_hints_left:1,gauntlet_card:t.id===b.id?4:null,gauntlet_done:false,finished:false})),score_events:[],finishes:[],christmas_missions:[],host_broadcasts:[],broadcast_responses:[],broadcast_views:[]};
   const files=new Map(),errors=[];
   async function db(q){
-   if(q.rpc==='read_broadcast_state')return {data:{server_now:now(),broadcasts:structuredClone(state.host_broadcasts),responses:structuredClone(state.broadcast_responses)},error:null};
-   if(q.rpc==='start_host_broadcast'){const r=state.host_broadcasts.find(b=>b.id===q.args.p_id);r.state='active';r.started_at=now();r.deadline_at=r.duration_seconds?new Date(Date.now()+r.duration_seconds*1000).toISOString():null;return {data:null,error:null};}
+   if(q.rpc==='read_broadcast_state')return {data:{server_now:now(),broadcasts:structuredClone(state.host_broadcasts),responses:structuredClone(state.broadcast_responses),views:structuredClone(state.broadcast_views)},error:null};
+   if(q.rpc==='start_host_broadcast'){const r=state.host_broadcasts.find(b=>b.id===q.args.p_id);r.state='active';r.started_at=now();r.deadline_at=!r.timer_after_video&&r.duration_seconds?new Date(Date.now()+r.duration_seconds*1000).toISOString():null;return {data:null,error:null};}
+   if(q.rpc==='complete_broadcast_video'){let v=state.broadcast_views.find(v=>v.broadcast_id===q.args.p_id&&v.team_id===q.args.p_team);if(!v){const b=state.host_broadcasts.find(b=>b.id===q.args.p_id);v={broadcast_id:b.id,team_id:q.args.p_team,video_finished_at:now(),deadline_at:b.duration_seconds?new Date(Date.now()+b.duration_seconds*1000).toISOString():null};state.broadcast_views.push(v);}return {data:structuredClone(v),error:null};}
    if(q.rpc==='end_host_broadcast'){const r=state.host_broadcasts.find(b=>b.id===q.args.p_id);r.state='ended';r.ended_at=now();return {data:null,error:null};}
    const rows=state[q.table];if(!rows)throw new Error('Unexpected table '+q.table);
    const matches=r=>q.filters.every(([k,v])=>r[k]===v);
@@ -51,14 +52,10 @@ const mockScript=`window.supabase={createClient:()=>({from(table){const q={table
   const player=await open(a.id,'play');await player.locator('#ansIn').fill('my unfinished venue answer');
   const workshop=await open(b.id,'play');
   await workshop.evaluate(()=>{S.gStart=serverNow()-40000;S.quiz={started:true,i:2,correct:1};persistWorkshopRuntime();render();});
-  const videoBytes=await host.evaluate(async()=>{
-   const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;const g=canvas.getContext('2d');g.fillStyle='green';g.fillRect(0,0,64,64);
-   const recorder=new MediaRecorder(canvas.captureStream(5),{mimeType:'video/webm'}),chunks=[];
-   return await new Promise(resolve=>{recorder.ondataavailable=e=>chunks.push(e.data);recorder.onstop=async()=>resolve(Array.from(new Uint8Array(await new Blob(chunks,{type:'video/webm'}).arrayBuffer())));recorder.start();setTimeout(()=>{g.fillStyle='red';g.fillRect(0,0,32,32);recorder.stop()},300);});
-  });
+  const videoBytes=fs.readFileSync('tests/fixtures/christmas-video.webm');
   await host.locator('#bcTitle').fill('Santa needs a campaign advert');await host.locator('#bcInstructions').fill('Record a festive advert with a slogan. Safe crew-only performance.');await host.locator('#bcPoints').fill('17');await host.locator('#bcMinutes').fill('5');
   await host.locator('#bcVideo').setInputFiles({name:'host.webm',mimeType:'video/webm',buffer:Buffer.from(videoBytes)});
-  await host.getByRole('button',{name:'Save Video Request as Draft',exact:true}).click();
+  await host.getByRole('button',{name:'Save draft',exact:true}).click();
   await host.getByRole('button',{name:'📹 Broadcast & Pause Hunt',exact:true}).waitFor();
   assert.equal(state.host_broadcasts[0].state,'draft');await player.evaluate(()=>loadAll());assert.equal(await player.locator('#broadcastLayer').isVisible(),false,'Draft does not interrupt');
   await host.getByRole('button',{name:'📹 Broadcast & Pause Hunt',exact:true}).click();
@@ -67,26 +64,32 @@ const mockScript=`window.supabase={createClient:()=>({from(table){const q={table
   assert.ok((await player.locator('#broadcastLayer').textContent()).includes('+17 points'));
   
   assert.ok(await player.locator('#broadcastLayer video').count()===1||await player.getByRole('link',{name:'▶️ Open it',exact:true}).count()===1,'Inline playback or direct-open fallback available');
+  for(const p of [player]){assert.equal(await p.locator('#broadcastFile').count(),0);await p.locator('#broadcastVideo').evaluate(v=>v.play());await p.waitForFunction(()=>S.broadcastViews.length>0);await p.waitForSelector('#broadcastFile');}
+  await host.evaluate(()=>loadAll());
+  const manual=host.locator('button[onclick^="hostStartBroadcastTimer"]');
+  await manual.evaluate(e=>e.closest('details').open=true);await manual.click();await workshop.evaluate(()=>loadAll());await workshop.waitForSelector('#broadcastFile');
+  const manualDeadline=state.broadcast_views.find(v=>v.team_id===b.id).deadline_at;
+  await host.evaluate(({id,tid})=>hostStartBroadcastTimer(id,tid),{id:state.host_broadcasts[0].id,tid:b.id});assert.equal(state.broadcast_views.find(v=>v.team_id===b.id).deadline_at,manualDeadline,'Host briefing retry cannot extend timer');
   const freezeBefore=await workshop.evaluate(()=>workshopElapsed());
   // Response media is independent of a crew's main dare media.
   await player.evaluate(()=>{S.photo='blob:preserved-normal-proof';S.mediaType='video';});
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aO5cAAAAASUVORK5CYII=','base64');
   await player.locator('#broadcastFile').setInputFiles({name:'response.png',mimeType:'image/png',buffer:png});assert.equal(await player.locator('#broadcastPreview img').count(),1);
-  await player.getByRole('button',{name:'📤 Send response for host review',exact:true}).click();await player.getByText(/Proof sent — waiting/).waitFor();
+  await player.getByRole('button',{name:'📤 Send proof',exact:true}).click();await player.getByText(/Proof sent. Waiting/).waitFor();
   assert.equal(await player.evaluate(()=>S.photo),'blob:preserved-normal-proof');
-  await workshop.getByRole('button',{name:'Decline this request — no penalty',exact:true}).click();await workshop.getByText(/You declined this optional request/).waitFor();
+  assert.equal(await workshop.locator('[onclick*=declineBroadcast]').count(),0);assert.ok(await workshop.locator('#broadcastLayer').isVisible());
   await workshop.reload();await workshop.waitForFunction(()=>S._loaded&&S.overlayBroadcast);assert.equal(await workshop.evaluate(()=>S.quiz.i),2,'Quiz cursor survives refresh during pause');
   assert.ok(Math.abs((await workshop.evaluate(()=>workshopElapsed()))-freezeBefore)<1000,'Workshop elapsed frozen even across reload');
-  await host.evaluate(()=>loadAll());await host.getByRole('button',{name:'✅ Accept +17',exact:true}).click();await player.evaluate(()=>loadAll());await player.getByText(/Accepted — \+17 bonus points/).waitFor();
+  await host.evaluate(()=>loadAll());await host.getByRole('button',{name:'✅ Accept +17',exact:true}).click();await player.evaluate(()=>loadAll());await player.getByText(/Accepted — \+17 points/).waitFor();
   assert.equal(state.score_events.filter(e=>e.broadcast_id).reduce((n,e)=>n+e.points,0),17);
-  // Bonus review didn't disturb the other crew's decline or its quiz state.
-  await host.getByRole('button',{name:'End Broadcast & Resume Hunt',exact:true}).click();await player.evaluate(()=>loadAll());await workshop.evaluate(()=>loadAll());
+  // Bonus review didn't disturb the other crew's timer or its quiz state.
+  await host.getByRole('button',{name:'Resume hunt',exact:true}).click();await player.evaluate(()=>loadAll());await workshop.evaluate(()=>loadAll());
   assert.equal(await player.locator('#broadcastLayer').isVisible(),false);assert.equal(await player.locator('#ansIn').inputValue(),'my unfinished venue answer');assert.equal(await player.locator('#gameContent').evaluate(e=>e.inert),false);
   assert.equal(await workshop.evaluate(()=>S.quiz.i),2);assert.ok((await workshop.evaluate(()=>workshopElapsed()))-freezeBefore<2000,'Resume excludes broadcast interval');
-  await player.getByRole('button',{name:'📹 Host requests & results',exact:true}).click();assert.ok((await player.locator('#screen').textContent()).includes('+17 bonus points'));
+  await player.getByRole('button',{name:'📹 Host requests & results',exact:true}).click();assert.ok((await player.locator('#screen').textContent()).includes('+17 points'));
   for(const p of [host,player,workshop]){assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'No horizontal overflow at '+width);}
   assert.deepEqual(errors,[]);
-  console.log(`PASS Chromium ${width}px: real host video upload/draft/launch; two crew interruption; photo response; decline; workshop reload/frozen timing; host +17 acceptance; resume and typed answer recovery; history; no page errors/overflow.`);
+  console.log(`PASS Chromium ${width}px: real host video upload/draft/launch; two crew interruption; photo response; native post-video timers without decline; workshop reload/frozen timing; host +17 acceptance; resume and typed answer recovery; history; no page errors/overflow.`);
   await context.close();
  }
  await browser.close();

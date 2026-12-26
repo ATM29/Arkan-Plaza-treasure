@@ -47,7 +47,7 @@ const teams=JSON.parse(fs.readFileSync('data/christmas-teams.json')).map(([id,na
   await p.goto('https://game.test/play');await p.waitForFunction(()=>S._loaded);
   assert.equal(writes.length,0,'Content update never resets/migrates progress');
   await clean();
-  assert.ok((await p.locator('.riddle').textContent()).includes(lang==='ar'?'زلاجة':'sleigh'));
+  assert.ok((await p.locator('.riddle').textContent()).includes(lang==='ar'?'سانتا':'Santa'));
   await p.locator('#ansIn').fill(lang==='ar'?'النافورة':'fountain');
   await p.locator('[onclick="submitAnswer(1)"]').tap();await p.locator('#revealOv').waitFor();
   assert.equal(await p.locator('#revealOv .big').textContent(),'G','Stop 1 reveals its revised fixed-slot letter');

@@ -2,6 +2,28 @@
 
 A phone-first Christmas treasure hunt at **Arkan Plaza**: 12 venue riddles, tiered Christmas performance dares, two festive crews, an Elf Workshop Challenge and a Christmas tree finale. No printed materials are required for players.
 
+## Latest clue and venue refresh
+
+Production database upgrade: `20261226141718 broadcast_video_timer` is applied;
+site release is being published. No reset is needed. Refresh all phone tabs after
+the release.
+
+All twelve active riddles are now indirect wordplay/observation clues. Snowflake
+hints provide a second nudge rather than a first letter/length giveaway. Enter a
+venue name: arbitrary substrings and generic cuisine answers no longer count.
+English accent/punctuation/spacing variants and authored Arabic spellings work.
+
+**Granita replaces Caracas at venue ID 16**; Al Beiruti remains the sole Lebanese
+stop. Existing routes, tiers, letters, scores and submissions are unchanged.
+Confirm Granita's public frontage on the day (see VENUE-AUDIT). Existing stored
+album snapshots remain historical; explain the switch to crews already playing.
+
+Dares must be performed at the venue where the crew found that letter. The dare
+screen and host review remind everyone to show the venue sign/frontage in proof,
+from a permitted safe public spot. Arrange a host-approved safe equivalent if
+access is blocked. Do not retroactively reject already-submitted Caracas proofs.
+This is a visible rule/host check, not new GPS tracking or automated geofencing.
+
 ## Game-day links
 
 - **Players:** https://arkanplaza.vercel.app/play
@@ -29,7 +51,7 @@ No food is promised as a prize; the host will choose the replacement prize later
 
 - Act I: Grand Fountain, Ladurée, Cima Arkan, Garnell, Crowne Plaza and Starbucks.
 - Workshop after these six stops; Act II: Gigi, Al Beiruti, Specialty Būn on Market
-  Street, Caracas, Miss Li Lee’s and Koffee Kulture. Finale back at the Christmas tree.
+  Street, Granita, Miss Li Lee’s and Koffee Kulture. Finale back at the Christmas tree.
 - Canonical venue IDs remain **1, 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18** to preserve
   historical proof/score identity. Player clue positions and puzzle slots are 1–12.
   Retired venues 3, 6, 7, 10, 11, 12 are not required; their earned points and
@@ -195,21 +217,45 @@ Content source: `data/dare-options.json`. After editing, run `node scripts/gener
 
 Difficulty-choice database regression: `node tests/dare-difficulty.cjs` (same local PGlite dependency; never connects to live Supabase).
 
-## Santa’s Emergency Broadcast (host video + global pause)
+## Santa’s Emergency Broadcast — video, task, timer
 
-1. Open `/host`, unlock it, and find **Santa’s Emergency Broadcast** near the top. Add title, written request/checklist, a recorded video under 50 MB, bonus points (default 10; 1–100), and minutes (1–60, or blank for no limit). **Save Video Request as Draft** uploads/prepares it without pausing players.
-2. Preview the saved draft, then press **Broadcast & Pause Hunt** and confirm. The hunt must already be started. Only one broadcast can be live. Its request, video, points and duration lock on launch.
-3. All connected crews in `/play` see a blocking announcement with video controls, written instructions and bonus points. Realtime plus six-second fallback polling and focus/reconnect refresh deliver the request; offline phones cannot be interrupted instantly. Stop somewhere safe; videos require a tap to play on phones.
-4. Each crew can submit photo/video proof or decline with zero deduction. Acceptance awards the configured points exactly once, with no Double multiplier. Original attempt + two retries per broadcast; rejection needs feedback. Third rejection closes only this bonus request for that crew, not its ordinary dares.
-5. **End Broadcast & Resume Hunt** releases normal play. A configured deadline also automatically releases play and closes submissions (no cron or host phone needed). New submissions/retries stop at resume/deadline; already-pending proofs can still be accepted/rejected afterward. Review before closing if you want to allow time for retries.
+1. Add a video, short task, points and optional minutes in `/host`. **Save draft**.
+2. **Broadcast & Pause Hunt** sends it to all crews and pauses normal play.
+3. Each crew watches the video. Its shared server countdown starts at the native
+   video **ended** event. Another crew can finish later and still gets its full
+   duration. Teammates share the same deadline; replay/reload never resets it.
+4. Send photo/video proof. There is **no decline button**. Approval scores once;
+   each crew has its original attempt and two retries. No Double multiplier.
+5. **Time up stops new submissions, not the window.** The window stays after
+   submission, approval or expiry. Only the host’s **Resume hunt** releases play.
+   Already-pending proof may still be reviewed after expiry/resume.
 
-Normal riddle attempts, dares, missions, hints, Double reservations, workshop actions and finish claims are paused by database guards as well as the player overlay. Host reviews remain available. Normal dare proof and broadcast response media are separate. Relevant typed answers restore on resume. Workshop starts and quiz cursor persist locally; elapsed workshop time subtracts server-recorded broadcast intervals, including offline/refresh gaps. Player **Host requests & results** shows review history and video replay after resume.
+The host sees crew watch/timer status. If playback fails, show/read the complete
+request to that crew, then use **Start crew timer after host briefing**. Agree a
+safe/accessibility alternative when necessary; removing decline does not remove
+consent or safety. A failed timer-start request offers a retry without dismissing
+the window. Timers are per crew, not a global countdown starting at launch.
 
-Apply `migrations/20261124_host_broadcasts.sql` after the dare/points migrations, then deploy the matching client and refresh all tabs. It adds tables, guarded lifecycle/RPCs, pause guards and once-only bonus scoring; it does not reset existing data. Full-game Reset includes broadcasts/responses. Run `node tests/broadcast-database.cjs` with the existing local PGlite dependency for isolated DB tests.
+Apply `migrations/20261124_broadcast_video_timer.sql` after the existing broadcast,
+active-crew and Sugarplum migrations, **before deploying these clients**. It adds
+`broadcast_views`, read-only to browsers except through the trusted-event RPC,
+and its realtime publication. No existing rows, scores or media are deleted.
+`timer_after_video=false` preserves old launched requests' original deadlines;
+unlaunched drafts and new client drafts use the new behavior. Historical declined responses remain
+readable but no new declines are accepted. Do not reapply the old broadcast
+function definitions after this migration. Whole-game reset cascades views.
 
-This remains a trusted-group game with the existing client-side host PIN, not authenticated host roles. No request requires unsafe behavior, stranger participation or involuntary embarrassment.
+Pause guards, proof review, separate media buffers, workshop pause accounting,
+realtime delivery with polling/reconnect fallback and once-only scoring remain.
+The host must explicitly resume new requests, even if their own phone disconnects.
+This is still a trusted-event client PIN, not authenticated host roles or a
+server-side attestation that a person watched the video.
 
-### Clear test players when resetting
+Tests: `broadcast-database.cjs` (legacy), `broadcast-video-timer-database.cjs`,
+`broadcast-video-timer-browser.cjs`, `broadcast-browser.cjs` and the full-hunt
+integration test. All use isolated/mock backends, not the production event.
+
+## Clear test players when resetting
 
 In `/host`, unlock mission control and scroll to **Reset the whole game**. Leave **Also remove all joined players** unchecked to keep the roster (the default), or check it to delete every joined player as part of the reset. The confirmation explicitly warns when players will be removed. Removing players also unlocks the roster so everyone can join again; both Christmas crews remain. Reset also clears secret mission submissions, broadcasts, scores and progress. This is permanent—do not check the option if you want to keep real players. No reset is performed just by installing this update.
 

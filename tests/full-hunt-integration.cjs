@@ -7,7 +7,7 @@ const {chromium}=require('../.cache/node_modules/playwright-core');
 const teams=JSON.parse(fs.readFileSync('data/christmas-teams.json')).map(([id,name,color,mascot,god,chant])=>({id,name,color,mascot,god,chant}));
 // Existing production tables plus the additive realtime migration below.
 const published=new Set(['broadcast_responses','finishes','game_meta','host_broadcasts','players','score_events','settings','stops_progress','teams']);
-const tables=[...published,'christmas_missions','christmas_albums','christmas_album_media'];
+const tables=[...published,'christmas_missions','christmas_albums','christmas_album_media','broadcast_views'];
 const fakeClient=`(()=>{
  window.__rt=[];window.__rtEvents=[];window.__pollsDisabled=0;window.__fallbackPolls=[];
  const interval=window.setInterval.bind(window);window.setInterval=(fn,ms,...args)=>{if(ms===5000||ms===6000){window.__pollsDisabled++;window.__fallbackPolls.push(fn);return 0;}return interval(fn,ms,...args);};
@@ -32,6 +32,7 @@ const fakeClient=`(()=>{
  await sql("insert into teams(id,name) values('emerald_ibises','Archived Elves'),('golden_jackals','Archived Gingerbread'),('violet_vultures','Archived Stars')");
  await sql(fs.readFileSync('migrations/20261124_two_christmas_teams.sql','utf8'));
  await sql(fs.readFileSync('migrations/20261124_sugarplum_stars.sql','utf8'));
+ await sql(fs.readFileSync('migrations/20261124_broadcast_video_timer.sql','utf8'));published.add('broadcast_views');
  assert.equal((await rows('select count(*)::int n from teams'))[0].n,5,'Archived team history remains');
  assert.equal((await rows('select count(*)::int n from teams where active'))[0].n,2);
  await db.query("insert into settings values('hunt_started_at',''),('roster_locked','false'),('host_pin_sha256',$1)",[crypto.createHash('sha256').update('goblet').digest('hex')]);
@@ -53,7 +54,7 @@ const fakeClient=`(()=>{
   try{
    let data;
    if(q.rpc){
-    const signatures={join_christmas_team:['p_team','p_name','p_player'],begin_hunt_story:[],begin_act_two:[],complete_act_two:['p_phase'],complete_hunt_story:['p_intro_id'],reserve_santa_double:['p_team','p_stop'],read_broadcast_state:[],start_host_broadcast:['p_id'],end_host_broadcast:['p_id'],read_christmas_album:['p_album','p_pin','p_offset'],publish_christmas_album:['p_album','p_pin']};
+    const signatures={join_christmas_team:['p_team','p_name','p_player'],begin_hunt_story:[],begin_act_two:[],complete_act_two:['p_phase'],complete_hunt_story:['p_intro_id'],reserve_santa_double:['p_team','p_stop'],read_broadcast_state:[],complete_broadcast_video:['p_id','p_team'],start_host_broadcast:['p_id'],end_host_broadcast:['p_id'],read_christmas_album:['p_album','p_pin','p_offset'],publish_christmas_album:['p_album','p_pin']};
     assert.ok(q.rpc in signatures,'Unknown RPC '+q.rpc);const args=signatures[q.rpc].map(k=>q.args?.[k]??null);
     const result=await rows(`select * from ${ident(q.rpc)}(${args.map((_,i)=>'$'+(i+1)).join(',')})`,args);
     data=['join_christmas_team','read_christmas_album'].includes(q.rpc)?result:result[0]?.[q.rpc]??null;
@@ -126,13 +127,14 @@ const fakeClient=`(()=>{
   const broadcast=(await rows('select id from host_broadcasts'))[0].id;
   await host.evaluate(id=>launchBroadcast(id),broadcast);await settle();
   for(const p of players){await p.waitForSelector('#broadcastLayer',{state:'visible'});assert.ok(await p.locator('#gameContent').evaluate(e=>e.inert));}
+  for(const p of players){assert.equal(await p.locator('#broadcastFile').count(),0,'No proof submission before video ends');assert.equal(await p.locator('[onclick*=declineBroadcast]').count(),0);await p.locator('#broadcastVideo').evaluate(v=>v.play());await p.waitForFunction(id=>!!broadcastView(id),broadcast);}
   await players[0].locator('#broadcastFile').setInputFiles(png);await players[0].evaluate(id=>submitBroadcastProof(id),broadcast);await settle();
   const responseAt=await host.evaluate(([id,tid])=>S.broadcastResponses.find(r=>r.broadcast_id===id&&r.team_id===tid).submitted_at,[broadcast,teams[0].id]);
   await host.evaluate(([id,tid,at])=>reviewBroadcast(id,tid,true,at),[broadcast,teams[0].id,responseAt]);await settle();add(teams[0].id,17);
-  for(const p of players.slice(1))await p.evaluate(id=>declineBroadcast(id),broadcast);
+  for(const p of players)assert.ok(await p.locator('#broadcastLayer').isVisible(),'Window stays until host resumes');
   await host.evaluate(id=>endBroadcast(id),broadcast);await settle();
   for(const p of players){await p.waitForSelector('#broadcastLayer',{state:'hidden'});assert.ok(!await p.locator('#gameContent').evaluate(e=>e.inert));}
-  coverage.push('Actual host video draft/launch pauses both crews by simulated push; response photo approval scores +17, other crews decline without penalty; resume releases every client.');
+  coverage.push('Actual host video draft/launch pauses both crews by simulated push; each crew finishes the actual video before its task opens, photo approval scores +17, window persists until host resume; no decline control.');
   // Full route through actual riddle/upload/review handlers: 12 stops x 2 crews.
   for(let round=0;round<12;round++){
    if(round===6){
