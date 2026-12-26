@@ -1,3 +1,71 @@
+# Stay-in-tab penalties — current local validation
+
+**Rollout:** production migration `20261226151551 tab_away_penalties` is applied
+and enabled. Site deployment verification is pending; the final rollout audit
+will be added to the release pull request. No reset or test gameplay writes.
+
+Pre/post-migration live checks agree: 1 player, 5 progress rows, 20 score events
+(total 46), 20 album media rows, 0 finishes/broadcasts/responses, 2 active crews,
+hunt start `2026-12-26T14:31:25.716Z`. The new audit ledger is empty; the RPC exists,
+anonymous clients can execute it but cannot directly write the ledger.
+
+- Confirmed timing: 3-second grace, then −5 per full second (5 seconds = −10).
+  Each teammate device counts separately. Scores can go below zero.
+- Player warning, host explanation and generated guide, English and Arabic.
+- Native Page Visibility/lifecycle handlers; no blur penalty. Synchronous local
+  departure/queue persistence, reconnect retry, same-ID idempotency and overlap
+  protection. Scores aggregate once on return, not via unreliable hidden timers.
+- Game camera/photo/video/mission/broadcast pickers exempt, including native
+  chooser launched via a trusted button then a synthetic hidden-input click.
+- Server computes points and validates hunt/crew/start/finish/phase. No pre-start,
+  host, break, broadcast or finished-crew monitoring. Uncertain intervals crossing
+  a phase change are waived. Existing trusted-group security model unchanged.
+- Additive migration `20261124_tab_away_penalties.sql`, read-only browser audit
+  ledger plus guarded RPC. No new trigger or change to existing scoring functions,
+  difficulties, routes, audio, dares, proof history, roster or media assets.
+
+## New passing checks
+
+- `tests/tab-away-client.cjs`: **40** deterministic lifecycle checks: exact whole-
+  second boundaries, repeated hidden/focus events, blur-only, all four proof
+  pickers, cancellation/stale exemptions, pause/reset/phase safety, offline retry,
+  persisted reload, duplicate tabs and blocked-storage fallback.
+- `tests/tab-away-database.cjs`: **40** isolated SQL checks: timing, teammate sum,
+  atomic exactly-once deductions, duplicate/overlap handling, read-only audit
+  permissions, named attribution, disabled setting/migration replay, start/finish/
+  broadcast/break/reset/context safety, server future-time clamp and rollback.
+- `tests/tab-away-browser.cjs`: **320 / 390 px, English and Arabic**, real game,
+  real trusted file-chooser/button chain and local PostgreSQL. Two teammates'
+  deductions sync to shared negative score; host is exempt, quick switches are
+  free, camera proof capture is exempt, offline retry keeps event identity.
+  No page errors or horizontal overflow. Visibility events are simulated; this
+  is not a claim about mobile OS event delivery.
+
+## Regression passes
+
+- Content **673**, Arabic/i18n **731**, goblet **29**, reset **39**.
+- Existing SQL suites: points **46**, mixed proofs **122**, legacy broadcasts
+  **46**, video-timer broadcast **31**, Act II **31**, two active crews **27**.
+- Real Chromium mixed photo/video uploads/retries/review: **320 / 390 px, English
+  and Arabic**. Bilingual page suite: **320 / 390 / 1440 px**. Broadcast video-timer
+  suite: **320 / 390 px, English and Arabic**. All pass; no page errors/overflow.
+- Full PostgreSQL + Chromium hunt with this migration enabled: **24 stops**,
+  **6 missions**, **2 finishes**, **35 album memories**, unchanged exact scores
+  **277 / 234**, no page errors, alerts or findings. Uses actual opening audio,
+  Act II film, photo/video submissions, host reviews and album publishing.
+- JavaScript syntax, `git diff --check`, all generated content checks pass.
+
+An overloaded parallel browser run timed out waiting for an animated upload
+button to stabilize. The complete proof/language/broadcast suites passed on the
+standalone rerun with normal animations; no production test activity was used.
+
+Browser/OS limitations, privacy scope, safe host corrections and rollout order
+are in START-HERE.md.
+
+---
+
+## Previous release validation (historical)
+
 # Trickier clues, Granita and post-video broadcast timers — current validation
 
 **Release rollout:** production migration `20261226141718 broadcast_video_timer`

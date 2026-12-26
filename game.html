@@ -127,6 +127,7 @@
 <link rel="stylesheet" href="act-two.css" />
 <script src="act-two.js" defer></script>
 <script src="roster.js"></script>
+<script src="tab-away.js"></script>
 </head>
 <body>
 
@@ -136,6 +137,7 @@
 </header>
 
 <section class="christmas-banner" aria-label="Christmas at Arkan"><span class="eyebrow">12 stops · one very merry mission</span><strong>Christmas at Arkan</strong><p>Santa’s missing goblet · a festive adventure through the plaza</p><div class="christmas-lights" aria-hidden="true"></div></section>
+<section id="tabAwayRule" class="card" style="margin:12px;padding:12px;border:2px solid var(--red)" hidden aria-label="Tab-away points rule"><p id="tabAwayRuleText" class="tiny" style="margin:0"></p><p id="tabAwayNotice" class="tiny" role="status" style="margin:6px 0 0"></p></section>
 <section id="openingStory" class="opening-story" aria-label="Opening story" hidden>
   <button id="storyReplay" type="button" class="btn ghost small opening-story-replay" hidden>🎙️ Replay opening story</button>
   <div id="storyPanel" class="opening-story-card" hidden>
@@ -1976,7 +1978,7 @@ async function loadAll(){
   if(S.team&&S.settings.hunt_started_at&&!S.pausedInputs&&MODE!=='host'){try{const draft=JSON.parse(localStorage.getItem('ght_broadcast_pause_draft_'+S.team)||'null');if(draft&&draft.team===S.team){S.pausedInputs=draft;if(['play','letters','board','missions','broadcasts'].includes(draft.tab))S.tab=draft.tab;S.missionPick=draft.missionPick||null;}}catch(e){}}
   const sig=JSON.stringify([S.progress,S.events,S.settings,S.finishes,S.meta,S.players,S.teams,S.missions,S.broadcasts,S.broadcastResponses,S.broadcastViews]);
   if(sig!==lastData){lastData=sig;render();}
-  syncBroadcastOverlay();syncOpeningStory();
+  syncBroadcastOverlay();syncOpeningStory();globalThis.ArkanTabAway?.sync();
   if(feedbackBaseline&&MODE!=='host'&&!S.hostMode){
     for(const p of S.progress)if(p.team_id===S.team&&p.dare_done&&p.host_status==='approved'&&!approvedBefore.has(p.stop_number))
       uiFeedback('complete',S.team+':dare:'+p.stop_number);
@@ -2193,7 +2195,7 @@ function renderRiddle(st){
       ${S.hintMsg?`<div class="msg show info" data-hint-stop="${S.hintStop||st.n}">${esc(S.hintMsg)}</div>`:''}
     </div>
     <div class="msg" id="playMsg"></div>
-    <p class="tiny" style="margin-top:10px">💡 Say it out loud first — the riddle knows. Stuck? Ask a shop, a pigeon, or your fellow explorers. (No Googling! −3)</p>
+    <p class="tiny" style="margin-top:10px">💡 Say it out loud first — the riddle knows. Stuck? Ask a shop, a pigeon, or your fellow explorers. No Googling; stay in the game.</p>
   </div>`;
   const i=$('ansIn');if(i){i.addEventListener('keydown',e=>{if(e.key==='Enter')submitAnswer(st.n);});}
 }
@@ -2279,8 +2281,8 @@ function renderDare(st){
       ?`<video src="${S.photo}" controls playsinline preload="metadata" style="width:100%;border-radius:12px;border:3px solid var(--gold);margin-top:8px"></video>`
       :`<img src="${S.photo}" style="width:100%;border-radius:12px;border:3px solid var(--gold);margin-top:8px" />`):''}
     ${level?`<div class="row" style="margin-top:8px">
-      ${selected.proof!=='video'?`<button class="btn main" style="flex:1" onclick="$('camera').click()">📷 ${S.photo&&S.mediaType==='image'?'Retake photo':'Photo'}</button>`:''}
-      ${selected.proof!=='image'?`<button class="btn ghost" style="flex:1" onclick="$('videoCam').click()">🎥 ${S.photo&&S.mediaType==='video'?'Retake video':'Video'}</button>`:''}
+      ${selected.proof!=='video'?`<button class="btn main" style="flex:1" data-away-picker="camera" onclick="$('camera').click()">📷 ${S.photo&&S.mediaType==='image'?'Retake photo':'Photo'}</button>`:''}
+      ${selected.proof!=='image'?`<button class="btn ghost" style="flex:1" data-away-picker="videoCam" onclick="$('videoCam').click()">🎥 ${S.photo&&S.mediaType==='video'?'Retake video':'Video'}</button>`:''}
     </div>
     ${S.photo?`<button class="btn gold" id="claimBtn" onclick="acceptDare(${st.n})">📤 Submit ${S.mediaType==='video'?'video':'photo'} · +${darePoints(st,level)} if approved</button>`:''}`:''}
     <div class="msg" id="playMsg"></div>
@@ -2781,6 +2783,9 @@ function renderHost(){
     </div>
     <button class="btn gold" onclick="quickAward()">Award points</button>
     <hr style="border:none;border-top:1px dashed var(--gold);margin:14px 0" />
+    <h2>📱 Stay-in-tab rule</h2>
+    <p class="tiny">When enabled, each player browser has 3 seconds of grace per departure, then the crew loses 5 points per full second away. Separate teammates add up; scores can go below zero. Game camera/file pickers are exempt. Reports sync on return or reconnect, not necessarily live. Host pages, pre-start, breaks, broadcasts and finished crews are exempt. Use Quick points to correct an unavoidable interruption.</p>
+    <p class="tiny">Rule status: ${S.settings.tab_away_penalty_enabled==='true'?'Enabled':S.settings.tab_away_penalty_enabled==='false'?'Disabled':'Not enabled — database upgrade required'}</p>
     <h2>🗺️ Christmas crew paths</h2>
     <p class="tiny">12 active venues only. Gaps in venue IDs preserve earlier proof and score history; player clues are numbered 1–12. <a href="VENUE-AUDIT.md" target="_blank" rel="noopener">Venue evidence &amp; event-day checks →</a></p>
     <p class="tiny">All start together. Numbers are venue IDs, not clue positions. The workshop follows each crew’s first 6 clues; the Christmas tree finale is shared.</p>
@@ -3159,6 +3164,15 @@ async function reviewBroadcast(id,tid,ok,submittedAt){
 }
 
 /* ============ BOOT ============ */
+if(MODE!=='host')globalThis.ArkanTabAway?.start({
+  snapshot:()=>({loaded:S._loaded,enabled:!S.hostMode&&S.settings.tab_away_penalty_enabled==='true',
+    eligible:!!(S._loaded&&S.team&&S.settings.hunt_started_at&&!finished()&&!actTwoWaiting()&&!currentBroadcast()&&openingPrelude()?.state!=='narrating'),
+    team:S.team,hunt:S.settings.hunt_started_at||'',player:localStorage.getItem('ght_player_id')||null,
+    context:{act_two:S.settings.hunt_act_two||'',broadcasts:(S.broadcasts||[]).filter(b=>b.state!=='draft').map(b=>[b.id,b.state]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)}
+  }),
+  now:serverNow,rpc:(name,args)=>c.rpc(name,args),refresh:()=>loadAll(),
+  notify:text=>{const el=$('tabAwayNotice');if(el)el.textContent=text;showMsg(text,text.startsWith('Tab-away penalty:')?'err':'info');}
+});
 try{
   c.channel('game')
     .on('postgres_changes',{event:'*',schema:'public',table:'teams'},()=>loadAll())
